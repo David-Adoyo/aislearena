@@ -1,0 +1,13 @@
+@font-face{font-family:Rubik;src:url(../../app/fonts/rubik-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Rubik;src:url(../../app/fonts/rubik-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Rubik;src:url(../../app/fonts/rubik-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Rubik;src:url(../../app/fonts/rubik-latin-800-normal.woff2);font-weight:800}
+:root{--navy:#0E1A3B;--navy2:#1A2852;--apricot:#FECD8C;--apricot2:#FDBD68;--tint:#FFF4E5;--line:#F6DFBF;--ground:#FFFEFD;--ink2:#434B69}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Rubik,system-ui,sans-serif;background:var(--ground);color:var(--navy);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.wrap{max-width:1280px;margin:0 auto;padding:0 48px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15px}
+.btn-navy{background:var(--navy);color:#fff}.btn-apricot{background:var(--apricot);color:var(--navy)}.btn-line{border:1.5px solid currentColor}
+.label{position:fixed;bottom:20px;right:20px;background:var(--navy);color:var(--apricot);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;border-radius:999px;z-index:99}
