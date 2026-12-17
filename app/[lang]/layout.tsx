@@ -68,7 +68,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const t = getDictionary(lang);
   return (
     <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${rubik.variable} ${rubikArabic.variable}`}>
-      <body className="min-h-dvh bg-apricot">
+      <body className="min-h-dvh bg-page">
         <JsonLd data={[organizationLd(), websiteLd(lang)]} />
         <SiteHeader locale={lang} t={t} />
         <main id="main">{children}</main>

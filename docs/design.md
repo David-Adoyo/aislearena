@@ -23,10 +23,11 @@ text `#001317`; button radius 12px; card radius 24px; card padding 40px. Spacing
 build is approximated visually, not measured.
 
 ## Tokens (`app/globals.css`)
-- `apricot #FECD8C`: page ground and action colour on dark
+- `page #FAFCEE`: page ground
+- `apricot #FECD8C`: action colour (buttons, accents on dark)
 - `navy #0E1A3B` (alias `charcoal`): text, dark bands, header, footer
 - `burgundy #850124` (alias `gold-text`, `terracotta`): interchangeable dark band, accent text, announcement
-- `ivory #FFF8EE`: light cards and text on dark; `champagne #FFE4BF`: tinted surfaces
+- `ivory #FFFFFF`: light cards and text on dark; `champagne #EEF1DA`: tinted surfaces; `sand #D6DBB8`: hairlines
 - Radii: `md 12px` (buttons, inputs), `lg 24px` (cards), `xl 32px`
 - `.display`: Rubik 800, uppercase (no case transform in Arabic)
 - `.photo-fade`: navy bottom gradient for text over photos

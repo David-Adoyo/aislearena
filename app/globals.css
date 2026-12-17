@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 /*
- * Aisle & Arena design tokens. Gallery-style system: warm apricot ground, midnight navy
+ * Aisle & Arena design tokens. Gallery-style system: soft #FAFCEE ground, midnight navy
  * and burgundy (#850124) as interchangeable dark surfaces, apricot as the action colour
  * on dark. Token names are kept from v1 so every page re-skins from here:
  *   ivory = light surface / text on dark, charcoal = midnight navy, gold = apricot,
  *   gold-text = burgundy (accent text on light), terracotta = burgundy.
- * Contrast: navy on apricot 13:1, ink-3 on apricot 5.9:1, burgundy on apricot 7.4:1.
+ * Contrast on the #FAFCEE ground: navy 17:1, ink-3 9:1, burgundy 10:1.
  */
 @theme {
+  --color-page: #fafcee;
   --color-apricot: #fecd8c;
-  --color-ivory: #fff8ee;
-  --color-champagne: #ffe4bf;
-  --color-sand: #e9b26c;
+  --color-ivory: #ffffff;
+  --color-champagne: #eef1da;
+  --color-sand: #d6dbb8;
   --color-charcoal: #0e1a3b;
   --color-navy: #0e1a3b;
   --color-navy-2: #1a2852;
@@ -41,7 +42,7 @@
 
 @layer base {
   html {
-    background: var(--color-apricot);
+    background: var(--color-page);
     color: var(--color-charcoal);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
