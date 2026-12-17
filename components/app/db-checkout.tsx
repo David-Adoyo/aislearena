@@ -35,7 +35,7 @@ export function DbCheckout({ event, lines, sel, sp, viewer, seats = [] }: {
                       {rs!.map((x) => (
                         <label key={x.id} title={`Seat ${x.row_label}${x.seat_number}${x.accessible ? " (accessible)" : ""}${x.taken ? " — taken" : ""}`}
                           className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-md border text-[0.65rem] font-bold has-[:checked]:border-navy has-[:checked]:bg-navy has-[:checked]:text-white has-[:focus-visible]:outline-2",
-                            x.taken ? "cursor-not-allowed border-transparent bg-burgundy/20 text-ink-3 line-through" : x.accessible ? "cursor-pointer border-success bg-success/10" : "cursor-pointer border-sand bg-white")}>
+                            x.taken ? "cursor-not-allowed border-transparent bg-navy/10 text-ink-3 line-through" : x.accessible ? "cursor-pointer border-success bg-success/10" : "cursor-pointer border-sand bg-white")}>
                           <input type="checkbox" name="seat" value={x.id} disabled={x.taken} className="sr-only" aria-label={`Row ${x.row_label} seat ${x.seat_number}${x.accessible ? ", accessible" : ""}`} />
                           {x.seat_number}
                         </label>

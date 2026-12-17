@@ -20,7 +20,7 @@ export function Submit({ children, variant = "primary", className, confirm, name
       }}
       className={cn(
         "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-extrabold uppercase transition-colors disabled:cursor-wait disabled:opacity-60",
-        variant === "primary" && "bg-navy text-white hover:bg-burgundy",
+        variant === "primary" && "bg-navy text-white hover:bg-apricot hover:text-navy",
         variant === "secondary" && "border-2 border-navy text-navy hover:bg-navy hover:text-white",
         variant === "danger" && "border-2 border-error text-error hover:bg-error hover:text-white",
         variant === "gold" && "bg-apricot text-navy hover:bg-navy hover:text-white",

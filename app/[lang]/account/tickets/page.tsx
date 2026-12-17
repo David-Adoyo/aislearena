@@ -36,7 +36,7 @@ export default async function Tickets({ searchParams }: PageProps<"/[lang]/accou
           ))}</ul>
         </Card>
       )}
-      {upcoming.length === 0 && <Card><p className="text-ink-2">No upcoming tickets. <Link href="/events" className="font-bold text-burgundy">Browse events</Link></p></Card>}
+      {upcoming.length === 0 && <Card><p className="text-ink-2">No upcoming tickets. <Link href="/events" className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Browse events</Link></p></Card>}
       <div className="grid gap-6 md:grid-cols-2">
         {upcoming.map((t) => (
           <article key={t.id} className="overflow-hidden rounded-[var(--radius-lg)] bg-white ring-1 ring-line">

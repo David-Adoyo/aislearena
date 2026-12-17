@@ -11,10 +11,10 @@ import { cn } from "@/lib/cn";
 const tones: Record<Tone, { bg: string; a: string; b: string; c: string }> = {
   charcoal: { bg: "#0E1A3B", a: "#FECD8C", b: "#1A2852", c: "#FFF8EE" },
   ink: { bg: "#1A2852", a: "#FECD8C", b: "#2A3A6B", c: "#FFE4BF" },
-  terracotta: { bg: "#850124", a: "#FECD8C", b: "#9E1A3A", c: "#0E1A3B" },
-  olive: { bg: "#3E5A3A", a: "#FECD8C", b: "#4F6E4A", c: "#FFF8EE" },
-  gold: { bg: "#FECD8C", a: "#850124", b: "#F3B86C", c: "#0E1A3B" },
-  champagne: { bg: "#FFE4BF", a: "#0E1A3B", b: "#FBD59F", c: "#850124" },
+  terracotta: { bg: "#FECD8C", a: "#0E1A3B", b: "#FDBD68", c: "#FFFEFD" },
+  olive: { bg: "#1A2852", a: "#FECD8C", b: "#24346A", c: "#FFFEFD" },
+  gold: { bg: "#FECD8C", a: "#0E1A3B", b: "#FDBD68", c: "#FFFEFD" },
+  champagne: { bg: "#FFF4E5", a: "#0E1A3B", b: "#FECD8C", c: "#1A2852" },
 };
 
 function hash(s: string) {

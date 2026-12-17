@@ -136,7 +136,7 @@ export function HeroSearch({ actions, occasions, categories, eventTypes, cities,
           </>
         )}
         <div className="p-2">
-          <button type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory transition-colors hover:bg-burgundy sm:h-full sm:min-h-12 sm:w-auto">
+          <button type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory transition-colors hover:bg-apricot hover:text-navy sm:h-full sm:min-h-12 sm:w-auto">
             <Search className="h-4 w-4" aria-hidden />
             {labels.search}
           </button>

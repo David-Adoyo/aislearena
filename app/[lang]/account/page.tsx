@@ -47,7 +47,7 @@ export default async function AccountHome({ searchParams }: PageProps<"/[lang]/a
           <ul className="divide-y divide-line">
             {projects.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <Link href={`/account/events/${p.id}`} className="font-bold text-navy hover:text-burgundy">{p.title}<SampleTag show={p.is_demo} /></Link>
+                <Link href={`/account/events/${p.id}`} className="font-bold text-navy hover:underline">{p.title}<SampleTag show={p.is_demo} /></Link>
                 <span className="text-sm text-ink-2">{p.occasion.replace(/-/g, " ")} · {p.city ?? "City not set"} · {p.event_date ? dateOnly(p.event_date) : "Date not set"}</span>
               </li>
             ))}
@@ -56,20 +56,20 @@ export default async function AccountHome({ searchParams }: PageProps<"/[lang]/a
       </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card title="Recent bookings" action={<Link href="/account/bookings" className="text-sm font-bold text-burgundy">All bookings</Link>}>
+        <Card title="Recent bookings" action={<Link href="/account/bookings" className="text-sm font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">All bookings</Link>}>
           {bookings.length === 0 ? <p className="text-ink-2">Bookings appear here once you accept a quotation.</p> : (
             <ul className="divide-y divide-line">
               {bookings.slice(0, 5).map((b) => (
                 <li key={b.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <Link href={`/account/bookings/${b.id}`} className="font-bold text-navy hover:text-burgundy">{b.vendor}</Link>
+                  <Link href={`/account/bookings/${b.id}`} className="font-bold text-navy hover:underline">{b.vendor}</Link>
                   <span className="flex items-center gap-2 text-sm">{money(b.total, b.currency)} <Status value={b.status} /></span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
-        <Card title="Upcoming tickets" action={<Link href="/account/tickets" className="text-sm font-bold text-burgundy">All tickets</Link>}>
-          {upcomingTickets.length === 0 ? <p className="text-ink-2">No upcoming tickets. <Link href="/events" className="font-bold text-burgundy">Find an event</Link></p> : (
+        <Card title="Upcoming tickets" action={<Link href="/account/tickets" className="text-sm font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">All tickets</Link>}>
+          {upcomingTickets.length === 0 ? <p className="text-ink-2">No upcoming tickets. <Link href="/events" className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Find an event</Link></p> : (
             <ul className="divide-y divide-line">
               {upcomingTickets.slice(0, 5).map((t) => (
                 <li key={t.id} className="py-2.5"><span className="font-bold text-navy">{t.event_title}</span><br /><span className="text-sm text-ink-2">{dateTime(t.starts_at)} · {t.type_name}</span></li>

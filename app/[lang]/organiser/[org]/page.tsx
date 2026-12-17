@@ -19,7 +19,7 @@ export default async function OrganiserEvents({ params, searchParams }: PageProp
         <Table head={["Event", "Starts", "Sold", "Capacity", "Status"]} empty="No events yet. Create your first event — it goes on sale after a quick review.">
           {rows.map((e) => (
             <tr key={e.id}>
-              <Td><Link href={`/organiser/${org.slug}/events/${e.id}`} className="font-bold text-burgundy">{e.title}</Link><SampleTag show={e.is_demo} /></Td>
+              <Td><Link href={`/organiser/${org.slug}/events/${e.id}`} className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">{e.title}</Link><SampleTag show={e.is_demo} /></Td>
               <Td>{dateTime(e.starts_at)}</Td><Td>{e.sold}{e.held ? <span className="text-ink-3"> (+{e.held} held)</span> : null}</Td><Td>{e.capacity}</Td><Td><Status value={e.status} /></Td>
             </tr>
           ))}

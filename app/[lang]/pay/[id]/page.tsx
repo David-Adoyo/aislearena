@@ -61,7 +61,7 @@ export default async function PayPage({ params, searchParams }: PageProps<"/[lan
             {intent.status === "pending" && <PendingPanel intent={intent} ret={`${ret}?return=${encodeURIComponent(back)}`} />}
             {intent.status === "succeeded" && <Notice>Payment received. Thank you!</Notice>}
             {["failed", "cancelled", "timed_out"].includes(intent.status) && <Notice tone="warning">{intent.failure_reason ?? "The payment did not go through."} Nothing was charged — you can try again.</Notice>}
-            {v && <Link href={back} className="mt-5 inline-block font-bold text-burgundy">← Back to your booking</Link>}
+            {v && <Link href={back} className="mt-5 inline-block font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">← Back to your booking</Link>}
           </Card>
         </div>
       </Container>
@@ -108,21 +108,21 @@ export default async function PayPage({ params, searchParams }: PageProps<"/[lan
               )}
             </Card>
           )}
-          {expired && !done && <Card className="mt-4"><p>Your tickets were released because the payment wasn't completed in time. Nothing was charged.</p><Link href={`/event/${o.event_slug}`} className="mt-3 inline-block font-bold text-burgundy">Start again</Link></Card>}
+          {expired && !done && <Card className="mt-4"><p>Your tickets were released because the payment wasn't completed in time. Nothing was charged.</p><Link href={`/event/${o.event_slug}`} className="mt-3 inline-block font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Start again</Link></Card>}
           {done && (
             <div className="mt-4 space-y-4">
               <Notice>Your tickets have been emailed to {o.buyer_email}. Show the QR code at the gate — each code works once.</Notice>
               <div className="grid gap-4 sm:grid-cols-2">
                 {qrs.map(({ t, svg }) => (
                   <Card key={t.id}>
-                    <p className="text-xs font-bold uppercase text-burgundy">{t.type_name}</p>
+                    <p className="text-xs font-bold uppercase text-navy">{t.type_name}</p>
                     <div className="mx-auto my-3 w-48" role="img" aria-label={`Entry QR code for ${t.holder_name}`} dangerouslySetInnerHTML={{ __html: svg }} />
                     <p className="text-center text-sm">{t.holder_name}</p>
                     {o.is_demo && <p className="mt-1 text-center text-xs font-bold text-error">Sample — not valid for entry</p>}
                   </Card>
                 ))}
               </div>
-              {v ? <Link href="/account/tickets" className="font-bold text-burgundy">All my tickets</Link> : <p className="text-sm text-ink-2"><Link href={`/sign-in?next=/account/tickets`} className="font-bold text-burgundy">Sign in with {o.buyer_email}</Link> to keep your tickets in your account and transfer them to friends.</p>}
+              {v ? <Link href="/account/tickets" className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">All my tickets</Link> : <p className="text-sm text-ink-2"><Link href={`/sign-in?next=/account/tickets`} className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Sign in with {o.buyer_email}</Link> to keep your tickets in your account and transfer them to friends.</p>}
             </div>
           )}
         </div>

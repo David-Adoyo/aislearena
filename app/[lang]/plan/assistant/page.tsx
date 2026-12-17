@@ -103,7 +103,7 @@ export default async function AssistantPage({ params, searchParams }: PageProps<
               <h2 id="matches" className="font-display text-xl font-extrabold uppercase text-navy">Professionals to ask for quotes</h2>
               {result.matches.length === 0 ? (
                 <p className="mt-4 text-ink-2">
-                  No listed professionals match yet{cityName ? ` in ${cityName}` : ""}. Browse <Link className="font-bold text-burgundy underline" href={L("/discover")}>all services</Link> or name a city in your sentence.
+                  No listed professionals match yet{cityName ? ` in ${cityName}` : ""}. Browse <Link className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy underline" href={L("/discover")}>all services</Link> or name a city in your sentence.
                 </p>
               ) : (
                 <ul className="mt-4 space-y-3">

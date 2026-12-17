@@ -1,0 +1,82 @@
+/**
+ * Branded HTML email (navy #0E1A3B + apricot #FECD8C on #FFFEFD). Table layout with
+ * inline styles so it renders in Gmail, Outlook and Apple Mail; every email also keeps
+ * its plain-text body. Variables are HTML-escaped; URLs must be http(s).
+ */
+
+export type EmailContent = {
+  preheader: string;
+  heading: string;
+  paragraphs: string[];
+  /** A one-time code shown large (sign-in / email confirmation). */
+  code?: string;
+  cta?: { label: string; url: string };
+  footnote?: string;
+};
+
+const NAVY = "#0E1A3B";
+const APRICOT = "#FECD8C";
+const GROUND = "#FFFEFD";
+const INK = "#434B69";
+
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? esc(u) : "#");
+const font = "font-family:Rubik,'Segoe UI',Helvetica,Arial,sans-serif";
+
+export function renderEmailHtml(c: EmailContent, opts: { siteUrl?: string; address?: string } = {}) {
+  const site = opts.siteUrl ?? "https://aisleandarena.com";
+  const para = c.paragraphs.map((p) => `<p style="margin:0 0 16px;${font};font-size:16px;line-height:1.6;color:${NAVY}">${esc(p)}</p>`).join("");
+  const code = c.code
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td style="background:${APRICOT};border-radius:12px;padding:18px 28px;${font};font-size:34px;font-weight:800;letter-spacing:10px;color:${NAVY}">${esc(c.code)}</td></tr></table>`
+    : "";
+  const cta = c.cta
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td style="background:${NAVY};border-radius:12px"><a href="${safeUrl(c.cta.url)}" style="display:inline-block;padding:15px 28px;${font};font-size:14px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;color:${APRICOT};text-decoration:none">${esc(c.cta.label)}</a></td></tr></table>
+       <p style="margin:0 0 16px;${font};font-size:13px;line-height:1.5;color:${INK}">Button not working? Paste this link into your browser:<br><a href="${safeUrl(c.cta.url)}" style="color:${NAVY};word-break:break-all">${esc(c.cta.url)}</a></p>`
+    : "";
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(c.heading)}</title></head>
+<body style="margin:0;padding:0;background:${GROUND}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${GROUND}"><tr><td align="center" style="padding:32px 16px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+    <tr><td style="background:${NAVY};border-radius:20px 20px 0 0;padding:26px 32px">
+      <a href="${esc(site)}" style="${font};font-size:20px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;text-decoration:none">Aisle <span style="color:${APRICOT}">&amp;</span> Arena</a>
+    </td></tr>
+    <tr><td style="background:${APRICOT};height:6px;line-height:6px;font-size:0">&nbsp;</td></tr>
+    <tr><td style="background:#FFFFFF;border:1px solid #F6DFBF;border-top:0;border-radius:0 0 20px 20px;padding:36px 32px 28px">
+      <h1 style="margin:0 0 20px;${font};font-size:26px;line-height:1.2;font-weight:800;text-transform:uppercase;color:${NAVY}">${esc(c.heading)}</h1>
+      ${para}${code}${cta}
+      ${c.footnote ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #F6DFBF;${font};font-size:13px;line-height:1.5;color:${INK}">${esc(c.footnote)}</p>` : ""}
+    </td></tr>
+    <tr><td style="padding:22px 8px;text-align:center;${font};font-size:12px;line-height:1.6;color:${INK}">
+      Aisle &amp; Arena — plan events, book professionals, sell tickets.<br>
+      ${opts.address ? esc(opts.address) + "<br>" : ""}<a href="${esc(site)}/legal/privacy" style="color:${NAVY}">Privacy</a> · <a href="${esc(site)}/help" style="color:${NAVY}">Help</a>
+    </td></tr>
+  </table>
+</td></tr></table>
+</body></html>`;
+}
+
+/** Map a notification template + its rendered text to branded email content. */
+export function contentFor(key: string, vars: Record<string, string | number | null | undefined>, subject: string, text: string): EmailContent {
+  const v = (k: string) => (vars[k] == null ? "" : String(vars[k]));
+  const url = v("url");
+  switch (key) {
+    case "sign_in_code.email":
+    case "email_confirmation.email":
+      return {
+        preheader: `Your code is ${v("code")}. It expires in 10 minutes.`,
+        heading: key === "sign_in_code.email" ? "Confirm it's you" : "Confirm your email",
+        paragraphs: [key === "sign_in_code.email" ? "Use this code to finish signing in to Aisle & Arena." : "Welcome to Aisle & Arena. Enter this code to confirm your email address and finish setting up your account."],
+        code: v("code"),
+        cta: url ? { label: "Confirm email", url } : undefined,
+        footnote: "The code expires in 10 minutes and works once. We'll never ask for it by phone or chat. If you didn't request it, you can ignore this email — nobody can sign in without the code.",
+      };
+    case "booking_confirmed.email":
+      return { preheader: subject, heading: "Booking confirmed", paragraphs: text.split(/\n\n/).slice(0, -2).flatMap((p) => p.split("\n")).filter(Boolean), cta: url ? { label: "View booking", url } : undefined };
+    case "tickets_issued.email":
+      return { preheader: subject, heading: "You're going", paragraphs: [`Hi ${v("name")},`, `Your order ${v("reference")} for ${v("event")} is confirmed. Your tickets are in your account — show the QR code at the gate.`], cta: url ? { label: "View my tickets", url } : undefined };
+    default:
+      return { preheader: subject, heading: subject, paragraphs: text.split(/\n+/).filter((l) => l && !l.includes(url || "\u0000")), cta: url ? { label: "Open", url } : undefined };
+  }
+}

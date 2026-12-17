@@ -48,7 +48,7 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
       <Flash sp={sp} />
       {e.review_note && e.status === "draft" && <div className="mb-4"><Notice tone="warning">Review feedback: {e.review_note}</Notice></div>}
       <nav aria-label="Event sections" className="-mx-1 mb-6 flex gap-1 overflow-x-auto pb-1">
-        {tabs.map(([k, label]) => <Link key={k} href={`${base}?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold", tab === k ? "bg-burgundy text-white" : "text-navy hover:bg-champagne")}>{label}</Link>)}
+        {tabs.map(([k, label]) => <Link key={k} href={`${base}?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold", tab === k ? "bg-apricot text-navy" : "text-navy hover:bg-champagne")}>{label}</Link>)}
       </nav>
 
       {tab === "overview" && (
@@ -115,14 +115,14 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
                         {rows.map(([row, rs]) => (
                           <div key={row} className="flex items-center gap-1">
                             <span className="w-5 text-xs font-bold text-ink-3">{row}</span>
-                            {rs!.map((x) => <span key={x.id} title={`${row}${x.seat_number}${x.accessible ? " (accessible)" : ""}${x.taken ? " — taken" : ""}`} className={cn("h-4 w-4 shrink-0 rounded-sm", x.taken ? "bg-burgundy" : x.accessible ? "bg-success/60" : "bg-sand")} />)}
+                            {rs!.map((x) => <span key={x.id} title={`${row}${x.seat_number}${x.accessible ? " (accessible)" : ""}${x.taken ? " — taken" : ""}`} className={cn("h-4 w-4 shrink-0 rounded-sm", x.taken ? "bg-navy" : x.accessible ? "bg-success/60" : "bg-sand")} />)}
                           </div>
                         ))}
                       </div>
                     </div>
                   );
                 })}
-                <p className="text-xs text-ink-3"><span className="mr-1 inline-block h-3 w-3 rounded-sm bg-sand align-middle" /> available <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm bg-success/60 align-middle" /> accessible <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm bg-burgundy align-middle" /> held or sold</p>
+                <p className="text-xs text-ink-3"><span className="mr-1 inline-block h-3 w-3 rounded-sm bg-sand align-middle" /> available <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm bg-success/60 align-middle" /> accessible <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm bg-navy align-middle" /> held or sold</p>
               </div>
             )}
           </Card>

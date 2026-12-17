@@ -21,7 +21,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/[lang]/adm
             </div>
             <Card title="Queues">
               <ul className="grid gap-3 sm:grid-cols-2">{queues.map(([l, n, href]) => (
-                <li key={href}><Link href={href} className="flex items-center justify-between rounded-xl bg-champagne/60 px-4 py-3 font-bold text-navy hover:bg-champagne">{l}<span className={n ? "rounded-md bg-burgundy px-2 text-white" : "text-ink-3"}>{n}</span></Link></li>
+                <li key={href}><Link href={href} className="flex items-center justify-between rounded-xl bg-champagne/60 px-4 py-3 font-bold text-navy hover:bg-champagne">{l}<span className={n ? "rounded-md bg-apricot px-2 text-navy" : "text-ink-3"}>{n}</span></Link></li>
               ))}</ul>
             </Card>
           </div>

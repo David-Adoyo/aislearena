@@ -50,7 +50,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <ol className="grid gap-6 md:grid-cols-3">
       {keys.map(([title, body], i) => (
         <li key={title} className="rounded-[var(--radius-lg)] bg-ivory p-7">
-          <span className="display text-5xl text-burgundy">0{i + 1}</span>
+          <span className="display text-5xl text-navy">0{i + 1}</span>
           <h3 className="mt-4 text-xl font-extrabold uppercase">{title}</h3>
           <p className="mt-2 leading-relaxed text-ink-2">{body}</p>
         </li>
@@ -198,20 +198,20 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </Container>
       </Section>
 
-      {/* 8 — Burgundy band: global cities + join feature */}
-      <Section tone="burgundy" labelledBy="global">
+      {/* 8 — Apricot band: global cities + join feature */}
+      <Section tone="peach" labelledBy="global">
         <Container>
-          <SectionHeader id="global" dark title={t.home.globalTitle} lead={t.home.globalLead} action={<Link href={L("/locations")} className="inline-flex h-11 items-center rounded-xl border-2 border-white px-4 text-sm font-extrabold uppercase hover:bg-white hover:text-burgundy">{t.common.viewAll}</Link>} />
+          <SectionHeader id="global" title={t.home.globalTitle} lead={t.home.globalLead} action={<Link href={L("/locations")} className="inline-flex h-11 items-center rounded-xl border-2 border-navy px-4 text-sm font-extrabold uppercase hover:bg-navy hover:text-apricot">{t.common.viewAll}</Link>} />
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
             {regions.map((r) => (
               <div key={r.id}>
-                <h3 className="border-b-2 border-white/80 pb-3 text-sm font-extrabold uppercase text-apricot">{t.regions[r.id]}</h3>
+                <h3 className="border-b-2 border-navy pb-3 text-sm font-extrabold uppercase text-navy">{t.regions[r.id]}</h3>
                 <ul className="mt-4 space-y-2.5">
                   {citiesInRegion(r.id).slice(0, 8).map((c) => (
                     <li key={c.slug}>
-                      <Link href={L(`/locations/${c.slug}`)} className="group flex items-baseline justify-between gap-2 font-bold uppercase hover:text-apricot">
+                      <Link href={L(`/locations/${c.slug}`)} className="group flex items-baseline justify-between gap-2 font-bold uppercase hover:underline">
                         <span>{c.name}</span>
-                        <span className="text-xs font-medium text-white/70">{cityCountry(c).currency}</span>
+                        <span className="text-xs font-medium text-navy/70">{cityCountry(c).currency}</span>
                       </Link>
                     </li>
                   ))}

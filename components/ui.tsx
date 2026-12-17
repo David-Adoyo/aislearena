@@ -11,7 +11,7 @@ export function Container({ className, children, ...rest }: ComponentProps<"div"
   );
 }
 
-type SectionTone = "ivory" | "apricot" | "champagne" | "charcoal" | "navy" | "burgundy";
+type SectionTone = "ivory" | "apricot" | "champagne" | "charcoal" | "navy" | "peach";
 export function Section({ className, children, tone = "apricot", id, labelledBy }: { className?: string; children: ReactNode; tone?: SectionTone; id?: string; labelledBy?: string }) {
   return (
     <section
@@ -22,7 +22,7 @@ export function Section({ className, children, tone = "apricot", id, labelledBy 
         tone === "champagne" && "bg-champagne",
         tone === "ivory" && "bg-ivory",
         (tone === "charcoal" || tone === "navy") && "on-dark bg-navy text-white",
-        tone === "burgundy" && "on-dark bg-burgundy text-white",
+        tone === "peach" && "bg-apricot text-navy",
         className,
       )}
     >
@@ -48,7 +48,7 @@ export function SectionHeader({ id, eyebrow, title, lead, action, dark }: { id?:
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "gold" | "light";
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-charcoal text-ivory hover:bg-burgundy",
+  primary: "bg-charcoal text-ivory hover:bg-apricot hover:text-navy",
   secondary: "border border-charcoal/80 text-charcoal hover:bg-charcoal hover:text-ivory",
   ghost: "text-charcoal underline-offset-4 hover:underline",
   gold: "bg-gold text-charcoal hover:bg-white",
@@ -92,7 +92,7 @@ export function Badge({ children, tone = "neutral", className }: { children: Rea
         tone === "success" && "bg-success/10 text-success",
         tone === "warning" && "bg-warning/10 text-warning",
         tone === "error" && "bg-error/10 text-error",
-        tone === "dark" && "bg-burgundy text-white",
+        tone === "dark" && "bg-apricot text-navy",
         className,
       )}
     >

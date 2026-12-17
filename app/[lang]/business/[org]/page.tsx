@@ -29,17 +29,17 @@ export default async function BusinessOverview({ params, searchParams }: PagePro
         <Stat label="Balance" value={money(payable, org.currency)} />
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card title="Latest enquiries" action={<Link href={`/business/${org.slug}/enquiries`} className="text-sm font-bold text-burgundy">All</Link>}>
+        <Card title="Latest enquiries" action={<Link href={`/business/${org.slug}/enquiries`} className="text-sm font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">All</Link>}>
           {enquiries.length === 0 ? <p className="text-ink-2">No enquiries yet.</p> : (
             <ul className="divide-y divide-line">{enquiries.slice(0, 6).map((e) => (
-              <li key={e.id} className="flex items-center justify-between gap-3 py-2.5"><Link href={`/business/${org.slug}/enquiries/${e.id}`} className="font-bold text-navy hover:text-burgundy">{e.occasion.replace(/-/g, " ")} · {e.event_date ? dateOnly(e.event_date) : "flexible date"}</Link><Status value={e.status} /></li>
+              <li key={e.id} className="flex items-center justify-between gap-3 py-2.5"><Link href={`/business/${org.slug}/enquiries/${e.id}`} className="font-bold text-navy hover:underline">{e.occasion.replace(/-/g, " ")} · {e.event_date ? dateOnly(e.event_date) : "flexible date"}</Link><Status value={e.status} /></li>
             ))}</ul>
           )}
         </Card>
-        <Card title="Upcoming bookings" action={<Link href={`/business/${org.slug}/bookings`} className="text-sm font-bold text-burgundy">All</Link>}>
+        <Card title="Upcoming bookings" action={<Link href={`/business/${org.slug}/bookings`} className="text-sm font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">All</Link>}>
           {upcoming.length === 0 ? <p className="text-ink-2">No upcoming bookings.</p> : (
             <ul className="divide-y divide-line">{upcoming.slice(0, 6).map((b) => (
-              <li key={b.id} className="flex items-center justify-between gap-3 py-2.5"><Link href={`/business/${org.slug}/bookings/${b.id}`} className="font-bold text-navy hover:text-burgundy">{b.reference} · {b.service_date ? dateOnly(b.service_date) : "—"}</Link><span className="text-sm">{money(b.total, b.currency)}</span></li>
+              <li key={b.id} className="flex items-center justify-between gap-3 py-2.5"><Link href={`/business/${org.slug}/bookings/${b.id}`} className="font-bold text-navy hover:underline">{b.reference} · {b.service_date ? dateOnly(b.service_date) : "—"}</Link><span className="text-sm">{money(b.total, b.currency)}</span></li>
             ))}</ul>
           )}
         </Card>

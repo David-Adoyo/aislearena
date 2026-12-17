@@ -16,7 +16,7 @@ export default async function ScanHome() {
         <Card className="mt-6">
           {events.length === 0 ? <p className="text-ink-2">You're not gate staff for any upcoming event. Ask the organiser to add your email in their event's “Gates & staff” tab.</p> : (
             <ul className="divide-y divide-line">{events.map((e) => (
-              <li key={e.id}><Link href={`/scan/${e.id}`} className="flex items-center justify-between gap-3 py-3"><span><span className="font-bold text-navy">{e.title}</span><SampleTag show={e.is_demo} /><br /><span className="text-sm text-ink-2">{dateTime(e.starts_at)} · {e.venue_name}</span></span><span className="font-bold text-burgundy">Open →</span></Link></li>
+              <li key={e.id}><Link href={`/scan/${e.id}`} className="flex items-center justify-between gap-3 py-3"><span><span className="font-bold text-navy">{e.title}</span><SampleTag show={e.is_demo} /><br /><span className="text-sm text-ink-2">{dateTime(e.starts_at)} · {e.venue_name}</span></span><span className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Open →</span></Link></li>
             ))}</ul>
           )}
         </Card>

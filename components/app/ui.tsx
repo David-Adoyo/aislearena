@@ -104,7 +104,7 @@ export function Status({ value, label }: { value: string; label?: string }) {
   return (
     <span className={cn("inline-flex rounded-lg px-2 py-0.5 text-[0.7rem] font-extrabold uppercase tracking-wide",
       tone === "success" && "bg-success/10 text-success", tone === "warning" && "bg-warning/10 text-warning", tone === "error" && "bg-error/10 text-error",
-      tone === "neutral" && "bg-champagne text-navy", tone === "dark" && "bg-burgundy text-white")}>
+      tone === "neutral" && "bg-champagne text-navy", tone === "dark" && "bg-apricot text-navy")}>
       {label ?? value.replace(/_/g, " ")}
     </span>
   );
@@ -136,7 +136,7 @@ export function PortalShell({ title, subtitle, nav, children, eyebrow, actions }
                   className={cn("flex items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-bold transition-colors",
                     n.active ? "bg-navy text-white" : "text-navy hover:bg-champagne")}>
                   {n.label}
-                  {!!n.count && <span className={cn("rounded-md px-1.5 text-xs", n.active ? "bg-white/20" : "bg-burgundy text-white")}>{n.count}</span>}
+                  {!!n.count && <span className={cn("rounded-md px-1.5 text-xs", n.active ? "bg-white/20" : "bg-apricot text-navy")}>{n.count}</span>}
                 </Link>
               </li>
             ))}
@@ -158,7 +158,7 @@ export function PlatformUnavailable() {
           Browsing events and professionals still works.
         </p>
         <p className="mt-3 text-sm text-ink-3">For operators: set DATABASE_URL and SESSION_SECRET — see docs/env.md.</p>
-        <Link href="/" className="mt-6 inline-flex h-11 items-center rounded-xl bg-navy px-5 text-sm font-extrabold uppercase text-white hover:bg-burgundy">Back to home</Link>
+        <Link href="/" className="mt-6 inline-flex h-11 items-center rounded-xl bg-navy px-5 text-sm font-extrabold uppercase text-white hover:bg-apricot hover:text-navy">Back to home</Link>
       </div>
     </Container>
   );

@@ -14,7 +14,7 @@ export default async function OrganiserHome({ searchParams }: PageProps<"/[lang]
       <Flash sp={await searchParams} />
       {mine.length > 0 && (
         <Card title="Your organisations" className="mb-6">
-          <ul className="divide-y divide-line">{mine.map((o) => <li key={o.id} className="py-2.5"><Link href={`/organiser/${o.slug}`} className="font-bold text-burgundy">{o.name}</Link><SampleTag show={o.isDemo} /></li>)}</ul>
+          <ul className="divide-y divide-line">{mine.map((o) => <li key={o.id} className="py-2.5"><Link href={`/organiser/${o.slug}`} className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">{o.name}</Link><SampleTag show={o.isDemo} /></li>)}</ul>
         </Card>
       )}
       <CreateOrgForm capability="organiser" />

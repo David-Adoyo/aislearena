@@ -1,30 +1,33 @@
 @import "tailwindcss";
 
 /*
- * Aisle & Arena design tokens. Gallery-style system: soft #FAFCEE ground, midnight navy
- * and burgundy (#850124) as interchangeable dark surfaces, apricot as the action colour
- * on dark. Token names are kept from v1 so every page re-skins from here:
- *   ivory = light surface / text on dark, charcoal = midnight navy, gold = apricot,
- *   gold-text = burgundy (accent text on light), terracotta = burgundy.
- * Contrast on the #FAFCEE ground: navy 17:1, ink-3 9:1, burgundy 10:1.
+ * Aisle & Arena design tokens. Two colours on a near-white ground (#FFFEFD):
+ * midnight navy (#0E1A3B) and apricot (#FECD8C), used interchangeably — navy bands with
+ * apricot accents, apricot bands with navy text. Every tint below is derived from those two.
+ * Legacy token names are kept so every page re-skins from here:
+ *   ivory = white surface, charcoal/burgundy/gold-text/terracotta/olive = navy,
+ *   gold = apricot, champagne = light apricot tint, sand = apricot line.
+ * Contrast: navy on #FFFEFD 17:1; navy on apricot 11:1; apricot on navy 11:1.
+ * Success/warning/error stay as functional status colours (never decoration).
  */
 @theme {
-  --color-page: #fafcee;
+  --color-page: #fffefd;
   --color-apricot: #fecd8c;
+  --color-apricot-2: #fdbd68;
   --color-ivory: #ffffff;
-  --color-champagne: #eef1da;
-  --color-sand: #d6dbb8;
+  --color-champagne: #fff4e5;
+  --color-sand: #f6dfbf;
   --color-charcoal: #0e1a3b;
   --color-navy: #0e1a3b;
   --color-navy-2: #1a2852;
-  --color-burgundy: #850124;
-  --color-burgundy-2: #9e1a3a;
+  --color-burgundy: #0e1a3b;
+  --color-burgundy-2: #1a2852;
   --color-ink-2: #26304f;
   --color-ink-3: #434b69;
   --color-gold: #fecd8c;
-  --color-gold-text: #850124;
-  --color-terracotta: #850124;
-  --color-olive: #3e5a3a;
+  --color-gold-text: #0e1a3b;
+  --color-terracotta: #0e1a3b;
+  --color-olive: #0e1a3b;
   --color-success: #2f6b4a;
   --color-warning: #8a5a12;
   --color-error: #a8322d;

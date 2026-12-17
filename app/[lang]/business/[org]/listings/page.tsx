@@ -24,7 +24,7 @@ export default async function Listings({ params, searchParams }: PageProps<"/[la
           <ul className="divide-y divide-line">{rows.map((l) => (
             <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div><p className="font-bold">{l.title}<SampleTag show={l.is_demo} /></p><p className="text-sm text-ink-2">{categories.find((c) => c.slug === l.category)?.name.en ?? l.category} · {l.city} · {l.from_price != null ? `from ${money(l.from_price, l.currency)}` : "price on request"}</p></div>
-              <span className="flex items-center gap-3"><Status value={l.status} /><Link href={`?edit=${l.id}`} className="text-sm font-bold text-burgundy">Edit</Link></span>
+              <span className="flex items-center gap-3"><Status value={l.status} /><Link href={`?edit=${l.id}`} className="text-sm font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Edit</Link></span>
             </li>
           ))}</ul>
         )}

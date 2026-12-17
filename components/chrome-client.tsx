@@ -40,13 +40,13 @@ export function AnnouncementBar({ text, cta, href, close }: { text: string; cta:
   }, []);
   if (hidden) return null;
   return (
-    <div className="on-dark relative z-50 bg-burgundy text-white">
+    <div className="relative z-50 bg-apricot text-navy">
       <div className="flex min-h-11 items-center gap-4 px-4 py-2 text-sm sm:px-5">
         <p className="flex-1">
           {text}{" "}
-          <Link href={href} className="font-bold uppercase underline underline-offset-4 hover:text-apricot">{cta}</Link>
+          <Link href={href} className="font-bold uppercase underline underline-offset-4 hover:decoration-2">{cta}</Link>
         </p>
-        <button type="button" onClick={() => { localStorage.setItem(KEY, "1"); setHidden(true); }} className="rounded-full p-1.5 hover:bg-white/10" aria-label={close}>
+        <button type="button" onClick={() => { localStorage.setItem(KEY, "1"); setHidden(true); }} className="rounded-full p-1.5 hover:bg-navy/10" aria-label={close}>
           <X className="h-5 w-5" aria-hidden />
         </button>
       </div>

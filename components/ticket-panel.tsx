@@ -96,7 +96,7 @@ export function TicketPanel({ tickets, currency, intlLocale, checkoutHref, label
           <span className="tabular text-xl font-semibold" aria-live="polite">{totals.count === 0 ? "—" : fmt(totals.total)}</span>
         </div>
       </div>
-      <button type="button" onClick={go} disabled={totals.count === 0 || disabled} className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-xl bg-charcoal font-extrabold uppercase text-ivory transition-colors hover:bg-burgundy disabled:cursor-not-allowed disabled:opacity-40">
+      <button type="button" onClick={go} disabled={totals.count === 0 || disabled} className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-xl bg-charcoal font-extrabold uppercase text-ivory transition-colors hover:bg-apricot hover:text-navy disabled:cursor-not-allowed disabled:opacity-40">
         {totals.count === 0 ? labels.selectAtLeastOne : labels.checkout}
       </button>
     </div>

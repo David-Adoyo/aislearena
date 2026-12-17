@@ -63,7 +63,7 @@ export default async function Workspace({ params, searchParams }: PageProps<"/[l
       <nav aria-label="Workspace sections" className="-mx-1 mb-6 flex gap-1 overflow-x-auto pb-1">
         {tabs.map(([k, label]) => (
           <Link key={k} href={`/account/events/${p.id}?tab=${k}`} aria-current={tab === k ? "page" : undefined}
-            className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold", tab === k ? "bg-burgundy text-white" : "text-navy hover:bg-champagne")}>{label}</Link>
+            className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold", tab === k ? "bg-apricot text-navy" : "text-navy hover:bg-champagne")}>{label}</Link>
         ))}
       </nav>
 
@@ -82,7 +82,7 @@ export default async function Workspace({ params, searchParams }: PageProps<"/[l
                 {w.tasks.filter((t) => !t.done_at).slice(0, 5).map((t) => <li key={t.id} className="flex justify-between gap-3"><span>{t.title}</span><span className="text-ink-3">{t.due_date ? dateOnly(t.due_date) : ""}</span></li>)}
                 {w.tasks.every((t) => t.done_at) && <li className="text-ink-2">All tasks done.</li>}
               </ul>
-              <Link href={`/account/events/${p.id}?tab=checklist`} className="mt-3 inline-block text-sm font-bold text-burgundy">Open checklist</Link>
+              <Link href={`/account/events/${p.id}?tab=checklist`} className="mt-3 inline-block text-sm font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Open checklist</Link>
             </Card>
             <Card title="Professionals">
               <p className="text-sm text-ink-2">{w.enquiries.length} enquiries · {w.quotations.length} quotations · {w.bookings.length} bookings</p>
@@ -165,7 +165,7 @@ export default async function Workspace({ params, searchParams }: PageProps<"/[l
                         <td className="p-2">{q.deposit_pct}% ({money(Math.round((q.total * q.deposit_pct) / 100), q.currency)})</td>
                         <td className="p-2 capitalize">{q.cancellation_policy}</td>
                         <td className="p-2">{dateOnly(q.valid_until)}</td>
-                        <td className="p-2">{q.status === "accepted" ? <Status value="accepted" /> : <Link className="font-bold text-burgundy" href={`/account/enquiries/${q.enquiry_id}`}>Review & accept</Link>}</td>
+                        <td className="p-2">{q.status === "accepted" ? <Status value="accepted" /> : <Link className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy" href={`/account/enquiries/${q.enquiry_id}`}>Review & accept</Link>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -175,12 +175,12 @@ export default async function Workspace({ params, searchParams }: PageProps<"/[l
           </Card>
           <Card title="Enquiries">
             <Table head={["Professional", "Sent", "Status", ""]} empty="No enquiries yet — open a professional's page and choose “Request a quote”.">
-              {w.enquiries.map((e) => <tr key={e.id}><Td>{e.vendor}</Td><Td>{dateOnly(e.created_at)}</Td><Td><Status value={e.status} /></Td><Td><Link className="font-bold text-burgundy" href={`/account/enquiries/${e.id}`}>Open</Link></Td></tr>)}
+              {w.enquiries.map((e) => <tr key={e.id}><Td>{e.vendor}</Td><Td>{dateOnly(e.created_at)}</Td><Td><Status value={e.status} /></Td><Td><Link className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy" href={`/account/enquiries/${e.id}`}>Open</Link></Td></tr>)}
             </Table>
           </Card>
           <Card title="Bookings">
             <Table head={["Reference", "Professional", "Date", "Total", "Paid", "Status"]} empty="No bookings yet.">
-              {w.bookings.map((b) => <tr key={b.id}><Td><Link className="font-bold text-burgundy" href={`/account/bookings/${b.id}`}>{b.reference}</Link></Td><Td>{b.vendor}</Td><Td>{b.service_date ? dateOnly(b.service_date) : "—"}</Td><Td>{money(b.total, b.currency)}</Td><Td>{money(b.amount_paid, b.currency)}</Td><Td><Status value={b.status} /></Td></tr>)}
+              {w.bookings.map((b) => <tr key={b.id}><Td><Link className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy" href={`/account/bookings/${b.id}`}>{b.reference}</Link></Td><Td>{b.vendor}</Td><Td>{b.service_date ? dateOnly(b.service_date) : "—"}</Td><Td>{money(b.total, b.currency)}</Td><Td>{money(b.amount_paid, b.currency)}</Td><Td><Status value={b.status} /></Td></tr>)}
             </Table>
           </Card>
         </div>
@@ -191,7 +191,7 @@ export default async function Workspace({ params, searchParams }: PageProps<"/[l
           <Table head={["Professional", "Instalment", "Due", "Amount", ""]} empty="Payment schedules appear once a booking is made.">
             {w.schedulePayments.map((x) => (
               <tr key={x.id}><Td>{x.vendor}</Td><Td>{x.label}</Td><Td>{dateOnly(x.due_date)}</Td><Td>{money(x.amount, x.currency)}</Td>
-                <Td>{x.paid_at ? <Status value="paid" /> : <Link href={`/account/bookings/${x.booking_id}`} className="font-bold text-burgundy">Pay</Link>}</Td></tr>
+                <Td>{x.paid_at ? <Status value="paid" /> : <Link href={`/account/bookings/${x.booking_id}`} className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Pay</Link>}</Td></tr>
             ))}
           </Table>
           <p className="mt-4 text-sm text-ink-3">Payments go through Aisle & Arena and are held until the service is delivered, so you are protected if something goes wrong.</p>
@@ -237,7 +237,7 @@ export default async function Workspace({ params, searchParams }: PageProps<"/[l
       {tab === "documents" && (
         <Card title="Documents & contracts">
           <Table head={["Title", "Link", "Note", ""]} empty="Keep links to contracts, floor plans and permits here.">
-            {w.documents.map((d) => <tr key={d.id}><Td>{d.title}</Td><Td>{d.url ? <a href={d.url} rel="noopener noreferrer nofollow" target="_blank" className="font-bold text-burgundy">Open</a> : "—"}</Td><Td>{d.note}</Td><Td className="text-right"><RemoveButton project={p.id} tab="documents" kind="document" id={d.id} can={canEdit} /></Td></tr>)}
+            {w.documents.map((d) => <tr key={d.id}><Td>{d.title}</Td><Td>{d.url ? <a href={d.url} rel="noopener noreferrer nofollow" target="_blank" className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Open</a> : "—"}</Td><Td>{d.note}</Td><Td className="text-right"><RemoveButton project={p.id} tab="documents" kind="document" id={d.id} can={canEdit} /></Td></tr>)}
           </Table>
           <AddForm project={p.id} tab="documents" kind="document" can={canEdit}>
             <Field label="Title"><Input name="title" required maxLength={160} /></Field>
@@ -255,7 +255,7 @@ export default async function Workspace({ params, searchParams }: PageProps<"/[l
               {w.inspiration.map((x) => (
                 <li key={x.id} className="rounded-xl border border-line p-4">
                   <p className="font-bold">{x.title}</p>{x.note && <p className="mt-1 text-sm text-ink-2">{x.note}</p>}
-                  <div className="mt-2 flex items-center justify-between">{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer nofollow" className="text-sm font-bold text-burgundy">View</a> : <span />}<RemoveButton project={p.id} tab="inspiration" kind="inspiration" id={x.id} can={canEdit} /></div>
+                  <div className="mt-2 flex items-center justify-between">{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer nofollow" className="text-sm font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">View</a> : <span />}<RemoveButton project={p.id} tab="inspiration" kind="inspiration" id={x.id} can={canEdit} /></div>
                 </li>
               ))}
             </ul>

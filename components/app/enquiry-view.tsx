@@ -70,7 +70,7 @@ export function EnquiryView({ d, path, vendorTools }: { d: Detail; path: string;
         <Card title="Details">
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-ink-3">Status</dt><dd><Status value={e.status} /></dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-ink-3">Professional</dt><dd className="font-bold">{d.role === "customer" ? <Link href={`/vendors/${e.vendor_slug}`} className="text-burgundy">{e.vendor}</Link> : e.vendor}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-ink-3">Professional</dt><dd className="font-bold">{d.role === "customer" ? <Link href={`/vendors/${e.vendor_slug}`} className="text-navy">{e.vendor}</Link> : e.vendor}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-ink-3">Occasion</dt><dd>{e.occasion.replace(/-/g, " ")}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-ink-3">Date</dt><dd>{e.event_date ? dateOnly(e.event_date) : "Flexible"}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-ink-3">Guests</dt><dd>{e.guest_count ?? "—"}</dd></div>
@@ -78,7 +78,7 @@ export function EnquiryView({ d, path, vendorTools }: { d: Detail; path: string;
             <div className="flex justify-between gap-3"><dt className="text-ink-3">City</dt><dd>{e.city ?? "—"}</dd></div>
           </dl>
         </Card>
-        {d.booking && <Card title="Booked"><Link href={d.role === "customer" ? `/account/bookings/${d.booking.id}` : `${path.split("/enquiries")[0]}/bookings`} className="font-bold text-burgundy">Booking {d.booking.reference}</Link></Card>}
+        {d.booking && <Card title="Booked"><Link href={d.role === "customer" ? `/account/bookings/${d.booking.id}` : `${path.split("/enquiries")[0]}/bookings`} className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">Booking {d.booking.reference}</Link></Card>}
         {d.role === "customer" && open && (
           <form action={withdrawEnquiryAction}>
             <input type="hidden" name="enquiry" value={e.id} /><input type="hidden" name="return" value={path} />
