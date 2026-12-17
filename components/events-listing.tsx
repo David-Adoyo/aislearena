@@ -27,7 +27,7 @@ export function EventsListing({ events, locale, t, active }: { events: PublicEve
         )}
       </div>
       <div className="mt-16 border-t border-sand pt-10">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink-3">{t.nav.locations}</h2>
+        <h2 className="text-sm font-semibold text-ink-3">{t.nav.locations}</h2>
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {cities.map((c) => (
             <li key={c.slug}><Link href={L(`/events/${c.slug}`)} className={cn("hover:text-charcoal hover:underline underline-offset-4", withEvents.has(c.slug) ? "text-charcoal" : "text-ink-3")}>{c.name}</Link></li>

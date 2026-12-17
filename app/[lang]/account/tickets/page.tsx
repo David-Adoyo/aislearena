@@ -41,7 +41,7 @@ export default async function Tickets({ searchParams }: PageProps<"/[lang]/accou
         {upcoming.map((t) => (
           <article key={t.id} className="overflow-hidden rounded-[var(--radius-lg)] bg-white ring-1 ring-line">
             <header className="bg-navy p-5 text-white">
-              <p className="text-xs font-bold uppercase tracking-wide text-apricot">{t.type_name}<SampleTag show={t.is_demo} /></p>
+              <p className="text-xs font-medium tracking-wide text-apricot">{t.type_name}<SampleTag show={t.is_demo} /></p>
               <h2 className="display mt-1 text-xl"><Link href={`/event/${t.event_slug}`}>{t.event_title}</Link></h2>
               <p className="mt-1 text-sm text-white/80">{dateTime(t.starts_at)} · {t.venue_name}</p>
             </header>
@@ -49,7 +49,7 @@ export default async function Tickets({ searchParams }: PageProps<"/[lang]/accou
               {qr.has(t.id) ? (
                 <div className="mx-auto w-56" role="img" aria-label={`Entry QR code for ${t.event_title}`} dangerouslySetInnerHTML={{ __html: qr.get(t.id)! }} />
               ) : <p className="py-6 text-center"><Status value={t.status} /></p>}
-              {t.seat && <p className="mt-3 text-center text-base font-extrabold text-navy">{t.seat}</p>}
+              {t.seat && <p className="mt-3 text-center text-base font-semibold text-navy">{t.seat}</p>}
               <p className="mt-3 text-center text-sm">{t.holder_name} · Order {t.order_reference}</p>
               {t.is_demo && <p className="mt-2 text-center text-xs font-bold text-error">Sample ticket — not valid for entry.</p>}
               {t.status === "valid" && t.transferable && (

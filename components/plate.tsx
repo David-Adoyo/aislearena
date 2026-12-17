@@ -186,14 +186,16 @@ export function Plate({
   label?: string;
 }) {
   const t = tones[tone];
+  // Callers often pass "absolute inset-0"; keep "relative" only when they don't position it themselves.
+  const pos = /\b(absolute|fixed|sticky)\b/.test(className ?? "") ? "" : "relative";
   if (photo)
     return (
-      <div className={cn("relative overflow-hidden bg-navy", className)}>
+      <div className={cn(pos, "overflow-hidden bg-navy", className)}>
         <Image src={photo} alt={label ?? ""} fill sizes={sizes} priority={priority} className="object-cover" />
       </div>
     );
   return (
-    <div className={cn("relative overflow-hidden", className)} style={{ backgroundColor: t.bg }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <div className={cn(pos, "overflow-hidden", className)} style={{ backgroundColor: t.bg }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
         {shapes(motif, t, hash(seed + motif))}
       </svg>

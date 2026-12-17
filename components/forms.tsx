@@ -66,7 +66,7 @@ export function NewsletterForm({ labels, dark }: { labels: { email: string; subs
         aria-invalid={!!state.errors?.email}
         className={cn(inputCls, "rounded-xl px-4", !dark && "flex-1", dark && "border-white bg-white focus:ring-apricot/40")}
       />
-      <button type="submit" disabled={pending} className={cn("h-12 shrink-0 rounded-xl px-6 text-sm font-extrabold uppercase transition-colors", dark ? "bg-apricot text-navy hover:bg-white" : "bg-navy text-white hover:bg-apricot hover:text-navy")}>
+      <button type="submit" disabled={pending} className={cn("h-12 shrink-0 rounded-xl px-6 text-sm font-semibold transition-colors", dark ? "bg-apricot text-navy hover:bg-white" : "bg-navy text-white hover:bg-apricot hover:text-navy")}>
         {labels.subscribe}
       </button>
       {state.errors?.email && <p className={cn("text-sm", !dark && "sm:absolute sm:-bottom-6", dark ? "text-apricot" : "text-error")}>{state.errors.email}</p>}
@@ -110,7 +110,7 @@ export function EnquiryForm({ vendor, labels }: { vendor: string; labels: Enquir
           {labels.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="h-12 rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory hover:bg-apricot hover:text-navy sm:col-span-2">
+      <button type="submit" disabled={pending} className="h-12 rounded-xl bg-charcoal px-6 font-semibold text-ivory hover:bg-apricot hover:text-navy sm:col-span-2">
         {pending ? labels.sending : labels.send}
       </button>
     </form>
@@ -183,7 +183,7 @@ export function ApplicationForm({
           {labels.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="h-12 rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory hover:bg-apricot hover:text-navy sm:col-span-2 sm:justify-self-start">
+      <button type="submit" disabled={pending} className="h-12 rounded-xl bg-charcoal px-6 font-semibold text-ivory hover:bg-apricot hover:text-navy sm:col-span-2 sm:justify-self-start">
         {pending ? labels.sending : labels.submit}
       </button>
     </form>

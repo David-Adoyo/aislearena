@@ -132,7 +132,7 @@ export function PlanTool({ occasions, cities, countries, currencies, labels, dis
               </select>
             </div>
           </div>
-          <button type="submit" className="mt-2 h-12 rounded-xl bg-charcoal font-extrabold uppercase text-ivory hover:bg-apricot hover:text-navy">{labels.build}</button>
+          <button type="submit" className="mt-2 h-12 rounded-xl bg-charcoal font-semibold text-ivory hover:bg-apricot hover:text-navy">{labels.build}</button>
         </div>
       </form>
 
@@ -186,7 +186,7 @@ export function PlanTool({ occasions, cities, countries, currencies, labels, dis
                 {timeline.map((g) => (
                   <li key={g.m} className="relative">
                     <span className={cn("absolute -start-[1.95rem] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 bg-ivory", g.overdue ? "border-terracotta" : "border-charcoal")} aria-hidden />
-                    <p className="text-xs font-semibold uppercase tracking-[0.1em] text-gold-text">
+                    <p className="text-xs font-semibold text-gold-text">
                       {g.m === 0 ? labels.weekOf : labels.monthsBefore.replace("{n}", String(g.m))}
                       {g.due && <span className="ms-2 normal-case tracking-normal text-ink-3">· {g.due}</span>}
                     </p>

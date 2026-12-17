@@ -20,7 +20,7 @@ export default async function SandboxCard({ params, searchParams }: PageProps<"/
       <div className="mx-auto max-w-md">
         <Card title="Sandbox card payment">
           <Notice tone="warning">Test mode — this page simulates a card provider. No card details are collected and no money moves.</Notice>
-          <p className="my-6 text-center text-3xl font-extrabold text-navy">{money(charge.amount, charge.currency)}</p>
+          <p className="my-6 text-center text-3xl font-semibold text-navy">{money(charge.amount, charge.currency)}</p>
           {charge.outcome ? <p className="text-center">Already {charge.outcome}.</p> : (
             <div className="flex flex-wrap justify-center gap-3">
               {(["succeeded", "failed"] as const).map((o) => (

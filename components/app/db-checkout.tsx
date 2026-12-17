@@ -58,7 +58,7 @@ export function DbCheckout({ event, lines, sel, sp, viewer, seats = [] }: {
           <ul className="mt-4 space-y-2 text-sm">
             {lines.map((l) => <li key={l.type.id} className="flex justify-between gap-3"><span>{l.quantity} × {l.type.name}</span><span>{l.type.price === 0 ? "Free" : money(l.type.price * l.quantity, event.currency)}</span></li>)}
           </ul>
-          <p className="mt-4 flex justify-between border-t border-line pt-3 font-extrabold text-navy"><span>Tickets</span><span>{money(subtotal, event.currency)}</span></p>
+          <p className="mt-4 flex justify-between border-t border-line pt-3 font-semibold text-navy"><span>Tickets</span><span>{money(subtotal, event.currency)}</span></p>
           {event.fee_model === "buyer_pays" && subtotal > 0 && <p className="mt-1 text-xs text-ink-3">A booking fee is added and shown before you pay.</p>}
           {event.is_demo && <p className="mt-3 text-xs font-bold text-error">Sample event — tickets are not valid for entry and no real money is taken.</p>}
         </Card>

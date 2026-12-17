@@ -37,7 +37,7 @@ export function Card({ title, action, children, className }: { title?: ReactNode
     <section className={cn("rounded-[var(--radius-lg)] border border-sand bg-ivory p-5 sm:p-6", className)}>
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title && <h2 className="text-lg font-extrabold uppercase tracking-tight text-navy">{title}</h2>}
+          {title && <h2 className="text-lg font-semibold tracking-tight text-navy">{title}</h2>}
           {action}
         </div>
       )}
@@ -49,8 +49,8 @@ export function Card({ title, action, children, className }: { title?: ReactNode
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div className="rounded-[var(--radius-lg)] border border-sand bg-ivory p-5">
-      <p className="text-xs font-bold uppercase tracking-wide text-ink-3">{label}</p>
-      <p className="mt-2 text-2xl font-extrabold text-navy">{value}</p>
+      <p className="text-xs font-medium tracking-wide text-ink-3">{label}</p>
+      <p className="mt-2 text-2xl font-semibold text-navy">{value}</p>
       {hint && <p className="mt-1 text-xs text-ink-3">{hint}</p>}
     </div>
   );
@@ -102,7 +102,7 @@ const statusTone: Record<string, "success" | "warning" | "error" | "neutral" | "
 export function Status({ value, label }: { value: string; label?: string }) {
   const tone = statusTone[value] ?? "neutral";
   return (
-    <span className={cn("inline-flex rounded-lg px-2 py-0.5 text-[0.7rem] font-extrabold uppercase tracking-wide",
+    <span className={cn("inline-flex rounded-lg px-2 py-0.5 text-[0.7rem] font-semibold tracking-wide",
       tone === "success" && "bg-success/10 text-success", tone === "warning" && "bg-warning/10 text-warning", tone === "error" && "bg-error/10 text-error",
       tone === "neutral" && "bg-champagne text-navy", tone === "dark" && "bg-apricot text-navy")}>
       {label ?? value.replace(/_/g, " ")}
@@ -111,7 +111,7 @@ export function Status({ value, label }: { value: string; label?: string }) {
 }
 
 export function SampleTag({ show = true }: { show?: boolean }) {
-  return show ? <span className="ml-2 inline-flex rounded-md border border-navy/30 px-1.5 py-0.5 align-middle text-[0.65rem] font-extrabold uppercase text-navy/70">Sample</span> : null;
+  return show ? <span className="ml-2 inline-flex rounded-md border border-navy/30 px-1.5 py-0.5 align-middle text-[0.65rem] font-semibold text-navy/70">Sample</span> : null;
 }
 
 export type NavItem = { href: string; label: string; active?: boolean; count?: number };
@@ -158,7 +158,7 @@ export function PlatformUnavailable() {
           Browsing events and professionals still works.
         </p>
         <p className="mt-3 text-sm text-ink-3">For operators: set DATABASE_URL and SESSION_SECRET — see docs/env.md.</p>
-        <Link href="/" className="mt-6 inline-flex h-11 items-center rounded-xl bg-navy px-5 text-sm font-extrabold uppercase text-white hover:bg-apricot hover:text-navy">Back to home</Link>
+        <Link href="/" className="mt-6 inline-flex h-11 items-center rounded-xl bg-navy px-5 text-sm font-semibold text-white hover:bg-apricot hover:text-navy">Back to home</Link>
       </div>
     </Container>
   );

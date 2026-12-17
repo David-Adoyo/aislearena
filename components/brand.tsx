@@ -22,15 +22,14 @@ export function Wordmark({ className, tone = "dark" }: { className?: string; ton
   );
 }
 
-/** Stacked logo block used in the header: a white tile with the uppercase name. */
+/** Header logo: apricot monogram tile and the wordmark in the heading face. */
 export function LogoBlock({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex flex-col justify-center rounded-[14px] bg-white px-3 py-2.5 font-sans font-extrabold uppercase leading-[0.95] text-navy shadow-sm", className)} dir="ltr">
-      <span className="text-[1.15em]">Aisle</span>
-      <span className="flex items-center gap-1 text-[1.15em]">
-        <Ampersand className="h-[0.8em] w-auto text-navy" />
-        Arena
+    <span className={cn("inline-flex items-center gap-2.5 whitespace-nowrap font-[family-name:var(--font-display)] text-[1.02rem] font-medium tracking-[-0.01em] text-white", className)} dir="ltr">
+      <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-apricot text-navy">
+        <Ampersand className="h-[18px] w-auto" />
       </span>
+      <span aria-hidden>Aisle &amp; Arena</span>
       <span className="sr-only">Aisle &amp; Arena</span>
     </span>
   );

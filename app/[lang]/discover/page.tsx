@@ -101,7 +101,7 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
               {cities.map((c) => <option key={c.slug} value={c.slug}>{c.name}, {cityCountry(c).name}</option>)}
             </select>
           </label>
-          <button type="submit" className="h-12 rounded-xl bg-charcoal px-6 text-sm font-extrabold uppercase text-ivory">{t.discover.apply}</button>
+          <button type="submit" className="h-12 rounded-xl bg-charcoal px-6 text-sm font-semibold text-ivory">{t.discover.apply}</button>
           <Link href={L("/discover")} className="inline-flex h-12 items-center justify-center px-3 text-sm font-semibold text-ink-2 underline underline-offset-4">{t.discover.clear}</Link>
         </form>
 

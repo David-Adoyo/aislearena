@@ -23,7 +23,7 @@ function PendingPanel({ intent, ret }: { intent: Intent; ret: string }) {
       <Notice>{intent.method === "mpesa" ? "We've sent a payment request to your phone. Enter your M-Pesa PIN to approve — this page updates automatically." : "Waiting for the card payment to complete."}</Notice>
       {intent.provider === "sandbox" && intent.provider_reference && (
         <div className="rounded-xl border-2 border-dashed border-navy/30 p-4">
-          <p className="mb-3 text-xs font-extrabold uppercase text-ink-3">Sandbox phone — no real money</p>
+          <p className="mb-3 text-xs font-semibold text-ink-3">Sandbox phone — no real money</p>
           <div className="flex flex-wrap gap-2">
             {(["succeeded", "cancelled", "failed"] as const).map((o) => (
               <form key={o} action={simulateAction}><input type="hidden" name="ref" value={intent.provider_reference!} /><input type="hidden" name="outcome" value={o} /><input type="hidden" name="return" value={ret} />
@@ -115,7 +115,7 @@ export default async function PayPage({ params, searchParams }: PageProps<"/[lan
               <div className="grid gap-4 sm:grid-cols-2">
                 {qrs.map(({ t, svg }) => (
                   <Card key={t.id}>
-                    <p className="text-xs font-bold uppercase text-navy">{t.type_name}</p>
+                    <p className="text-xs font-medium text-navy">{t.type_name}</p>
                     <div className="mx-auto my-3 w-48" role="img" aria-label={`Entry QR code for ${t.holder_name}`} dangerouslySetInnerHTML={{ __html: svg }} />
                     <p className="text-center text-sm">{t.holder_name}</p>
                     {o.is_demo && <p className="mt-1 text-center text-xs font-bold text-error">Sample — not valid for entry</p>}
@@ -134,7 +134,7 @@ export default async function PayPage({ params, searchParams }: PageProps<"/[lan
             <dl className="mt-4 space-y-1 border-t border-line pt-3 text-sm">
               {o.fee_total > 0 && <div className="flex justify-between"><dt>Booking fee</dt><dd>{money(o.fee_total, o.currency)}</dd></div>}
               {o.discount_total > 0 && <div className="flex justify-between"><dt>Discount</dt><dd>−{money(o.discount_total, o.currency)}</dd></div>}
-              <div className="flex justify-between text-base font-extrabold text-navy"><dt>Total</dt><dd>{o.total === 0 ? "Free" : money(o.total, o.currency)}</dd></div>
+              <div className="flex justify-between text-base font-semibold text-navy"><dt>Total</dt><dd>{o.total === 0 ? "Free" : money(o.total, o.currency)}</dd></div>
             </dl>
             <p className="mt-3 flex items-center gap-2 text-sm">Status: <Status value={o.status} /></p>
           </Card>

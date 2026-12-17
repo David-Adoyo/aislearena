@@ -30,7 +30,7 @@ export default async function VenuesPage({ params }: PageProps<"/[lang]/venues">
           <EmptyState title={t.home.launchingTitle} body={t.home.launchingBody} action={<ButtonLink href={L("/become-a-vendor")}>{t.home.joinVendor}</ButtonLink>} />
         )}
         <div className="mt-16 border-t border-sand pt-10">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink-3">{t.nav.locations}</h2>
+          <h2 className="text-sm font-semibold text-ink-3">{t.nav.locations}</h2>
           <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {cities.map((c) => <li key={c.slug}><Link href={L(`/venues/${c.slug}`)} className="text-ink-2 hover:text-charcoal hover:underline underline-offset-4">{c.name}</Link></li>)}
           </ul>

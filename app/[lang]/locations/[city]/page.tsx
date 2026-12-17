@@ -71,7 +71,7 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
           <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {groups.map((g) => (
               <div key={g.id}>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-gold-text">{g.name[locale]}</h3>
+                <h3 className="text-xs font-semibold text-gold-text">{g.name[locale]}</h3>
                 <ul className="mt-3 space-y-1.5">
                   {categories.filter((c) => c.group === g.id).map((c) => (
                     <li key={c.slug}><Link href={L(`/${c.slug}/${city.slug}`)} className="text-ink-2 hover:text-charcoal hover:underline underline-offset-4">{c.name[locale]}</Link></li>
@@ -101,7 +101,7 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
 
       {siblings.length > 0 && (
         <Container className="py-14">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-ink-3">{country.name}</h2>
+          <h2 className="text-sm font-semibold text-ink-3">{country.name}</h2>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">{siblings.map((c) => <li key={c.slug}><Link href={L(`/locations/${c.slug}`)} className="display text-xl hover:text-gold-text">{c.name}</Link></li>)}</ul>
         </Container>
       )}

@@ -27,7 +27,7 @@ export function EnquiryView({ d, path, vendorTools }: { d: Detail; path: string;
                 <tr><td colSpan={3} className="pt-3">Subtotal</td><td className="pt-3">{money(q.subtotal, q.currency)}</td></tr>
                 {q.discount > 0 && <tr><td colSpan={3}>Discount</td><td>−{money(q.discount, q.currency)}</td></tr>}
                 {q.tax_total > 0 && <tr><td colSpan={3}>Tax</td><td>{money(q.tax_total, q.currency)}</td></tr>}
-                <tr className="text-base font-extrabold text-navy"><td colSpan={3} className="pt-1">Total</td><td className="pt-1">{money(q.total, q.currency)}</td></tr>
+                <tr className="text-base font-semibold text-navy"><td colSpan={3} className="pt-1">Total</td><td className="pt-1">{money(q.total, q.currency)}</td></tr>
               </tfoot>
             </table>
             <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
@@ -49,7 +49,7 @@ export function EnquiryView({ d, path, vendorTools }: { d: Detail; path: string;
         {vendorTools}
         <Card title="Messages">
           <ol className="space-y-3">
-            <li className="rounded-xl bg-champagne/60 p-3 text-sm"><p className="mb-1 text-xs font-bold uppercase text-ink-3">Original enquiry</p><p className="whitespace-pre-line">{e.message}</p></li>
+            <li className="rounded-xl bg-champagne/60 p-3 text-sm"><p className="mb-1 text-xs font-medium text-ink-3">Original enquiry</p><p className="whitespace-pre-line">{e.message}</p></li>
             {d.messages.map((m) => (
               <li key={m.id} className={cn("max-w-[85%] rounded-xl p-3 text-sm", m.kind === "system" ? "mx-auto bg-transparent text-center text-xs text-ink-3" : m.mine ? "ml-auto bg-navy text-white" : "bg-white ring-1 ring-line")}>
                 <p className="whitespace-pre-line">{m.body}</p>

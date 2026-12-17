@@ -47,7 +47,7 @@ export default async function VendorSetup({ params, searchParams }: PageProps<"/
 
       {complete && (
         <div className="mb-6 rounded-2xl bg-success/10 p-5 text-navy">
-          <p className="font-extrabold">You're set up.</p>
+          <p className="font-semibold">You're set up.</p>
           <p className="mt-1 text-sm">{s.live > 0 ? "Your listing is live — customers can find you and send enquiries." : "Set your listing to Live when you're ready for enquiries."} Verification usually takes 2 working days.</p>
           <div className="mt-3 flex flex-wrap gap-2"><ButtonLink href={`/business/${org.slug}`} size="sm">Go to your dashboard</ButtonLink><ButtonLink href={`/vendors/${org.slug}`} variant="secondary" size="sm">View public profile</ButtonLink></div>
         </div>

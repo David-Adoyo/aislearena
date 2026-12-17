@@ -21,7 +21,7 @@ export function Section({ className, children, tone = "apricot", id, labelledBy 
         "py-16 sm:py-24",
         tone === "champagne" && "bg-champagne",
         tone === "ivory" && "bg-ivory",
-        (tone === "charcoal" || tone === "navy") && "on-dark bg-navy text-white",
+        (tone === "charcoal" || tone === "navy") && "on-dark bg-night text-white",
         tone === "peach" && "bg-apricot text-navy",
         className,
       )}
@@ -36,7 +36,7 @@ export function SectionHeader({ id, eyebrow, title, lead, action, dark }: { id?:
     <div className="mb-10 flex flex-col gap-6 sm:mb-14 md:flex-row md:items-end md:justify-between">
       <div className="max-w-2xl">
         {eyebrow && <p className={cn("eyebrow mb-3", dark && "!text-apricot")}>{eyebrow}</p>}
-        <h2 id={id} className={cn("display text-[1.9rem] leading-[1.05] sm:text-[2.5rem]", dark ? "text-white" : "text-navy")}>
+        <h2 id={id} className={cn("display text-[1.9rem] leading-[1.08] sm:text-[2.6rem]", dark ? "text-white" : "text-navy")}>
           {title}
         </h2>
         {lead && <p className={cn("mt-3 text-base leading-relaxed sm:text-lg", dark ? "text-white/80" : "text-ink-2")}>{lead}</p>}
@@ -48,19 +48,19 @@ export function SectionHeader({ id, eyebrow, title, lead, action, dark }: { id?:
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "gold" | "light";
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-charcoal text-ivory hover:bg-apricot hover:text-navy",
-  secondary: "border border-charcoal/80 text-charcoal hover:bg-charcoal hover:text-ivory",
+  primary: "bg-navy text-white hover:bg-navy-2",
+  secondary: "bg-navy/[0.06] text-navy hover:bg-navy/[0.12]",
   ghost: "text-charcoal underline-offset-4 hover:underline",
-  gold: "bg-gold text-charcoal hover:bg-white",
-  light: "border border-ivory/40 text-ivory hover:bg-ivory hover:text-charcoal",
+  gold: "bg-apricot text-navy hover:bg-apricot-2",
+  light: "bg-white/10 text-white ring-1 ring-inset ring-white/15 hover:bg-white/20",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", size: "md" | "lg" | "sm" = "md") {
   return cn(
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-extrabold uppercase tracking-[0.01em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
-    size === "lg" && "h-13 px-7 text-[0.95rem]",
-    size === "md" && "h-11 px-5 text-sm",
-    size === "sm" && "h-10 px-4 text-[0.85rem]",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
+    size === "lg" && "h-12 px-6 text-[0.95rem]",
+    size === "md" && "h-10 px-5 text-sm",
+    size === "sm" && "h-9 px-4 text-[0.82rem]",
     buttonStyles[variant],
   );
 }
@@ -75,7 +75,7 @@ export function ButtonLink({ href, variant = "primary", size = "md", className, 
 
 export function TextLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (
-    <Link href={href} className={cn("group inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-navy px-4 text-sm font-extrabold uppercase text-navy transition-colors hover:bg-navy hover:text-white", className)}>
+    <Link href={href} className={cn("group inline-flex h-10 items-center gap-1.5 rounded-full bg-navy/[0.06] px-4 text-sm font-medium text-navy transition-colors hover:bg-navy/[0.12]", className)}>
       <span>{children}</span>
       <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden />
     </Link>
@@ -86,9 +86,9 @@ export function Badge({ children, tone = "neutral", className }: { children: Rea
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.72rem] font-extrabold uppercase tracking-[0.04em]",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.72rem] font-semibold",
         tone === "neutral" && "bg-champagne text-navy",
-        tone === "sample" && "border-2 border-white bg-navy/60 text-white backdrop-blur-sm",
+        tone === "sample" && "bg-night/60 text-white ring-1 ring-white/30 backdrop-blur-sm",
         tone === "success" && "bg-success/10 text-success",
         tone === "warning" && "bg-warning/10 text-warning",
         tone === "error" && "bg-error/10 text-error",
@@ -142,7 +142,7 @@ export function PageHero({ eyebrow, title, lead, children, crumbs }: { eyebrow?:
 
 export function EmptyState({ title, body, action, motif }: { title: string; body: string; action?: ReactNode; motif?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-5 rounded-[var(--radius-lg)] border-2 border-navy bg-ivory p-8 sm:flex-row sm:items-center sm:p-10">
+    <div className="flex flex-col items-start gap-5 rounded-[var(--radius-xl)] border border-navy/10 bg-ivory p-8 sm:flex-row sm:items-center sm:p-10">
       {motif}
       <div className="max-w-xl">
         <h3 className="display text-2xl">{title}</h3>

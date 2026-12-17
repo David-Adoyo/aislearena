@@ -34,8 +34,8 @@ export function VendorCard({ vendor, locale, t }: { vendor: Vendor; locale: Loca
         </span>
       )}
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-        <p className="text-[0.78rem] font-bold uppercase text-apricot">{category?.name[locale]}</p>
-        <h3 className="mt-1 text-lg font-extrabold uppercase leading-tight">
+        <p className="text-[0.78rem] font-medium text-apricot">{category?.name[locale]}</p>
+        <h3 className="mt-1 text-lg font-semibold leading-tight">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
             {vendor.name}
           </Link>
@@ -80,7 +80,7 @@ export function EventCard({ event, locale, t, size = "md" }: { event: PublicEven
         <p className="text-sm text-white/90">
           {formatEventDate(event.start, city.timezone, il)} · {city.name}
         </p>
-        <h3 className="mt-1 text-lg font-extrabold uppercase leading-tight">
+        <h3 className="mt-1 text-lg font-semibold leading-tight">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
             {event.title}
           </Link>
@@ -109,11 +109,11 @@ export function TileLink({ href, title, sub, children, className, tag }: { href:
     <Link href={href} className={"group relative block overflow-hidden rounded-[var(--radius-lg)] bg-navy text-white " + (className ?? "")}>
       <div className="transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.04] [&>*]:!rounded-none">{children}</div>
       <div className="photo-fade absolute inset-0" aria-hidden />
-      {tag && <span className="absolute start-5 top-5 rounded-lg border-2 border-white px-2 py-0.5 text-[0.72rem] font-extrabold uppercase">{tag}</span>}
+      {tag && <span className="absolute start-5 top-5 rounded-lg border-2 border-white px-2 py-0.5 text-[0.72rem] font-semibold">{tag}</span>}
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 sm:p-6">
         <div>
           {sub && <p className="mb-1 line-clamp-2 text-sm text-white/85">{sub}</p>}
-          <p className="text-lg font-extrabold uppercase leading-tight">{title}</p>
+          <p className="text-lg font-semibold leading-tight">{title}</p>
         </div>
         <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100" aria-hidden />
       </div>

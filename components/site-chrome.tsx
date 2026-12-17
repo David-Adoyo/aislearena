@@ -5,7 +5,7 @@ import type { Dictionary } from "@/i18n";
 import { site } from "@/config/site";
 import { Search, UserRound } from "lucide-react";
 import { Ampersand, LogoBlock } from "./brand";
-import { AnnouncementBar, HeaderShell } from "./chrome-client";
+import { PromoCard, HeaderShell } from "./chrome-client";
 import { LanguageSuggest, MobileMenu, PreferencesButton } from "./header-client";
 import { Container, buttonClass } from "./ui";
 import { NewsletterForm } from "./forms";
@@ -50,25 +50,25 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-navy focus:px-4 focus:py-2 focus:text-white">
         {t.nav.skip}
       </a>
-      <AnnouncementBar text={t.nav.announce} cta={t.nav.announceCta} href={L("/become-a-vendor")} close={t.nav.close} />
+      <PromoCard text={t.nav.announce} cta={t.nav.announceCta} href={L("/become-a-vendor")} close={t.nav.close} />
       <HeaderShell>
-        <Container className="flex items-center gap-6 py-4 lg:py-6">
-          <Link href={L("/")} className="shrink-0 text-[0.95rem] lg:text-[1.15rem]" aria-label={`${site.name} — ${t.common.home}`}>
+        <Container className="flex h-14 items-center gap-6">
+          <Link href={L("/")} className="shrink-0 lg:w-56" aria-label={`${site.name} — ${t.common.home}`}>
             <LogoBlock />
           </Link>
-          <nav aria-label="Primary" className="hidden flex-1 items-center gap-1 lg:flex">
+          <nav aria-label="Primary" className="hidden flex-1 items-center justify-center gap-1 lg:flex">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="rounded-lg px-3 py-2 text-[0.92rem] font-bold uppercase tracking-[0.01em] transition-colors hover:text-apricot">
+              <Link key={l.href} href={l.href} className="rounded-full px-3.5 py-1.5 text-[0.84rem] text-white/80 transition-colors hover:bg-white/10 hover:text-white">
                 {l.label}
               </Link>
             ))}
           </nav>
-          <div className="ms-auto flex items-center gap-3 lg:ms-0">
-            <Link href={L("/discover")} className="hidden h-10 w-10 items-center justify-center rounded-full hover:bg-white/10 md:inline-flex" aria-label={t.nav.search}>
-              <Search className="h-6 w-6" strokeWidth={1.8} aria-hidden />
+          <div className="ms-auto flex items-center justify-end gap-1.5 lg:ms-0 lg:w-56">
+            <Link href={L("/discover")} className="hidden h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white md:inline-flex" aria-label={t.nav.search}>
+              <Search className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
             </Link>
-            <Link href="/account" className="hidden h-10 w-10 items-center justify-center rounded-full hover:bg-white/10 md:inline-flex" aria-label="Sign in or open your account" prefetch={false}>
-              <UserRound className="h-6 w-6" strokeWidth={1.8} aria-hidden />
+            <Link href="/account" className="hidden h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white md:inline-flex" aria-label="Sign in or open your account" prefetch={false}>
+              <UserRound className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
             </Link>
             <div className="hidden sm:block">
               <PreferencesButton {...prefs} />
@@ -122,54 +122,50 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
       ],
     },
   ];
+  const social = cols.concat([{ title: t.footer.legal, links: [
+    { href: L("/legal/terms"), label: t.footer.terms },
+    { href: L("/legal/privacy"), label: t.footer.privacy },
+    { href: L("/legal/cookies"), label: t.footer.cookies },
+    { href: L("/legal/refunds"), label: t.footer.refunds },
+  ] }]);
   return (
-    <footer className="on-dark bg-navy text-white">
-      <Container className="py-16 sm:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.1fr_1.6fr_1fr]">
+    <footer className="bg-apricot text-navy">
+      <Container className="max-w-[1120px] pb-12 pt-20 sm:pt-24">
+        <div className="grid gap-10 md:grid-cols-2">
+          <Ampersand className="h-12 w-auto" />
+          <p className="display text-[1.7rem] leading-[1.2] sm:text-[2rem]">{t.footer.tagline}</p>
+        </div>
+        <div className="mt-28 grid gap-12 lg:grid-cols-[1.3fr_2fr] sm:mt-40">
           <div>
-            <p className="text-xl font-extrabold uppercase">{site.name}</p>
-            <p className="mt-2 max-w-xs leading-relaxed text-white/85">{t.footer.tagline}</p>
-            <p className="mt-6 font-bold uppercase text-apricot">{site.tagline}</p>
-            <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+            <h2 className="text-sm font-semibold">{t.home.newsletterTitle}</h2>
+            <p className="mb-5 mt-2 max-w-xs text-sm leading-relaxed text-navy/75">{t.home.newsletterLead}</p>
+            <div className="max-w-sm"><NewsletterForm labels={{ email: t.home.emailLabel, subscribe: t.home.subscribe, done: t.home.subscribed }} /></div>
+            <div className="mt-8 grid max-w-sm grid-cols-3 gap-x-4 gap-y-2 text-sm">
               {popular.map((c) => (
-                <Link key={c.slug} href={L(`/locations/${c.slug}`)} className="text-white/80 hover:text-apricot">{c.name}</Link>
+                <Link key={c.slug} href={L(`/locations/${c.slug}`)} className="text-navy/75 hover:text-navy">{c.name}</Link>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
-            {cols.map((c) => (
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
+            {social.map((c) => (
               <div key={c.title}>
-                <h2 className="mb-5 text-sm font-extrabold uppercase text-apricot">{c.title}</h2>
-                <ul className="space-y-3.5">
+                <h2 className="mb-4 text-sm font-semibold">{c.title}</h2>
+                <ul className="space-y-3 text-sm">
                   {c.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="font-bold uppercase text-white hover:text-apricot">{l.label}</Link>
+                      <Link href={l.href} className="text-navy/75 hover:text-navy">{l.label}</Link>
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
-          <div className="h-fit rounded-[var(--radius-lg)] border-2 border-white p-6">
-            <p className="text-xl font-extrabold uppercase">{t.home.newsletterTitle}</p>
-            <p className="mb-5 mt-1 text-white/85">{t.home.newsletterLead}</p>
-            <NewsletterForm labels={{ email: t.home.emailLabel, subscribe: t.home.subscribe, done: t.home.subscribed }} dark />
-          </div>
         </div>
-        <div className="mt-16 flex flex-col gap-6 border-t-2 border-white pt-8 text-sm md:flex-row md:items-center md:justify-between">
-          <nav aria-label={t.footer.legal} className="flex flex-wrap gap-x-8 gap-y-2">
-            <Link href={L("/legal/terms")} className="hover:text-apricot">{t.footer.terms}</Link>
-            <Link href={L("/legal/privacy")} className="hover:text-apricot">{t.footer.privacy}</Link>
-            <Link href={L("/legal/cookies")} className="hover:text-apricot">{t.footer.cookies}</Link>
-            <Link href={L("/legal/refunds")} className="hover:text-apricot">{t.footer.refunds}</Link>
-          </nav>
-          <div className="flex items-center gap-3 text-white/80">
-            <Ampersand className="h-5 w-auto text-apricot" />
-            <span>© {new Date().getUTCFullYear()} {site.name}. {t.footer.rights}</span>
-          </div>
-          <nav aria-label={t.nav.language} className="flex flex-wrap gap-x-3 gap-y-1">
+        <div className="mt-16 flex flex-col gap-4 border-t border-navy/15 pt-8 text-xs text-navy/75 md:flex-row md:items-center md:justify-between">
+          <span>© {new Date().getUTCFullYear()} {site.name}. {t.footer.rights}</span>
+          <nav aria-label={t.nav.language} className="flex flex-wrap gap-x-4 gap-y-1">
             {locales.map((l) => (
-              <Link key={l} href={localePath(l, "/")} hrefLang={localeMeta[l].hreflang} lang={l} className={l === locale ? "font-bold text-apricot" : "hover:text-apricot"} aria-current={l === locale ? "true" : undefined}>
+              <Link key={l} href={localePath(l, "/")} hrefLang={localeMeta[l].hreflang} lang={l} className={l === locale ? "font-semibold text-navy" : "hover:text-navy"} aria-current={l === locale ? "true" : undefined}>
                 {localeMeta[l].name}
               </Link>
             ))}

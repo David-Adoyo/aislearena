@@ -21,7 +21,7 @@ type Props = {
 };
 
 const fieldWrap = "flex min-w-0 flex-1 flex-col justify-center px-4 py-2.5 sm:px-5";
-const labelCls = "truncate whitespace-nowrap text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink-3";
+const labelCls = "truncate whitespace-nowrap text-[0.7rem] font-semibold text-ink-3";
 const controlCls = "mt-0.5 w-full min-w-0 truncate bg-transparent text-[0.95rem] font-medium text-charcoal outline-none";
 
 export function HeroSearch({ actions, occasions, categories, eventTypes, cities, labels }: Props) {
@@ -136,7 +136,7 @@ export function HeroSearch({ actions, occasions, categories, eventTypes, cities,
           </>
         )}
         <div className="p-2">
-          <button type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory transition-colors hover:bg-apricot hover:text-navy sm:h-full sm:min-h-12 sm:w-auto">
+          <button type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-charcoal px-6 font-semibold text-ivory transition-colors hover:bg-apricot hover:text-navy sm:h-full sm:min-h-12 sm:w-auto">
             <Search className="h-4 w-4" aria-hidden />
             {labels.search}
           </button>

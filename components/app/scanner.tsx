@@ -120,7 +120,7 @@ export function Scanner({ eventId, title, gates, demo }: { eventId: string; titl
           <Link href="/scan" className="text-sm font-bold text-apricot">← Events</Link>
           <span className="text-sm text-white/70">Admitted this session: <strong className="text-white">{count}</strong></span>
         </div>
-        <h1 className="mt-3 text-xl font-extrabold">{title}{demo && <span className="ml-2 rounded bg-white/15 px-1.5 text-xs">SAMPLE</span>}</h1>
+        <h1 className="mt-3 text-xl font-semibold">{title}{demo && <span className="ml-2 rounded bg-white/15 px-1.5 text-xs">SAMPLE</span>}</h1>
         {gates.length > 0 && (
           <label className="mt-3 block text-sm">Gate{" "}
             <select value={gate} onChange={(e) => setGate(e.target.value)} className="ml-2 rounded-lg bg-white/10 px-2 py-1.5 text-white">{gates.map((g) => <option key={g.id} value={g.id} className="text-navy">{g.name}</option>)}</select>
@@ -155,7 +155,7 @@ export function Scanner({ eventId, title, gates, demo }: { eventId: string; titl
           {!result ? <p className="text-white/80">{busy ? "Checking…" : "Scan a ticket QR code"}</p> : (
             <div>
               <p className="text-3xl font-black">{ok ? "✓ " : "✕ "}{reasons[result.reason] ?? result.reason.replace(/_/g, " ")}</p>
-              {result.offline && <p className="mt-1 text-xs font-bold uppercase tracking-wide">Offline check — syncs later</p>}
+              {result.offline && <p className="mt-1 text-xs font-medium tracking-wide">Offline check — syncs later</p>}
               {result.holder && <p className="mt-2 text-lg font-bold">{result.holder}{result.ticket_type ? ` · ${result.ticket_type}` : ""}</p>}
               {result.seat && <p className="mt-1 text-base font-bold">{result.seat}</p>}
               {result.reason === "already_checked_in" && result.first_scan_at && <p className="mt-1 text-sm">First scanned {new Date(result.first_scan_at).toLocaleTimeString()}{result.first_scan_gate ? ` at ${result.first_scan_gate}` : ""}</p>}
@@ -168,7 +168,7 @@ export function Scanner({ eventId, title, gates, demo }: { eventId: string; titl
             <div className="grid aspect-[4/3] place-items-center p-6 text-center">
               {camera === "unsupported" && <p className="mb-3 text-sm text-white/80">This browser can't read QR codes from the camera. Use Chrome on Android, or type / look up tickets below.</p>}
               {camera === "denied" && <p className="mb-3 text-sm text-white/80">Camera permission was denied. Allow camera access in your browser settings.</p>}
-              <button type="button" onClick={() => setCamera("on")} className="rounded-xl bg-apricot px-5 py-3 font-extrabold uppercase text-navy">Start camera</button>
+              <button type="button" onClick={() => setCamera("on")} className="rounded-xl bg-apricot px-5 py-3 font-semibold text-navy">Start camera</button>
             </div>
           )}
         </div>

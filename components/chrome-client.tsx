@@ -2,54 +2,45 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { locales } from "@/i18n/config";
 import { cn } from "@/lib/cn";
 
-/** Homepages get a transparent header over the hero photo; every other page a solid navy bar. */
+/** Thin, sticky midnight bar on every page (Umbrel-style): logo left, links centred, actions right. */
 export function HeaderShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname() ?? "/";
-  const isHome = pathname === "/" || locales.some((l) => pathname === `/${l}`);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40);
+    const on = () => setScrolled(window.scrollY > 8);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header
-      className={cn(
-        "on-dark z-40 w-full text-white transition-colors duration-300",
-        isHome ? "absolute inset-x-0" : "sticky top-0 bg-navy",
-        isHome && scrolled && "lg:fixed lg:top-0 lg:bg-navy/95 lg:backdrop-blur",
-      )}
-      data-home={isHome || undefined}
-    >
+    <header className={cn("on-dark sticky top-0 z-40 w-full border-b text-white backdrop-blur-xl transition-colors duration-300", scrolled ? "border-white/10 bg-night/85" : "border-transparent bg-night")}>
       {children}
     </header>
   );
 }
 
 const KEY = "aa_announce_v1";
-export function AnnouncementBar({ text, cta, href, close }: { text: string; cta: string; href: string; close: string }) {
-  const [hidden, setHidden] = useState(false);
+/** Small floating card in the corner, closable and remembered. */
+export function PromoCard({ text, cta, href, close }: { text: string; cta: string; href: string; close: string }) {
+  const [hidden, setHidden] = useState(true);
   useEffect(() => {
-    if (localStorage.getItem(KEY) === "1") setHidden(true);
+    setHidden(localStorage.getItem(KEY) === "1");
   }, []);
   if (hidden) return null;
+  const dismiss = () => { localStorage.setItem(KEY, "1"); setHidden(true); };
   return (
-    <div className="relative z-50 bg-apricot text-navy">
-      <div className="flex min-h-11 items-center gap-4 px-4 py-2 text-sm sm:px-5">
-        <p className="flex-1">
-          {text}{" "}
-          <Link href={href} className="font-bold uppercase underline underline-offset-4 hover:decoration-2">{cta}</Link>
-        </p>
-        <button type="button" onClick={() => { localStorage.setItem(KEY, "1"); setHidden(true); }} className="rounded-full p-1.5 hover:bg-navy/10" aria-label={close}>
-          <X className="h-5 w-5" aria-hidden />
-        </button>
+    <aside className="fixed bottom-4 start-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-[24px] bg-white p-5 text-navy shadow-[0_24px_70px_-10px_rgba(7,13,34,0.45)] ring-1 ring-navy/10">
+      <button type="button" onClick={dismiss} className="absolute end-3 top-3 rounded-full p-1.5 text-navy/50 hover:bg-navy/5 hover:text-navy" aria-label={close}>
+        <X className="h-4 w-4" aria-hidden />
+      </button>
+      <span className="inline-flex rounded-full bg-apricot px-2.5 py-0.5 text-[0.7rem] font-semibold">New</span>
+      <p className="display mt-3 pe-6 text-lg leading-snug">{text}</p>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-dashed border-navy/15 pt-4">
+        <Link href={href} onClick={dismiss} className="text-sm font-medium underline underline-offset-4">{cta}</Link>
+        <button type="button" onClick={dismiss} className="h-8 rounded-full bg-navy px-4 text-xs font-medium text-white hover:bg-navy-2">Got it</button>
       </div>
-    </div>
+    </aside>
   );
 }

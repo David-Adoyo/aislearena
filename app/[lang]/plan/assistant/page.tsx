@@ -63,7 +63,7 @@ export default async function AssistantPage({ params, searchParams }: PageProps<
       />
       <Container className="py-12">
         <form method="get" className="rounded-3xl border border-sand bg-white p-6 sm:p-8">
-          <label htmlFor="brief" className="block font-display text-lg font-extrabold uppercase text-navy">Your event</label>
+          <label htmlFor="brief" className="block font-display text-lg font-semibold text-navy">Your event</label>
           <textarea
             id="brief" name="brief" defaultValue={brief} required maxLength={300} rows={3}
             placeholder={examples[0]}
@@ -81,7 +81,7 @@ export default async function AssistantPage({ params, searchParams }: PageProps<
         {result && (
           <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
             <section aria-labelledby="split" className="rounded-3xl bg-navy p-6 text-white sm:p-8">
-              <h2 id="split" className="font-display text-xl font-extrabold uppercase">Budget split</h2>
+              <h2 id="split" className="font-display text-xl font-semibold">Budget split</h2>
               <p className="mt-2 text-sm text-white/75">
                 {result.occasion[0]!.toUpperCase() + result.occasion.slice(1)}
                 {cityName ? ` in ${cityName}` : ""}
@@ -100,7 +100,7 @@ export default async function AssistantPage({ params, searchParams }: PageProps<
             </section>
 
             <section aria-labelledby="matches">
-              <h2 id="matches" className="font-display text-xl font-extrabold uppercase text-navy">Professionals to ask for quotes</h2>
+              <h2 id="matches" className="font-display text-xl font-semibold text-navy">Professionals to ask for quotes</h2>
               {result.matches.length === 0 ? (
                 <p className="mt-4 text-ink-2">
                   No listed professionals match yet{cityName ? ` in ${cityName}` : ""}. Browse <Link className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy underline" href={L("/discover")}>all services</Link> or name a city in your sentence.

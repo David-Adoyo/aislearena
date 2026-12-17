@@ -9,15 +9,29 @@ import { JsonLd } from "@/components/json-ld";
 import { organizationLd, websiteLd } from "@/lib/seo";
 import "../globals.css";
 
-const rubik = localFont({
-  variable: "--font-rubik",
+const googleSans = localFont({
+  variable: "--font-heading",
   display: "swap",
   src: [
-    { path: "../fonts/rubik-latin-400-normal.woff2", weight: "400" },
-    { path: "../fonts/rubik-latin-500-normal.woff2", weight: "500" },
-    { path: "../fonts/rubik-latin-700-normal.woff2", weight: "700" },
-    { path: "../fonts/rubik-latin-800-normal.woff2", weight: "800" },
+    { path: "../fonts/google-sans-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/google-sans-latin-500-normal.woff2", weight: "500" },
+    { path: "../fonts/google-sans-latin-700-normal.woff2", weight: "700" },
   ],
+});
+const inter = localFont({
+  variable: "--font-body",
+  display: "swap",
+  src: [
+    { path: "../fonts/inter-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/inter-latin-500-normal.woff2", weight: "500" },
+    { path: "../fonts/inter-latin-600-normal.woff2", weight: "600" },
+  ],
+});
+const script = localFont({
+  variable: "--font-script",
+  display: "swap",
+  preload: false,
+  src: [{ path: "../fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" }],
 });
 const rubikArabic = localFont({
   variable: "--font-rubik-ar",
@@ -67,7 +81,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${rubik.variable} ${rubikArabic.variable}`}>
+    <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${googleSans.variable} ${inter.variable} ${script.variable} ${rubikArabic.variable}`}>
       <body className="min-h-dvh bg-page">
         <JsonLd data={[organizationLd(), websiteLd(lang)]} />
         <SiteHeader locale={lang} t={t} />
