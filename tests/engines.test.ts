@@ -201,6 +201,7 @@ describe("planning assistant (grounded)", () => {
   const listings = [
     { id: "l1", name: "Venue A", category: "wedding-venues", city: "nairobi", serviceAreas: ["nairobi"], fromPrice: 30_000_000, currency: "KES", capacity: 300, verified: false, href: "/v/a" },
     { id: "l2", name: "DJ B", category: "djs", city: "lagos", serviceAreas: ["lagos"], fromPrice: 100, currency: "NGN", capacity: null, verified: false, href: "/v/b" },
+    { id: "l3", name: "Big Venue Lisbon", category: "wedding-venues", city: "lisbon", serviceAreas: ["lisbon"], fromPrice: 900_000, currency: "EUR", capacity: 500, verified: false, href: "/v/c" },
   ];
   it("parses a free-text brief", () => {
     const p = parsePrompt("Wedding in Nairobi, 250 guests, KSh 2.5 million", [{ slug: "nairobi", name: "Nairobi" }]);
@@ -211,5 +212,9 @@ describe("planning assistant (grounded)", () => {
     expect(r.sources).toEqual(["l1"]);
     expect(r.budgetNote).toMatch(/Indicative/);
     expect(r.budgetSplit.reduce((s, b) => s + b.pct, 0)).toBe(100);
+  });
+  it("never suggests a professional outside the named city", () => {
+    const r = plan({ occasion: "wedding", city: "nairobi", guests: 250, currency: "KES" }, listings);
+    expect(r.sources).not.toContain("l3");
   });
 });

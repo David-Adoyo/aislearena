@@ -59,6 +59,8 @@ export function plan(input: PlannerInput, listings: CandidateListing[]) {
   };
   const matches = listings
     .filter((l) => wanted.includes(l.category))
+    // A named city is a hard requirement: never suggest someone who doesn't serve it.
+    .filter((l) => !input.city || l.city === input.city || l.serviceAreas.includes(input.city))
     .map((l) => {
       const reasons: string[] = [];
       let score = 0;

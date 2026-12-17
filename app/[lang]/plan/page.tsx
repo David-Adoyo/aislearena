@@ -4,7 +4,7 @@ import { getCategory } from "@/config/categories";
 import { cities, countries } from "@/config/markets";
 import { occasions } from "@/config/occasions";
 import { PlanTool } from "@/components/plan-tool";
-import { Breadcrumbs, Container, PageHero } from "@/components/ui";
+import { Breadcrumbs, ButtonLink, Container, PageHero } from "@/components/ui";
 import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 
@@ -17,7 +17,9 @@ export default async function PlanPage({ params }: PageProps<"/[lang]/plan">) {
   const { locale, t, L } = await resolveLocale(params);
   return (
     <>
-      <PageHero eyebrow="Aisle" title={t.plan.title} lead={t.plan.lead} crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.plan }]} />} />
+      <PageHero eyebrow="Aisle" title={t.plan.title} lead={t.plan.lead} crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.plan }]} />}>
+        <ButtonLink href={L("/plan/assistant")} variant="primary" className="mt-6" prefetch={false}>Describe it in one sentence</ButtonLink>
+      </PageHero>
       <Container className="py-12">
         <Suspense>
           <PlanTool
