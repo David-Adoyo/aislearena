@@ -1,0 +1,46 @@
+import "server-only";
+import { render } from "@/modules/notifications/render";
+import { asService, dbConfigured, one } from "./db";
+
+/**
+ * Notification engine (masterplan D5): template → channel → delivery log.
+ * Email is sent through Resend when RESEND_API_KEY is set (implemented, untested with a
+ * real key); otherwise the message is logged and marked "skipped". SMS uses
+ * {{SMS_PROVIDER}} — not configured, so SMS is always logged only.
+ */
+export async function sendNotification(p: { to: string; userId?: string | null; templateKey: string; vars: Record<string, string | number | null | undefined> }) {
+  if (!dbConfigured) return { status: "skipped" as const };
+  const tpl = await asService((c) => one<{ channel: string; subject: string; body: string }>(c, "select channel, subject, body from public.notification_templates where key = $1", [p.templateKey]));
+  if (!tpl) throw new Error(`Unknown template ${p.templateKey}`);
+  const subject = render(tpl.subject, p.vars);
+  const body = render(tpl.body, p.vars);
+  let status: "sent" | "failed" | "skipped" = "skipped";
+  let providerRef: string | null = null;
+  let error: string | null = null;
+  if (tpl.channel === "email" && process.env.RESEND_API_KEY) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "Aisle & Arena <noreply@aisleandarena.com>", to: [p.to], subject, text: body }),
+      });
+      const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string };
+      status = r.ok ? "sent" : "failed";
+      providerRef = j.id ?? null;
+      error = r.ok ? null : (j.message ?? `HTTP ${r.status}`);
+    } catch (e) {
+      status = "failed";
+      error = (e as Error).message;
+    }
+  } else if (process.env.APP_ENVIRONMENT !== "production") {
+    console.info(`[notify:${p.templateKey}] to=${p.to.replace(/(.).+(@.+)/, "$1***$2")} ${subject}`);
+  }
+  await asService((c) =>
+    c.query(
+      `insert into public.notifications (user_id, to_address, template_key, channel, subject, body, status, attempts, provider_reference, error, sent_at)
+       values ($1, $2, $3, $4, $5, $6, $7, 1, $8, $9, case when $7 = 'sent' then now() end)`,
+      [p.userId ?? null, p.to, p.templateKey, tpl.channel, subject, p.templateKey.startsWith("sign_in_code") ? "[redacted]" : body, status, providerRef, error],
+    ),
+  );
+  return { status };
+}

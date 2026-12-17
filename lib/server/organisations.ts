@@ -1,0 +1,161 @@
+import "server-only";
+import { asService, asUser, dbErrorMessage, many, one } from "./db";
+
+type Result<T = undefined> = { ok: true; data: T } | { ok: false; message: string };
+async function attempt<T>(fn: () => Promise<T>): Promise<Result<T>> {
+  try {
+    return { ok: true, data: await fn() };
+  } catch (e) {
+    return { ok: false, message: dbErrorMessage(e) };
+  }
+}
+
+export type OrgContext = { id: string; slug: string; name: string; role: string; capabilities: string[]; currency: string; country_code: string; city: string | null; is_demo: boolean; verification: string | null; founding_member: boolean };
+
+/** Resolve an organisation the viewer belongs to (portal guard). */
+export async function orgForMember(uid: string, slug: string): Promise<OrgContext | null> {
+  return asService((c) => one<OrgContext>(c, `select o.id, o.slug, o.name, m.role::text as role, o.currency, o.country_code, o.city, o.is_demo, o.founding_member,
+      coalesce(v.verification_level::text, op.verification_level::text) as verification,
+      coalesce((select array_agg(capability::text) from public.organisation_capabilities where organisation_id = o.id), '{}') as capabilities
+      from public.organisations o join public.memberships m on m.organisation_id = o.id and m.user_id = $2
+      left join public.vendor_profiles v on v.organisation_id = o.id left join public.organiser_profiles op on op.organisation_id = o.id where o.slug = $1`, [slug, uid]).then((r) => r ?? null));
+}
+
+export function createOrganisation(uid: string, p: { slug: string; name: string; capability: "vendor" | "organiser"; country: string; city: string; currency: string; category?: string }) {
+  return attempt(() => asUser(uid, async (c) => (await one<{ id: string }>(c, "select public.create_organisation($1, $2, $3::public.capability[], $4, $5, $6, $7) as id",
+    [p.slug, p.name, [p.capability], p.country, p.city, p.currency, p.category ?? null]))!.id));
+}
+
+export function submitVerification(uid: string, orgId: string, level: "identity" | "business" | "professional", notes: string) {
+  return attempt(() => asUser(uid, (c) => c.query("insert into public.verification_cases (organisation_id, level, submitted_by, notes) values ($1, $2, $3, $4)", [orgId, level, uid, notes]).then(() => undefined)));
+}
+
+export const verificationCases = (uid: string, orgId: string) =>
+  asUser(uid, (c) => many<{ id: string; level: string; status: string; created_at: Date; decision_reason: string | null }>(c, "select id, level::text, status::text, created_at, decision_reason from public.verification_cases where organisation_id = $1 order by created_at desc", [orgId]));
+
+// Vendor listings -----------------------------------------------------------
+export type ListingRow = { id: string; slug: string; title: string; category: string; city: string; status: string; from_price: number | null; currency: string; summary: string; description: string; service_areas: string[]; capacity: number | null; is_demo: boolean };
+
+export const orgListings = (uid: string, orgId: string) =>
+  asUser(uid, (c) => many<ListingRow>(c, "select id, slug, title, category, city, status, from_price, currency, summary, description, service_areas, (attributes->>'capacity')::int as capacity, is_demo from public.listings where organisation_id = $1 order by created_at", [orgId]));
+
+export function saveListing(uid: string, orgId: string, p: { id?: string; slug: string; title: string; category: string; city: string; serviceAreas: string[]; currency: string; fromPrice: number | null; summary: string; description: string; status: "draft" | "live" | "paused"; capacity?: number | null }) {
+  return attempt(() => asUser(uid, async (c) => {
+    const attrs = JSON.stringify(p.capacity ? { capacity: p.capacity } : {});
+    if (p.id) {
+      await c.query(`update public.listings set title = $3, category = $4, city = $5, service_areas = $6, currency = $7, from_price = $8, summary = $9, description = $10, status = $11, attributes = $12
+        where id = $1 and organisation_id = $2`, [p.id, orgId, p.title, p.category, p.city, p.serviceAreas, p.currency, p.fromPrice, p.summary, p.description, p.status, attrs]);
+      return p.id;
+    }
+    return (await one<{ id: string }>(c, `insert into public.listings (organisation_id, slug, title, category, city, service_areas, currency, from_price, summary, description, status, attributes)
+      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) returning id`, [orgId, p.slug, p.title, p.category, p.city, p.serviceAreas, p.currency, p.fromPrice, p.summary, p.description, p.status, attrs]))!.id;
+  }));
+}
+
+/** Live listings from the database (search service, Stage 3). Demo rows only outside production. */
+export async function searchListings(p: { category?: string; city?: string; q?: string; includeDemo: boolean }) {
+  return asUser(null, (c) => many<ListingRow & { org_name: string; org_slug: string; verification: string | null }>(c,
+    `select l.id, l.slug, l.title, l.category, l.city, l.status, l.from_price, l.currency, l.summary, l.description, l.service_areas, (l.attributes->>'capacity')::int as capacity, l.is_demo,
+            o.name as org_name, o.slug as org_slug, v.verification_level::text as verification
+       from public.listings l join public.organisations o on o.id = l.organisation_id left join public.vendor_profiles v on v.organisation_id = o.id
+      where l.status = 'live' and ($1::text is null or l.category = $1) and ($2::text is null or l.city = $2 or $2 = any (l.service_areas))
+        and ($3::text is null or (l.title || ' ' || l.summary) ilike '%' || $3 || '%') and ($4 or not l.is_demo)
+      order by l.is_demo, l.created_at desc limit 60`, [p.category ?? null, p.city ?? null, p.q?.trim() || null, p.includeDemo]));
+}
+
+export const orgIdBySlug = (slug: string) => asService((c) => one<{ id: string; name: string; currency: string }>(c, "select id, name, currency from public.organisations where slug = $1", [slug]));
+
+// Organiser events ------------------------------------------------------------
+export const orgEvents = (uid: string, orgId: string) =>
+  asUser(uid, (c) => many<{ id: string; slug: string; title: string; status: string; starts_at: Date; ends_at: Date; capacity: number; sold: number; held: number; currency: string; is_demo: boolean }>(c,
+    "select id, slug, title, status::text, starts_at, ends_at, capacity, sold, held, currency, is_demo from public.public_events where organisation_id = $1 order by starts_at", [orgId]));
+
+export function createEvent(uid: string, orgId: string, p: { slug: string; title: string; type: string; summary: string; description: string; city: string; country: string; venue: string; address: string; timezone: string; startsAt: string; endsAt: string; currency: string; feeModel: string; capacity: number; refundPolicy: string }) {
+  return attempt(() => asUser(uid, async (c) => (await one<{ id: string }>(c, `insert into public.public_events (organisation_id, slug, title, type, summary, description, city, country_code, venue_name, address, timezone, starts_at, ends_at, currency, fee_model, capacity, refund_policy)
+    values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) returning id`,
+    [orgId, p.slug, p.title, p.type, p.summary, p.description, p.city, p.country, p.venue, p.address, p.timezone, p.startsAt, p.endsAt, p.currency, p.feeModel, p.capacity, p.refundPolicy]))!.id));
+}
+
+export async function eventForOrganiser(uid: string, eventId: string) {
+  if (!/^[0-9a-f-]{36}$/.test(eventId)) return null;
+  return asUser(uid, async (c) => {
+    const e = await one<{ id: string; slug: string; title: string; status: string; starts_at: Date; ends_at: Date; capacity: number; sold: number; held: number; currency: string; fee_model: string; organisation_id: string; is_demo: boolean; sales_paused: boolean; review_note: string | null; allow_reentry: boolean; venue_name: string; city: string }>(c,
+      "select id, slug, title, status::text, starts_at, ends_at, capacity, sold, held, currency, fee_model::text, organisation_id, is_demo, sales_paused, review_note, allow_reentry, venue_name, city from public.public_events where id = $1 and public.is_org_member(organisation_id)", [eventId]);
+    if (!e) return null;
+    const [types, gates, staff, promos, announcements, orders, devices] = await Promise.all([
+      many<{ id: string; name: string; price: number; capacity: number; sold: number; held: number; max_per_order: number; visibility: string; admissions_per_ticket: number }>(c, "select id, name, price, capacity, sold, held, max_per_order, visibility, admissions_per_ticket from public.ticket_types where event_id = $1 order by position, price", [eventId]),
+      many<{ id: string; name: string }>(c, "select id, name from public.gates where event_id = $1 order by name", [eventId]),
+      many<{ user_id: string; email: string; gate: string | null }>(c, "select s.user_id, p.email, g.name as gate from public.gate_staff s join public.profiles p on p.id = s.user_id left join public.gates g on g.id = s.gate_id where s.event_id = $1", [eventId]).catch(() => []),
+      many<{ id: string; code: string; kind: string; value: number; used: number; max_uses: number | null }>(c, "select id, code, kind, value, used, max_uses from public.promo_codes where event_id = $1", [eventId]),
+      many<{ id: string; title: string; body: string; recipients: number; created_at: Date }>(c, "select id, title, body, recipients, created_at from public.event_announcements where event_id = $1 order by created_at desc", [eventId]),
+      many<{ id: string; reference: string; buyer_name: string; buyer_email: string; total: number; status: string; created_at: Date; tickets: number }>(c,
+        "select o.id, o.reference, o.buyer_name, o.buyer_email, o.total, o.status::text, o.created_at, (select count(*)::int from public.tickets t where t.order_id = o.id) as tickets from public.ticket_orders o where o.event_id = $1 and o.status in ('fulfilled', 'paid', 'refunded', 'partially_refunded') order by o.created_at desc limit 200", [eventId]),
+      many<{ id: string; label: string; pairing_code: string; paired_at: Date | null }>(c, "select id, label, pairing_code, paired_at from public.scanner_devices where event_id = $1 and revoked_at is null", [eventId]),
+    ]);
+    const sales = await one<{ gross: number; fees: number; orders: number }>(c, "select coalesce(sum(total), 0)::bigint as gross, coalesce(sum(fee_total), 0)::bigint as fees, count(*)::int as orders from public.ticket_orders where event_id = $1 and status = 'fulfilled'", [eventId]);
+    return { event: e, types, gates, staff, promos, announcements, orders, devices, sales: sales! };
+  });
+}
+
+export function addTicketType(uid: string, eventId: string, p: { name: string; description: string; price: number; currency: string; capacity: number; maxPerOrder: number; admissions: number; visibility: string }) {
+  return attempt(() => asUser(uid, (c) => c.query(`insert into public.ticket_types (event_id, name, description, price, currency, capacity, max_per_order, admissions_per_ticket, visibility, position)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, (select count(*) from public.ticket_types where event_id = $1))`, [eventId, p.name, p.description, p.price, p.currency, p.capacity, p.maxPerOrder, p.admissions, p.visibility]).then(() => undefined)));
+}
+
+export function addGate(uid: string, eventId: string, name: string) {
+  return attempt(() => asUser(uid, (c) => c.query("insert into public.gates (event_id, name) values ($1, $2)", [eventId, name]).then(() => undefined)));
+}
+
+export function addPromo(uid: string, eventId: string, p: { code: string; kind: "percent" | "fixed"; value: number; maxUses: number | null }) {
+  return attempt(() => asUser(uid, (c) => c.query("insert into public.promo_codes (event_id, code, kind, value, max_uses) values ($1, $2, $3, $4, $5)", [eventId, p.code, p.kind, p.value, p.maxUses]).then(() => undefined)));
+}
+
+/** Gate staff are invited by email; the account must exist (they sign in once first). */
+export function addGateStaff(uid: string, eventId: string, email: string, gateId: string | null) {
+  return attempt(async () => {
+    const user = await asService((c) => one<{ id: string }>(c, "select id from auth.users where email = $1", [email]));
+    if (!user) throw new Error("Ask them to sign in once with this email, then add them again.");
+    await asUser(uid, (c) => c.query("insert into public.gate_staff (event_id, user_id, gate_id) values ($1, $2, $3) on conflict (event_id, user_id) do update set gate_id = excluded.gate_id", [eventId, user.id, gateId]));
+  });
+}
+
+export function addDevice(uid: string, eventId: string, label: string) {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  return attempt(() => asUser(uid, (c) => c.query("insert into public.scanner_devices (event_id, label, pairing_code) values ($1, $2, $3)", [eventId, label, code]).then(() => code)));
+}
+
+export function setEventStatus(uid: string, eventId: string, action: "submit" | "pause" | "resume" | "postpone") {
+  return attempt(() => asUser(uid, async (c) => {
+    const sql = {
+      submit: "update public.public_events set status = 'in_review' where id = $1 and status = 'draft' and exists (select 1 from public.ticket_types where event_id = $1)",
+      pause: "update public.public_events set sales_paused = true where id = $1 and status = 'published'",
+      resume: "update public.public_events set sales_paused = false where id = $1 and status = 'published'",
+      postpone: "update public.public_events set status = 'postponed' where id = $1 and status = 'published'",
+    }[action];
+    const r = await c.query(sql, [eventId]);
+    if (r.rowCount === 0) throw new Error(action === "submit" ? "Add at least one ticket type before submitting for review." : "This action is not available for the event's current status.");
+  }));
+}
+
+export function announce(uid: string, eventId: string, title: string, body: string) {
+  return attempt(async () => {
+    const n = await asService((c) => one<{ n: number }>(c, "select count(distinct holder_id)::int as n from public.tickets where event_id = $1 and status in ('valid', 'checked_in')", [eventId]));
+    await asUser(uid, (c) => c.query("insert into public.event_announcements (event_id, title, body, sent_by, recipients) values ($1, $2, $3, $4, $5)", [eventId, title, body, uid, n!.n]));
+    return n!.n;
+  });
+}
+
+export const gateStaffEvents = (uid: string) =>
+  asUser(uid, (c) => many<{ id: string; title: string; starts_at: Date; venue_name: string; is_demo: boolean }>(c,
+    `select e.id, e.title, e.starts_at, e.venue_name, e.is_demo from public.public_events e where public.is_gate_staff(e.id) and e.status in ('published', 'postponed') and e.ends_at > now() - interval '1 day' order by e.starts_at`));
+
+export const eventGates = (uid: string, eventId: string) => asUser(uid, (c) => many<{ id: string; name: string }>(c, "select id, name from public.gates where event_id = $1 order by name", [eventId]));
+
+export async function orgReviews(orgId: string) {
+  return asService((c) => many<{ id: string; rating: number; title: string; body: string; created_at: Date; reply: string | null; status: string }>(c,
+    "select r.id, r.rating, r.title, r.body, r.created_at, rr.body as reply, r.status from public.reviews r left join public.review_replies rr on rr.review_id = r.id where r.organisation_id = $1 order by r.created_at desc", [orgId]));
+}
+
+export function replyToReview(uid: string, reviewId: string, body: string) {
+  return attempt(() => asUser(uid, (c) => c.query("insert into public.review_replies (review_id, author_id, body) values ($1, $2, $3)", [reviewId, uid, body]).then(() => undefined)));
+}
