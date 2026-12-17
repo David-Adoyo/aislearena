@@ -1,5 +1,16 @@
 # Integrations
 
-- **Lead delivery (implemented, untested against a live key):** `lib/leads.ts` posts to the Resend REST API when `RESEND_API_KEY` and `LEADS_INBOX` are set. Otherwise it logs to the server console. Forms are validated with Zod and include a honeypot.
-- **Payments (sandbox only):** checkout shows the methods configured for each country (M-Pesa, MTN MoMo, cards, Pix, UPI, etc.) but takes no money. The QR code is labelled "SANDBOX · not valid for entry". The server re-validates every selection against capacity and per-order limits before rendering checkout.
-- **Geolocation:** `proxy.ts` reads `x-vercel-ip-country` or `cf-ipcountry` into the `aa_country` cookie (30 days). Users can override it from the language and region dialog.
+| Integration | Status | Where |
+|---|---|---|
+| Postgres (Supabase-compatible) | Operational locally; no hosted database yet | `lib/server/db.ts`, `supabase/migrations` |
+| Sandbox payments (M-Pesa and card flows) | Working, non-production only | `modules/payments/providers/sandbox.ts` |
+| M-Pesa Daraja STK Push + status query | Implemented, **untested against Safaricom** | `modules/payments/providers/mpesa.ts` |
+| M-Pesa reversals / B2C payouts | Not built (needs initiator credentials and approval) | — |
+| Card PSP | Not chosen ({{CARD_PSP}}); sandbox only | — |
+| Email (Resend) — sign-in codes, notifications, leads | Implemented, untested with a live key | `lib/server/notify.ts`, `lib/leads.ts` |
+| SMS | Not integrated ({{SMS_PROVIDER}}); SMS templates are recorded only | `lib/server/notify.ts` |
+| KRA eTIMS | Reference number capture only | booking page |
+| Scheduler for `/api/cron/sweep` | Not configured (see `docs/env.md`) | `app/api/cron/sweep/route.ts` |
+| Geolocation | Working: `x-vercel-ip-country` / `cf-ipcountry` → `aa_country` cookie | `proxy.ts` |
+
+Payment callbacks go to `/api/payments/webhook/<provider>/<secret>`. Every callback is stored before processing, signatures are checked, and processing is idempotent (duplicates produce one payment and one journal). Confirmation always re-queries the provider; the callback alone never marks a payment as paid.

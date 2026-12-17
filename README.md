@@ -7,7 +7,7 @@ A premium, global platform to plan events, hire event professionals and sell tic
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # unit tests (money, fees, dates, SEO, slugs, i18n)
+npm test           # unit tests (money, fees, ledger, payouts, credentials, SEO, i18n)
 npm run typecheck
 npm run build
 ```
@@ -21,7 +21,41 @@ npm run build
 - **Six languages**: English, French, Spanish, Portuguese, Arabic (right-to-left) and Swahili. English URLs have no prefix; the others are `/fr`, `/es`, `/pt`, `/ar` and `/sw`.
 - **SEO**: hreflang and canonicals, sitemap with alternates, robots, structured data (Organization, WebSite and SearchAction, Event, Article, FAQPage, BreadcrumbList, ItemList, City), Open Graph images, a noindex rule for thin pages.
 
-See `docs/` for the decisions (ADRs), SEO rules, placeholders, integrations and backlog.
+- **Platform** (needs `DATABASE_URL`): sign-in by email code; customer account (event workspace, enquiries, bookings, tickets and transfers); vendor portal; organiser portal; gate scanner (`/scan`); pay pages; admin and finance back office (`/admin`); grounded planning assistant (`/plan/assistant`).
+
+See `docs/` for the decisions (ADRs), environment variables (`docs/env.md`), the stage report, SEO rules, placeholders, integrations and backlog.
+
+## Run the platform locally
+
+You need Postgres 15+ (the scripts default to `127.0.0.1:54322`, user `postgres`).
+
+```bash
+npm run db:reset                       # create aisle_arena and apply supabase/migrations
+DATABASE_URL=postgres://postgres@127.0.0.1:54322/aisle_arena npm run db:seed
+DATABASE_URL=postgres://postgres@127.0.0.1:54322/aisle_arena APP_ENVIRONMENT=development npm run dev
+```
+
+Sign in at `/sign-in` with a sample account. Without an email provider the one-time code is shown on screen.
+
+| Account | Role |
+|---|---|
+| `customer@demo.aisleandarena.test` | Customer with a sample wedding |
+| `vendor@demo.aisleandarena.test` | Owner of Lens & Light Studio (Sample) |
+| `organiser@demo.aisleandarena.test` | Owner of Nairobi Sound Society (Sample), gate staff |
+| `finance@demo.aisleandarena.test` | Finance (maker) |
+| `ops@demo.aisleandarena.test` | Operations and second approver |
+| `admin@demo.aisleandarena.test` | Super admin |
+
+Payments use the sandbox provider outside production: on the pay page, choose the outcome to simulate.
+
+## Tests
+
+```bash
+npm test                               # unit
+npm run test:db                        # database integration (recreates aisle_arena_test)
+node tests/e2e/marketplace-and-tickets.js   # end-to-end, against a running server on :3100
+node tests/e2e/organiser-and-transfers.js   # (reseed first: it creates a dated event)
+```
 
 ## Sample content
 
@@ -35,3 +69,5 @@ Sample businesses and events exist only so the design can be reviewed. They are 
 | `NEXT_PUBLIC_DEMO_CONTENT` | `on` / `off` to override sample-content gating |
 | `RESEND_API_KEY`, `LEADS_INBOX` | Deliver enquiries, applications and sign-ups by email. Without them, they are logged on the server |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Search console verification |
+
+Platform variables (database, sessions, ticket signing, M-Pesa, cron) are in `docs/env.md`.
