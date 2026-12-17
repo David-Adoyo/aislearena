@@ -415,4 +415,13 @@ describe.skipIf(!enabled)("platform integration", () => {
     expect([...live.category.values()].some((s) => s.has("sample-lens-and-light-studio"))).toBe(true);
     await db.asService((c) => c.query("update public.promotion_prices set max_concurrent = 3 where placement = 'category_top'"));
   });
+
+  it("server-only functions can't be called by anonymous or signed-in users (REST API exposure)", async () => {
+    for (const uid of [null, U.customer]) {
+      await expect(db.asUser(uid, (c) => c.query("select public.fulfil_ticket_order('00000000-0000-0000-0000-000000000000')"))).rejects.toThrow(/permission denied/);
+      await expect(db.asUser(uid, (c) => c.query("select public.release_expired_holds()"))).rejects.toThrow(/permission denied/);
+      await expect(db.asUser(uid, (c) => c.query("select public.create_ticket_order(gen_random_uuid(), '[]'::jsonb, 'a@b.c', 'x', null, 0, null)"))).rejects.toThrow(/permission denied/);
+    }
+    expect((await db.asUser(null, (c) => db.one<{ v: boolean }>(c, "select public.is_platform_staff() as v")))!.v).toBe(false);
+  });
 });
