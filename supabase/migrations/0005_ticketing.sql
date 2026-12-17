@@ -439,7 +439,7 @@ begin
   select allow_reentry into v_allow_reentry from public_events where id = p_event;
   update tickets set status = 'checked_in', checked_in_at = now(), gate_id = p_gate, device_id = p_device, staff_id = auth.uid()
     where id = p_ticket and event_id = p_event and credential_version = p_version and status = 'valid'
-      and (p_gate is null or not exists (select 1 from ticket_types x where x.id = tickets.ticket_type_id and cardinality(x.gates) > 0 and not (p_gate = any (x.gates))))
+      and (p_gate is null or not exists (select 1 from ticket_types x where x.id = tickets.ticket_type_id and cardinality(x.gates) > 0 and not (p_gate::text = any (x.gates))))
     returning * into t;
   if found then
     select * into tt from ticket_types where id = t.ticket_type_id;
