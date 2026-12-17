@@ -32,7 +32,7 @@ export default async function OrganiserPage({ params }: PageProps<"/[lang]/organ
         </div>
       </div>
       <h2 className="display mb-8 mt-16 text-3xl">{t.common.upcoming}</h2>
-      <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}</div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}</div>
     </Container>
   );
 }

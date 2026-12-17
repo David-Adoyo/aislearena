@@ -16,7 +16,7 @@ export default async function GuidesPage({ params }: PageProps<"/[lang]/guides">
   return (
     <>
       <PageHero title={t.home.guidesTitle} lead={t.home.guidesLead} crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.guides }]} />} />
-      <Container className="grid gap-x-6 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-3" lang="en">
+      <Container className="grid gap-6 py-14 sm:grid-cols-2 lg:grid-cols-3" lang="en">
         {guides.map((g) => (
           <TileLink key={g.slug} href={`/guides/${g.slug}`} title={g.title} sub={g.description}>
             <Plate motif={g.motif} tone={g.tone} seed={g.slug} className="aspect-[4/3] rounded-[var(--radius-lg)]" />

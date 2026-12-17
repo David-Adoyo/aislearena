@@ -13,6 +13,7 @@ export const en = {
     forBusiness: "For business",
     listBusiness: "List your business",
     sellTickets: "Sell tickets",
+    tickets: "Tickets", announce: "Founding professionals pay 8% commission for their first six months.", announceCta: "List your business", search: "Search",
     menu: "Menu",
     close: "Close",
     language: "Language",

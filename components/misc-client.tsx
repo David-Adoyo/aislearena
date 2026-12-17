@@ -1,7 +1,8 @@
 "use client";
 
+import * as React from "react";
 import { useId, useState, type ReactNode } from "react";
-import { CalendarPlus, Check, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarPlus, Check, Share2 } from "lucide-react";
 import { useCountry } from "@/lib/market-client";
 import { cn } from "@/lib/cn";
 
@@ -18,7 +19,7 @@ export function Tabs({ tabs, label }: { tabs: { key: string; label: string; cont
   }
   return (
     <div>
-      <div role="tablist" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-full border border-sand bg-ivory p-1">
+      <div role="tablist" aria-label={label} className="inline-flex flex-wrap gap-2">
         {tabs.map((t, i) => (
           <button
             key={t.key}
@@ -30,7 +31,7 @@ export function Tabs({ tabs, label }: { tabs: { key: string; label: string; cont
             tabIndex={active === t.key ? 0 : -1}
             onKeyDown={(e) => onKey(e, i)}
             onClick={() => setActive(t.key)}
-            className={cn("rounded-full px-5 py-2.5 text-sm font-semibold transition-colors", active === t.key ? "bg-charcoal text-ivory" : "text-ink-2 hover:text-charcoal")}
+            className={cn("rounded-xl border-2 border-navy px-5 py-2.5 text-sm font-extrabold uppercase transition-colors", active === t.key ? "bg-navy text-white" : "text-navy hover:bg-navy/10")}
           >
             {t.label}
           </button>
@@ -58,7 +59,7 @@ export function ShareButton({ title, label, copied }: { title: string; label: st
     setTimeout(() => setDone(false), 2000);
   }
   return (
-    <button type="button" onClick={share} className="inline-flex h-10 items-center gap-2 rounded-full border border-sand px-4 text-sm font-semibold hover:border-charcoal">
+    <button type="button" onClick={share} className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-navy px-4 text-sm font-bold uppercase hover:bg-navy hover:text-white">
       {done ? <Check className="h-4 w-4 text-success" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}
       <span aria-live="polite">{done ? copied : label}</span>
     </button>
@@ -75,7 +76,7 @@ export function AddToCalendar({ title, start, end, location, description, label 
     "END:VEVENT", "END:VCALENDAR",
   ].join("\r\n");
   return (
-    <a href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`} download={`${title.replace(/[^\w]+/g, "-").toLowerCase()}.ics`} className="inline-flex h-10 items-center gap-2 rounded-full border border-sand px-4 text-sm font-semibold hover:border-charcoal">
+    <a href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`} download={`${title.replace(/[^\w]+/g, "-").toLowerCase()}.ics`} className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-navy px-4 text-sm font-bold uppercase hover:bg-navy hover:text-white">
       <CalendarPlus className="h-4 w-4" aria-hidden />
       {label}
     </a>
@@ -91,15 +92,43 @@ export function NearYouFilter({ items, labels }: { items: { country: string; nod
   return (
     <div>
       {hasNear && (
-        <div className="mb-8 inline-flex rounded-full border border-sand p-1" role="group">
+        <div className="mb-8 inline-flex gap-2" role="group">
           {(["all", "near"] as const).map((m) => (
-            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cn("rounded-full px-4 py-2 text-sm font-semibold", mode === m ? "bg-charcoal text-ivory" : "text-ink-2")}>
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={cn("rounded-xl border-2 border-navy px-4 py-2 text-sm font-extrabold uppercase", mode === m ? "bg-navy text-white" : "text-ink-2")}>
               {m === "all" ? labels.all : labels.nearYou}
             </button>
           ))}
         </div>
       )}
-      <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{shown.map((i) => <div key={i.key}>{i.node}</div>)}</div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{shown.map((i) => <div key={i.key}>{i.node}</div>)}</div>
+    </div>
+  );
+}
+
+/** Horizontal snap carousel with arrow controls (gallery style). RTL-aware. */
+export function Carousel({ children, label, prev = "Previous", next = "Next" }: { children: React.ReactNode; label: string; prev?: string; next?: string }) {
+  const ref = React.useRef<HTMLUListElement>(null);
+  const move = (dir: 1 | -1) => {
+    const el = ref.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === "rtl";
+    el.scrollBy({ left: dir * (rtl ? -1 : 1) * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+  return (
+    <div>
+      <ul ref={ref} aria-label={label} className="scrollbar-none -mx-5 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-px-5 px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:-mx-10 lg:scroll-px-10 lg:px-10">
+        {React.Children.map(children, (child) => (
+          <li className="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[calc((100%-4.5rem)/4)]">{child}</li>
+        ))}
+      </ul>
+      <div className="mt-5 flex justify-end gap-2">
+        <button type="button" onClick={() => move(-1)} aria-label={prev} className="inline-flex h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-navy/10">
+          <ArrowLeft className="h-6 w-6 rtl:rotate-180" aria-hidden />
+        </button>
+        <button type="button" onClick={() => move(1)} aria-label={next} className="inline-flex h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-navy/10">
+          <ArrowRight className="h-6 w-6 rtl:rotate-180" aria-hidden />
+        </button>
+      </div>
     </div>
   );
 }

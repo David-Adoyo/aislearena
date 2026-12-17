@@ -1,5 +1,6 @@
 import type { Motif } from "@/config/categories";
 import type { Tone } from "@/content/types";
+import Image from "next/image";
 import { cn } from "@/lib/cn";
 
 /**
@@ -8,12 +9,12 @@ import { cn } from "@/lib/cn";
  * licensed photography replaces these per listing once vendors upload media.
  */
 const tones: Record<Tone, { bg: string; a: string; b: string; c: string }> = {
-  charcoal: { bg: "#1F1C19", a: "#B08D57", b: "#3A342E", c: "#F1E8DA" },
-  ink: { bg: "#2A2622", a: "#B08D57", b: "#57504A", c: "#E3D7C3" },
-  terracotta: { bg: "#9C4F33", a: "#F1E8DA", b: "#B8684A", c: "#1F1C19" },
-  olive: { bg: "#5E6B45", a: "#F1E8DA", b: "#76845C", c: "#B08D57" },
-  gold: { bg: "#B08D57", a: "#1F1C19", b: "#C6A676", c: "#FAF7F2" },
-  champagne: { bg: "#F1E8DA", a: "#9C4F33", b: "#E3D7C3", c: "#5E6B45" },
+  charcoal: { bg: "#0E1A3B", a: "#FECD8C", b: "#1A2852", c: "#FFF8EE" },
+  ink: { bg: "#1A2852", a: "#FECD8C", b: "#2A3A6B", c: "#FFE4BF" },
+  terracotta: { bg: "#850124", a: "#FECD8C", b: "#9E1A3A", c: "#0E1A3B" },
+  olive: { bg: "#3E5A3A", a: "#FECD8C", b: "#4F6E4A", c: "#FFF8EE" },
+  gold: { bg: "#FECD8C", a: "#850124", b: "#F3B86C", c: "#0E1A3B" },
+  champagne: { bg: "#FFE4BF", a: "#0E1A3B", b: "#FBD59F", c: "#850124" },
 };
 
 function hash(s: string) {
@@ -169,7 +170,14 @@ export function Plate({
   seed = "",
   className,
   label,
+  photo,
+  sizes = "(min-width: 1024px) 33vw, 100vw",
+  priority,
 }: {
+  /** Photo path under /public; when set the plate shows the photograph instead of the motif. */
+  photo?: string;
+  sizes?: string;
+  priority?: boolean;
   motif: Motif;
   tone?: Tone;
   seed?: string;
@@ -178,6 +186,12 @@ export function Plate({
   label?: string;
 }) {
   const t = tones[tone];
+  if (photo)
+    return (
+      <div className={cn("relative overflow-hidden bg-navy", className)}>
+        <Image src={photo} alt={label ?? ""} fill sizes={sizes} priority={priority} className="object-cover" />
+      </div>
+    );
   return (
     <div className={cn("relative overflow-hidden", className)} style={{ backgroundColor: t.bg }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">

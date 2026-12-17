@@ -7,7 +7,7 @@ export const es: Dictionary = {
   },
   nav: {
     plan: "Organizar un evento", services: "Servicios", venues: "Lugares", events: "Entradas y experiencias", guides: "Guías", locations: "Ciudades",
-    forBusiness: "Para empresas", listBusiness: "Registra tu negocio", sellTickets: "Vender entradas", menu: "Menú", close: "Cerrar",
+    forBusiness: "Para empresas", listBusiness: "Registra tu negocio", sellTickets: "Vender entradas", tickets: "Entradas", announce: "Los profesionales fundadores pagan un 8 % de comisión durante sus primeros seis meses.", announceCta: "Registra tu negocio", search: "Buscar", menu: "Menú", close: "Cerrar",
     language: "Idioma", region: "País", preferences: "País e idioma", save: "Guardar", skip: "Ir al contenido",
   },
   common: {

@@ -141,11 +141,11 @@ export default async function EventPage({ params }: PageProps<"/[lang]/event/[sl
       {more.length > 0 && (
         <Container className="mt-20 border-t border-sand py-16">
           <h2 className="display text-3xl">{t.event.moreFrom}</h2>
-          <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{more.map((m) => <EventCard key={m.slug} event={m} locale={locale} t={t} />)}</div>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{more.map((m) => <EventCard key={m.slug} event={m} locale={locale} t={t} />)}</div>
         </Container>
       )}
       <div className="sticky bottom-0 z-30 border-t border-sand bg-ivory/95 p-3 backdrop-blur lg:hidden">
-        <a href="#tickets" className="flex h-12 items-center justify-center rounded-full bg-charcoal font-semibold text-ivory">{t.common.getTickets}</a>
+        <a href="#tickets" className="flex h-12 items-center justify-center rounded-xl bg-charcoal font-extrabold uppercase text-ivory">{t.common.getTickets}</a>
       </div>
     </>
   );

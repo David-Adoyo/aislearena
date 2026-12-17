@@ -80,7 +80,7 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
               </div>
             ))}
           </div>
-          {vendors.length > 0 && <div className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">{vendors.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}</div>}
+          {vendors.length > 0 && <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{vendors.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}</div>}
         </Container>
       </Section>
 
@@ -91,7 +91,7 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
             <TextLink href={L(`/events/${city.slug}`)}>{t.common.viewAll}</TextLink>
           </div>
           {events.length > 0 ? (
-            <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}</div>
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}</div>
           ) : (
             <p className="mt-6 max-w-xl text-ink-2">{t.home.launchingBody} <Link href={L("/organise")} className="font-semibold underline underline-offset-4">{t.home.joinOrganiser}</Link></p>
           )}

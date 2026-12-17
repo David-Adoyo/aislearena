@@ -139,7 +139,7 @@ export function Checkout({
           {expired ? labels.holdExpired : <>{labels.hold} <span className="tabular">{mm}:{ss}</span></>}
         </div>
         {expired ? (
-          <Link href={eventHref} className="inline-flex h-12 items-center rounded-full bg-charcoal px-6 font-semibold text-ivory">{labels.restart}</Link>
+          <Link href={eventHref} className="inline-flex h-12 items-center rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory">{labels.restart}</Link>
         ) : (
           <form onSubmit={submit} className="space-y-8" noValidate>
             <fieldset>
@@ -181,7 +181,7 @@ export function Checkout({
               <span>{labels.terms}</span>
             </label>
             {error && <p role="alert" className="text-sm text-error">{error}</p>}
-            <button type="submit" disabled={step === "processing"} className="inline-flex h-13 w-full items-center justify-center rounded-full bg-charcoal px-8 font-semibold text-ivory hover:bg-[#35302b] disabled:opacity-60 sm:w-auto">
+            <button type="submit" disabled={step === "processing"} className="inline-flex h-13 w-full items-center justify-center rounded-xl bg-charcoal px-8 font-extrabold uppercase text-ivory hover:bg-burgundy disabled:opacity-60 sm:w-auto">
               {step === "processing" ? labels.processing : total === 0 ? labels.register : labels.payNow.replace("{amount}", fmt(total))}
             </button>
           </form>

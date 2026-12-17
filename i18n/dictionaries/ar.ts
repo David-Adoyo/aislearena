@@ -7,7 +7,7 @@ export const ar: Dictionary = {
   },
   nav: {
     plan: "خطّط لفعالية", services: "الخدمات", venues: "القاعات", events: "التذاكر والتجارب", guides: "الأدلة", locations: "المدن",
-    forBusiness: "للأعمال", listBusiness: "أضف نشاطك التجاري", sellTickets: "بيع التذاكر", menu: "القائمة", close: "إغلاق",
+    forBusiness: "للأعمال", listBusiness: "أضف نشاطك التجاري", sellTickets: "بيع التذاكر", tickets: "التذاكر", announce: "يدفع المحترفون المؤسسون عمولة 8٪ فقط خلال أول ستة أشهر.", announceCta: "أضف نشاطك التجاري", search: "بحث", menu: "القائمة", close: "إغلاق",
     language: "اللغة", region: "الدولة", preferences: "الدولة واللغة", save: "حفظ", skip: "انتقل إلى المحتوى",
   },
   common: {

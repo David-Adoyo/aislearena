@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, ShieldCheck, Star } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ShieldCheck, Star } from "lucide-react";
 import { categories, groups } from "@/config/categories";
 import { cities, citiesInRegion, cityCountry, regions } from "@/config/markets";
 import { eventTypes, occasions } from "@/config/occasions";
 import { guides } from "@/content/guides";
 import { EventCard, TileLink, VendorCard } from "@/components/cards";
 import { HeroSearch } from "@/components/hero-search";
-import { NearYouFilter, Tabs } from "@/components/misc-client";
+import { Carousel, Tabs } from "@/components/misc-client";
 import { Plate } from "@/components/plate";
-import { Ampersand } from "@/components/brand";
-import { NewsletterForm } from "@/components/forms";
 import { ButtonLink, Container, EmptyState, Section, SectionHeader, TextLink } from "@/components/ui";
-import { eventCity, listEvents, listVendors } from "@/lib/data";
+import { listEvents, listVendors } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 
@@ -22,19 +21,37 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 }
 
 const featuredCategories = ["wedding-venues", "wedding-photographers", "caterers", "decorators", "djs", "wedding-planners", "makeup-artists", "sound-and-lighting"];
+/** Generated editorial photography (Figma AI). Everything else falls back to brand plates. */
+const occasionPhotos: Record<string, string> = { wedding: "/photos/hero-wedding.jpg", corporate: "/photos/conference.jpg", conference: "/photos/conference.jpg" };
+
+/** Wide photo card with an overlaid title and action (gallery "feature" block). */
+function FeatureCard({ eyebrow, title, href, cta, children }: { eyebrow: string; title: string; href: string; cta: string; children: React.ReactNode }) {
+  return (
+    <div className="group relative overflow-hidden rounded-[var(--radius-lg)] bg-navy text-white">
+      <div className="aspect-[4/5] sm:aspect-[16/9] lg:aspect-[2/1]">{children}</div>
+      <div className="photo-fade absolute inset-0" aria-hidden />
+      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-5 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+        <div>
+          <p className="text-base text-white/90 sm:text-lg">{eyebrow}</p>
+          <h2 className="display mt-1 text-[1.8rem] leading-[1.05] sm:text-[2.6rem]">{title}</h2>
+        </div>
+        <ButtonLink href={href} variant="gold" className="self-start sm:self-auto">{cta}</ButtonLink>
+      </div>
+    </div>
+  );
+}
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { locale, t, L } = await resolveLocale(params);
-  const vendors = listVendors().filter((v) => !v.venue).slice(0, 4);
-  const venues = listVendors({ venuesOnly: true }).slice(0, 3);
-  const events = listEvents().slice(0, 9);
+  const vendors = listVendors().slice(0, 8);
+  const events = listEvents().slice(0, 8);
 
   const steps = (keys: [string, string][]) => (
-    <ol className="grid gap-8 md:grid-cols-3">
+    <ol className="grid gap-6 md:grid-cols-3">
       {keys.map(([title, body], i) => (
-        <li key={title} className="border-t border-charcoal pt-6">
-          <span className="display text-4xl text-gold-text">0{i + 1}</span>
-          <h3 className="mt-4 text-xl font-semibold">{title}</h3>
+        <li key={title} className="rounded-[var(--radius-lg)] bg-ivory p-7">
+          <span className="display text-5xl text-burgundy">0{i + 1}</span>
+          <h3 className="mt-4 text-xl font-extrabold uppercase">{title}</h3>
           <p className="mt-2 leading-relaxed text-ink-2">{body}</p>
         </li>
       ))}
@@ -43,82 +60,87 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      {/* 1 — Hero */}
-      <section className="relative overflow-hidden border-b hairline" aria-labelledby="hero-title">
-        <Container className="grid items-center gap-12 pb-16 pt-10 sm:pt-14 lg:grid-cols-[1.45fr_1fr] lg:gap-16 lg:pb-24 lg:pt-20">
-          <div className="relative z-10">
-            <p className="eyebrow reveal">{t.home.eyebrow}</p>
-            <h1 id="hero-title" className="display reveal reveal-2 mt-5 text-[3rem] leading-[0.98] sm:text-[4.4rem] lg:text-[5.4rem]">
+      {/* 1 — Full-bleed hero */}
+      <section className="relative" aria-labelledby="hero-title">
+        <div className="relative h-[86svh] min-h-[560px] overflow-hidden rounded-b-[2rem] bg-navy sm:rounded-b-[3rem]">
+          <Image src="/photos/hero-wedding.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-navy/70 via-navy/10 to-navy/80" aria-hidden />
+          <Container className="relative flex h-full flex-col justify-end pb-28 sm:pb-32">
+            <p className="reveal text-base font-bold uppercase text-apricot">{t.home.eyebrow}</p>
+            <h1 id="hero-title" className="display reveal reveal-2 mt-3 max-w-4xl text-[2.1rem] leading-[0.95] text-white min-[400px]:text-[2.5rem] sm:text-[4.4rem] lg:text-[5.6rem]">
               {t.home.title}
             </h1>
-            <p className="reveal reveal-3 mt-6 max-w-xl text-lg leading-relaxed text-ink-2 sm:text-xl">{t.home.subtitle}</p>
-            <div className="reveal reveal-4 mt-9">
-              <HeroSearch
-                actions={{ plan: L("/plan"), hire: L("/discover"), events: L("/discover") }}
-                occasions={occasions.map((o) => ({ value: o.slug, label: o.name[locale] }))}
-                categories={categories.map((c) => ({ value: c.slug, label: c.name[locale] }))}
-                eventTypes={eventTypes.map((e) => ({ value: e.slug, label: e.name[locale] }))}
-                cities={cities.map((c) => ({ value: c.slug, label: `${c.name}, ${cityCountry(c).name}`, country: c.country, group: t.regions[cityCountry(c).region] }))}
-                labels={{
-                  tabPlan: t.home.tabPlan, tabHire: t.home.tabHire, tabEvents: t.home.tabEvents, what: t.home.fieldWhat, where: t.home.fieldWhere,
-                  when: t.home.fieldWhen, guests: t.home.fieldGuests, service: t.home.fieldService, kind: t.home.fieldKind, search: t.home.searchButton, anywhere: t.common.anywhere,
-                }}
-              />
-            </div>
-            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-              <TextLink href={L("/plan")}>{t.home.ctaPlan}</TextLink>
-              <TextLink href={L("/discover?type=services")}>{t.home.ctaServices}</TextLink>
-              <TextLink href={L("/events")}>{t.home.ctaEvents}</TextLink>
-            </div>
+          </Container>
+        </div>
+        {/* Search sits across the hero edge */}
+        <Container className="relative z-10 -mt-20">
+          <div className="reveal reveal-3 rounded-[var(--radius-lg)] bg-ivory p-4 shadow-[0_24px_60px_-20px_rgba(14,26,59,0.45)] sm:p-6">
+            <HeroSearch
+              actions={{ plan: L("/plan"), hire: L("/discover"), events: L("/discover") }}
+              occasions={occasions.map((o) => ({ value: o.slug, label: o.name[locale] }))}
+              categories={categories.map((c) => ({ value: c.slug, label: c.name[locale] }))}
+              eventTypes={eventTypes.map((e) => ({ value: e.slug, label: e.name[locale] }))}
+              cities={cities.map((c) => ({ value: c.slug, label: `${c.name}, ${cityCountry(c).name}`, country: c.country, group: t.regions[cityCountry(c).region] }))}
+              labels={{
+                tabPlan: t.home.tabPlan, tabHire: t.home.tabHire, tabEvents: t.home.tabEvents, what: t.home.fieldWhat, where: t.home.fieldWhere,
+                when: t.home.fieldWhen, guests: t.home.fieldGuests, service: t.home.fieldService, kind: t.home.fieldKind, search: t.home.searchButton, anywhere: t.common.anywhere,
+              }}
+            />
           </div>
-          <div className="relative hidden lg:block" aria-hidden>
-            <div className="grid h-[560px] grid-cols-6 grid-rows-6 gap-3">
-              <Plate motif="arch" tone="terracotta" seed="hero-a" className="col-span-4 row-span-4 rounded-t-[200px] rounded-b-[var(--radius-lg)]" />
-              <Plate motif="sun" tone="gold" seed="hero-b" className="col-span-2 row-span-3 rounded-[var(--radius-lg)]" />
-              <Plate motif="note" tone="charcoal" seed="hero-c" className="col-span-2 row-span-3 rounded-[var(--radius-lg)]" />
-              <Plate motif="bloom" tone="olive" seed="hero-d" className="col-span-2 row-span-2 rounded-[var(--radius-lg)]" />
-              <Plate motif="table" tone="champagne" seed="hero-e" className="col-span-2 row-span-2 rounded-[var(--radius-lg)]" />
+        </Container>
+      </section>
+
+      {/* 2 — Intro: photo + overlapping navy card */}
+      <section className="pt-16 sm:pt-24" aria-labelledby="intro">
+        <Container>
+          <div className="grid items-center lg:grid-cols-2">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-lg)] lg:rounded-e-none">
+              <Image src="/photos/planner.jpg" alt={t.home.ctaPlan} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
             </div>
-            <div className="absolute -bottom-6 -start-6 flex items-center gap-3 rounded-full bg-charcoal py-3 pe-6 ps-3 text-ivory shadow-xl">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15"><Ampersand className="h-6 w-auto text-gold" /></span>
-              <span lang="en" dir="ltr" className="display text-lg italic">Plan it. Book it. Ticket it.</span>
+            <div className="on-dark relative -mt-10 rounded-[var(--radius-lg)] bg-navy p-8 text-white sm:mx-8 sm:p-10 lg:mx-0 lg:-ms-0 lg:mt-0 lg:py-14">
+              <h2 id="intro" className="display text-[1.8rem] leading-[1.05] sm:text-[2.3rem]">{t.home.occasionsTitle}</h2>
+              <p className="mt-5 text-lg leading-relaxed text-white/90">{t.home.subtitle}</p>
+              <p className="mt-4 leading-relaxed text-white/80">{t.home.occasionsLead}</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink href={L("/plan")} variant="gold">{t.home.ctaPlan}</ButtonLink>
+                <ButtonLink href={L("/events")} variant="light">{t.home.ctaEvents}</ButtonLink>
+              </div>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* 2 — Occasions */}
+      {/* 3 — Occasions carousel */}
       <Section labelledBy="occasions">
         <Container>
-          <SectionHeader id="occasions" eyebrow="Aisle" title={t.home.occasionsTitle} lead={t.home.occasionsLead} action={<TextLink href={L("/plan")}>{t.home.ctaPlan}</TextLink>} />
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
+          <SectionHeader id="occasions" title={t.home.ctaPlan} action={<TextLink href={L("/plan")}>{t.home.ctaPlan}</TextLink>} />
+          <Carousel label={t.home.ctaPlan}>
             {occasions.map((o, i) => (
-              <li key={o.slug}>
-                <TileLink href={L(`/plan?occasion=${o.slug}`)} title={o.name[locale]}>
-                  <Plate motif={o.motif} tone={(["terracotta", "olive", "charcoal", "gold", "champagne", "ink"] as const)[i % 6]} seed={o.slug} className="aspect-[4/5] rounded-[var(--radius-lg)] transition-transform duration-700 group-hover:scale-[1.02]" />
-                </TileLink>
-              </li>
+              <TileLink key={o.slug} href={L(`/plan?occasion=${o.slug}`)} title={o.name[locale]} tag={t.home.tabPlan}>
+                <Plate photo={occasionPhotos[o.slug]} motif={o.motif} tone={(["charcoal", "terracotta", "ink", "olive"] as const)[i % 4]} seed={o.slug} sizes="(min-width: 1024px) 25vw, 80vw" className="aspect-[3/4]" />
+              </TileLink>
             ))}
-          </ul>
+          </Carousel>
         </Container>
       </Section>
 
-      {/* 3 — Categories */}
-      <Section tone="champagne" labelledBy="categories">
+      {/* 4 — Popular services */}
+      <Section labelledBy="categories" className="pt-0 sm:pt-0">
         <Container>
           <SectionHeader id="categories" title={t.home.categoriesTitle} lead={t.home.categoriesLead} action={<TextLink href={L("/discover?type=services")}>{t.common.viewAll}</TextLink>} />
-          <ul className="grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-sand bg-sand sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {featuredCategories.map((slug) => {
               const c = categories.find((x) => x.slug === slug)!;
               const g = groups.find((x) => x.id === c.group)!;
               return (
-                <li key={slug} className="bg-ivory">
-                  <Link href={L(`/${slug}`)} className="group flex h-full items-center gap-4 p-5 transition-colors hover:bg-white">
-                    <Plate motif={g.motif} tone="charcoal" seed={slug} className="h-14 w-14 shrink-0 rounded-full" />
-                    <span>
-                      <span className="block font-semibold">{c.name[locale]}</span>
-                      <span className="mt-0.5 line-clamp-1 block text-sm text-ink-3">{g.name[locale]}</span>
+                <li key={slug}>
+                  <Link href={L(`/${slug}`)} className="group flex h-full items-center gap-4 rounded-[var(--radius-md)] border-2 border-navy p-4 transition-colors hover:bg-navy hover:text-white">
+                    <Plate motif={g.motif} tone="charcoal" seed={slug} className="h-12 w-12 shrink-0 rounded-[10px]" />
+                    <span className="flex-1">
+                      <span className="block font-extrabold uppercase leading-tight">{c.name[locale]}</span>
+                      <span className="mt-0.5 line-clamp-1 block text-sm opacity-75">{g.name[locale]}</span>
                     </span>
+                    <ArrowUpRight className="h-5 w-5 shrink-0 rtl:-scale-x-100" aria-hidden />
                   </Link>
                 </li>
               );
@@ -127,61 +149,69 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </Container>
       </Section>
 
-      {/* 4 — Featured professionals */}
-      <Section labelledBy="featured">
+      {/* 5 — Professionals carousel */}
+      <Section labelledBy="featured" className="pt-0 sm:pt-0">
         <Container>
           <SectionHeader id="featured" title={t.home.featuredTitle} lead={t.home.featuredLead} action={vendors.length > 0 ? <TextLink href={L("/discover?type=services")}>{t.common.viewAll}</TextLink> : undefined} />
           {vendors.length > 0 ? (
-            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-              {vendors.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}
-            </div>
+            <Carousel label={t.home.featuredTitle}>{vendors.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}</Carousel>
           ) : (
             <EmptyState title={t.home.launchingTitle} body={t.home.launchingBody} action={<ButtonLink href={L("/become-a-vendor")}>{t.home.joinVendor}</ButtonLink>} />
           )}
         </Container>
       </Section>
 
-      {/* 5 — Venues */}
-      {venues.length > 0 && (
-        <Section tone="champagne" labelledBy="venues">
-          <Container>
-            <SectionHeader id="venues" title={t.home.venuesTitle} lead={t.home.venuesLead} action={<TextLink href={L("/venues")}>{t.common.viewAll}</TextLink>} />
-            <div className="grid gap-x-6 gap-y-12 md:grid-cols-3">
-              {venues.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}
-            </div>
-          </Container>
-        </Section>
-      )}
-
-      {/* 6 — Events */}
-      <Section labelledBy="events">
+      {/* 6 — Events carousel */}
+      <Section labelledBy="events" className="pt-0 sm:pt-0">
         <Container>
-          <SectionHeader id="events" eyebrow="Arena" title={t.home.eventsTitle} lead={t.home.eventsLead} action={<TextLink href={L("/events")}>{t.common.viewAll}</TextLink>} />
+          <SectionHeader id="events" title={t.home.eventsTitle} lead={t.home.eventsLead} action={<TextLink href={L("/events")}>{t.common.viewAll}</TextLink>} />
           {events.length > 0 ? (
-            <NearYouFilter
-              labels={{ nearYou: t.home.nearYou, all: t.home.allMarkets }}
-              items={events.map((e) => ({ key: e.slug, country: eventCity(e).country.code, node: <EventCard event={e} locale={locale} t={t} /> }))}
-            />
+            <Carousel label={t.home.eventsTitle}>{events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}</Carousel>
           ) : (
             <EmptyState title={t.home.launchingTitle} body={t.home.launchingBody} action={<ButtonLink href={L("/organise")}>{t.home.joinOrganiser}</ButtonLink>} />
           )}
         </Container>
       </Section>
 
-      {/* 7 — Global */}
-      <Section tone="charcoal" labelledBy="global">
+      {/* 7 — Navy band: ticketing feature */}
+      <Section tone="navy" labelledBy="feature-organise">
         <Container>
-          <SectionHeader id="global" dark title={t.home.globalTitle} lead={t.home.globalLead} action={<Link href={L("/locations")} className="text-sm font-semibold text-gold underline underline-offset-4">{t.common.viewAll}</Link>} />
+          <FeatureCard eyebrow={t.how.organisers} title={t.home.joinOrganiser} href={L("/organise")} cta={t.common.learnMore}>
+            <Image src="/photos/conference.jpg" alt="" fill sizes="(min-width: 1320px) 1240px, 100vw" className="object-cover object-[50%_30%]" />
+          </FeatureCard>
+          <div className="mt-16 grid gap-6 md:grid-cols-3">
+            {[
+              { icon: BadgeCheck, title: t.trust.verifiedTitle, body: t.trust.verifiedBody },
+              { icon: ShieldCheck, title: t.trust.protectedTitle, body: t.trust.protectedBody },
+              { icon: Star, title: t.trust.genuineTitle, body: t.trust.genuineBody },
+            ].map(({ icon: Icon, title, body }) => (
+              <div key={title} className="rounded-[var(--radius-lg)] border-2 border-white/90 p-7">
+                <Icon className="h-8 w-8 text-apricot" strokeWidth={1.6} aria-hidden />
+                <h3 className="mt-5 text-lg font-extrabold uppercase">{title}</h3>
+                <p className="mt-2 leading-relaxed text-white/80">{body}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8">
+            <Link href={L("/trust")} className="font-extrabold uppercase text-apricot underline underline-offset-4">{t.trust.readMore}</Link>
+          </div>
+        </Container>
+      </Section>
+
+      {/* 8 — Burgundy band: global cities + join feature */}
+      <Section tone="burgundy" labelledBy="global">
+        <Container>
+          <SectionHeader id="global" dark title={t.home.globalTitle} lead={t.home.globalLead} action={<Link href={L("/locations")} className="inline-flex h-11 items-center rounded-xl border-2 border-white px-4 text-sm font-extrabold uppercase hover:bg-white hover:text-burgundy">{t.common.viewAll}</Link>} />
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
             {regions.map((r) => (
               <div key={r.id}>
-                <h3 className="border-b border-ivory/15 pb-3 text-xs font-semibold uppercase tracking-[0.14em] text-gold">{t.regions[r.id]}</h3>
+                <h3 className="border-b-2 border-white/80 pb-3 text-sm font-extrabold uppercase text-apricot">{t.regions[r.id]}</h3>
                 <ul className="mt-4 space-y-2.5">
                   {citiesInRegion(r.id).slice(0, 8).map((c) => (
                     <li key={c.slug}>
-                      <Link href={L(`/locations/${c.slug}`)} className="group flex items-baseline justify-between gap-2 text-sand hover:text-ivory">
-                        <span className="display text-lg">{c.name}</span>
-                        <span className="text-xs text-ink-3 group-hover:text-sand">{cityCountry(c).currency}</span>
+                      <Link href={L(`/locations/${c.slug}`)} className="group flex items-baseline justify-between gap-2 font-bold uppercase hover:text-apricot">
+                        <span>{c.name}</span>
+                        <span className="text-xs font-medium text-white/70">{cityCountry(c).currency}</span>
                       </Link>
                     </li>
                   ))}
@@ -189,10 +219,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </div>
             ))}
           </div>
+          <div className="mt-20">
+            <FeatureCard eyebrow={t.home.joinLead} title={t.home.joinTitle} href={L("/become-a-vendor")} cta={t.home.joinVendor}>
+              <Plate motif="arch" tone="charcoal" seed="join-feature" className="h-full w-full" />
+            </FeatureCard>
+          </div>
         </Container>
       </Section>
 
-      {/* 8 — How it works */}
+      {/* 9 — How it works */}
       <Section labelledBy="how">
         <Container>
           <SectionHeader id="how" title={t.home.howTitle} action={<TextLink href={L("/how-it-works")}>{t.common.learnMore}</TextLink>} />
@@ -207,58 +242,19 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </Container>
       </Section>
 
-      {/* 9 — Trust */}
-      <Section tone="champagne" labelledBy="trust">
-        <Container>
-          <SectionHeader id="trust" title={t.home.trustTitle} action={<TextLink href={L("/trust")}>{t.trust.readMore}</TextLink>} />
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              { icon: BadgeCheck, title: t.trust.verifiedTitle, body: t.trust.verifiedBody },
-              { icon: ShieldCheck, title: t.trust.protectedTitle, body: t.trust.protectedBody },
-              { icon: Star, title: t.trust.genuineTitle, body: t.trust.genuineBody },
-            ].map(({ icon: Icon, title, body }) => (
-              <div key={title} className="rounded-[var(--radius-lg)] bg-ivory p-7">
-                <Icon className="h-7 w-7 text-gold-text" strokeWidth={1.5} aria-hidden />
-                <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-                <p className="mt-2 leading-relaxed text-ink-2">{body}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      {/* 10 — Guides */}
-      <Section labelledBy="guides">
+      {/* 10 — Guides carousel */}
+      <Section labelledBy="guides" className="pt-0 sm:pt-0">
         <Container>
           <SectionHeader id="guides" title={t.home.guidesTitle} lead={t.home.guidesLead} action={<TextLink href={L("/guides")}>{t.common.viewAll}</TextLink>} />
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <Carousel label={t.home.guidesTitle}>
             {guides.map((g) => (
-              <TileLink key={g.slug} href={L(`/guides/${g.slug}`)} title={g.title} sub={`${g.kicker} · ${g.readMinutes} min`}>
-                <Plate motif={g.motif} tone={g.tone} seed={g.slug} className="aspect-[4/3] rounded-[var(--radius-lg)]" />
+              <TileLink key={g.slug} href={L(`/guides/${g.slug}`)} title={g.title} sub={`${g.readMinutes} min`} tag={g.kicker}>
+                <Plate motif={g.motif} tone={g.tone} seed={g.slug} className="aspect-[3/4]" />
               </TileLink>
             ))}
-          </div>
+          </Carousel>
         </Container>
       </Section>
-
-      {/* 11 — Join + newsletter */}
-      <section className="border-t hairline" aria-labelledby="join">
-        <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <h2 id="join" className="display text-[2.2rem] leading-tight sm:text-[2.8rem]">{t.home.joinTitle}</h2>
-            <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink-2">{t.home.joinLead}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={L("/become-a-vendor")} size="lg">{t.home.joinVendor}</ButtonLink>
-              <ButtonLink href={L("/organise")} size="lg" variant="secondary">{t.home.joinOrganiser}</ButtonLink>
-            </div>
-          </div>
-          <div className="rounded-[var(--radius-xl)] bg-champagne p-8 sm:p-10">
-            <h2 className="display text-2xl">{t.home.newsletterTitle}</h2>
-            <p className="mb-6 mt-2 text-ink-2">{t.home.newsletterLead}</p>
-            <NewsletterForm labels={{ email: t.home.emailLabel, subscribe: t.home.subscribe, done: t.home.subscribed }} />
-          </div>
-        </Container>
-      </section>
     </>
   );
 }

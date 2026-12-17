@@ -7,7 +7,7 @@ export const fr: Dictionary = {
   },
   nav: {
     plan: "Organiser un événement", services: "Prestataires", venues: "Lieux", events: "Billets & sorties", guides: "Guides", locations: "Villes",
-    forBusiness: "Professionnels", listBusiness: "Inscrire mon entreprise", sellTickets: "Vendre des billets", menu: "Menu", close: "Fermer",
+    forBusiness: "Professionnels", listBusiness: "Inscrire mon entreprise", sellTickets: "Vendre des billets", tickets: "Billets", announce: "Les professionnels fondateurs paient 8 % de commission pendant leurs six premiers mois.", announceCta: "Inscrire mon entreprise", search: "Rechercher", menu: "Menu", close: "Fermer",
     language: "Langue", region: "Pays", preferences: "Pays et langue", save: "Enregistrer", skip: "Aller au contenu",
   },
   common: {

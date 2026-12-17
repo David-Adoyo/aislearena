@@ -1,39 +1,47 @@
 @import "tailwindcss";
 
 /*
- * Aisle & Arena design tokens (masterplan C4 — {{BRAND_PALETTE_CONFIRM}}).
- * Contrast is measured against ivory. --gold is decorative only on light surfaces;
- * use --gold-text for gold-toned text on light backgrounds.
+ * Aisle & Arena design tokens. Gallery-style system: warm apricot ground, midnight navy
+ * and burgundy (#850124) as interchangeable dark surfaces, apricot as the action colour
+ * on dark. Token names are kept from v1 so every page re-skins from here:
+ *   ivory = light surface / text on dark, charcoal = midnight navy, gold = apricot,
+ *   gold-text = burgundy (accent text on light), terracotta = burgundy.
+ * Contrast: navy on apricot 13:1, ink-3 on apricot 5.9:1, burgundy on apricot 7.4:1.
  */
 @theme {
-  --color-ivory: #faf7f2;
-  --color-champagne: #f1e8da;
-  --color-sand: #e3d7c3;
-  --color-charcoal: #1f1c19;
-  --color-ink-2: #57504a;
-  --color-ink-3: #6b635b;
-  --color-gold: #b08d57;
-  --color-gold-text: #7a5e33;
-  --color-terracotta: #9c4f33;
-  --color-olive: #5e6b45;
+  --color-apricot: #fecd8c;
+  --color-ivory: #fff8ee;
+  --color-champagne: #ffe4bf;
+  --color-sand: #e9b26c;
+  --color-charcoal: #0e1a3b;
+  --color-navy: #0e1a3b;
+  --color-navy-2: #1a2852;
+  --color-burgundy: #850124;
+  --color-burgundy-2: #9e1a3a;
+  --color-ink-2: #26304f;
+  --color-ink-3: #434b69;
+  --color-gold: #fecd8c;
+  --color-gold-text: #850124;
+  --color-terracotta: #850124;
+  --color-olive: #3e5a3a;
   --color-success: #2f6b4a;
   --color-warning: #8a5a12;
   --color-error: #a8322d;
 
-  --font-display: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: var(--font-manrope), var(--font-arabic, system-ui), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-rubik), var(--font-rubik-ar), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-rubik), var(--font-rubik-ar), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
-  --radius-xl: 24px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
-    background: var(--color-ivory);
+    background: var(--color-apricot);
     color: var(--color-charcoal);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
@@ -41,11 +49,7 @@
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "ss01";
     -webkit-font-smoothing: antialiased;
-  }
-  html[lang="ar"] body {
-    font-family: var(--font-arabic, system-ui), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   }
   ::selection {
     background: var(--color-charcoal);
@@ -57,7 +61,7 @@
     border-radius: 2px;
   }
   .on-dark :focus-visible {
-    outline-color: var(--color-gold);
+    outline-color: var(--color-apricot);
   }
   h1, h2, h3 {
     text-wrap: balance;
@@ -70,20 +74,20 @@
 @layer components {
   .display {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
-    letter-spacing: -0.02em;
-    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    font-weight: 800;
+    font-style: normal;
   }
   html[lang="ar"] .display {
-    font-family: var(--font-arabic, system-ui), var(--font-display);
     letter-spacing: 0;
-    font-weight: 600;
+    font-weight: 700;
   }
   .eyebrow {
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--color-gold-text);
   }
   html[lang="ar"] .eyebrow {
@@ -104,10 +108,11 @@
   .prose-editorial h2 {
     font-family: var(--font-display);
     color: var(--color-charcoal);
-    font-size: 1.75rem;
-    line-height: 1.2;
+    font-size: 1.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.15;
     margin: 2.5rem 0 0.75rem;
-    letter-spacing: -0.015em;
   }
   .prose-editorial h3 {
     color: var(--color-charcoal);
@@ -120,12 +125,15 @@
   .prose-editorial ul { list-style: disc; }
   .prose-editorial ol { list-style: decimal; }
   .prose-editorial li { margin: 0.35rem 0; }
-  .prose-editorial li::marker { color: var(--color-gold); }
+  .prose-editorial li::marker { color: var(--color-burgundy); }
   .prose-editorial a { color: var(--color-gold-text); text-decoration: underline; text-underline-offset: 3px; }
   .prose-editorial strong { color: var(--color-charcoal); font-weight: 600; }
 }
 
 @layer utilities {
+  .photo-fade {
+    background: linear-gradient(180deg, rgba(14, 26, 59, 0) 35%, rgba(14, 26, 59, 0.55) 65%, rgba(8, 14, 34, 0.92) 100%);
+  }
   .grain {
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }

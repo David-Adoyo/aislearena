@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 const initial: FormState = { status: "idle" };
 
 const inputCls =
-  "h-12 w-full rounded-[var(--radius-md)] border border-sand bg-white px-3.5 text-[0.95rem] text-charcoal placeholder:text-ink-3 focus:border-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal/10 aria-[invalid=true]:border-error";
+  "h-12 w-full rounded-[var(--radius-md)] border-2 border-navy/15 bg-white px-3.5 text-[0.95rem] text-charcoal placeholder:text-ink-3/80 focus:border-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal/10 aria-[invalid=true]:border-error";
 
 function Field({ id, label, error, children, className }: { id: string; label: string; error?: string; children: React.ReactNode; className?: string }) {
   return (
@@ -51,7 +51,7 @@ export function NewsletterForm({ labels, dark }: { labels: { email: string; subs
   const id = useId();
   if (state.status === "ok") return <Success text={labels.done} />;
   return (
-    <form action={action} className="relative flex flex-col gap-2 sm:flex-row" noValidate>
+    <form action={action} className={cn("relative flex flex-col gap-3", !dark && "sm:flex-row")} noValidate>
       <Honeypot />
       <label htmlFor={id} className="sr-only">
         {labels.email}
@@ -64,12 +64,12 @@ export function NewsletterForm({ labels, dark }: { labels: { email: string; subs
         autoComplete="email"
         placeholder={labels.email}
         aria-invalid={!!state.errors?.email}
-        className={cn(inputCls, "flex-1 rounded-full px-5", dark && "border-ivory/20 bg-ivory/5 text-ivory placeholder:text-sand/70 focus:border-gold focus:ring-gold/20")}
+        className={cn(inputCls, "rounded-xl px-4", !dark && "flex-1", dark && "border-white bg-white focus:ring-apricot/40")}
       />
-      <button type="submit" disabled={pending} className={cn("h-12 shrink-0 rounded-full px-6 text-sm font-semibold", dark ? "bg-gold text-charcoal hover:bg-[#c29f68]" : "bg-charcoal text-ivory")}>
+      <button type="submit" disabled={pending} className={cn("h-12 shrink-0 rounded-xl px-6 text-sm font-extrabold uppercase transition-colors", dark ? "bg-apricot text-navy hover:bg-white" : "bg-navy text-white hover:bg-burgundy")}>
         {labels.subscribe}
       </button>
-      {state.errors?.email && <p className={cn("text-sm sm:absolute sm:-bottom-6", dark ? "text-[#f0a49f]" : "text-error")}>{state.errors.email}</p>}
+      {state.errors?.email && <p className={cn("text-sm", !dark && "sm:absolute sm:-bottom-6", dark ? "text-apricot" : "text-error")}>{state.errors.email}</p>}
     </form>
   );
 }
@@ -110,7 +110,7 @@ export function EnquiryForm({ vendor, labels }: { vendor: string; labels: Enquir
           {labels.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="h-12 rounded-full bg-charcoal px-6 font-semibold text-ivory hover:bg-[#35302b] sm:col-span-2">
+      <button type="submit" disabled={pending} className="h-12 rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory hover:bg-burgundy sm:col-span-2">
         {pending ? labels.sending : labels.send}
       </button>
     </form>
@@ -183,7 +183,7 @@ export function ApplicationForm({
           {labels.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="h-12 rounded-full bg-charcoal px-6 font-semibold text-ivory hover:bg-[#35302b] sm:col-span-2 sm:justify-self-start">
+      <button type="submit" disabled={pending} className="h-12 rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory hover:bg-burgundy sm:col-span-2 sm:justify-self-start">
         {pending ? labels.sending : labels.submit}
       </button>
     </form>

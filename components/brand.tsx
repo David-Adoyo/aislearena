@@ -21,3 +21,17 @@ export function Wordmark({ className, tone = "dark" }: { className?: string; ton
     </span>
   );
 }
+
+/** Stacked logo block used in the header: a white tile with the uppercase name. */
+export function LogoBlock({ className }: { className?: string }) {
+  return (
+    <span className={cn("inline-flex flex-col justify-center rounded-[14px] bg-white px-3 py-2.5 font-sans font-extrabold uppercase leading-[0.95] text-navy shadow-sm", className)} dir="ltr">
+      <span className="text-[1.15em]">Aisle</span>
+      <span className="flex items-center gap-1 text-[1.15em]">
+        <Ampersand className="h-[0.8em] w-auto text-burgundy" />
+        Arena
+      </span>
+      <span className="sr-only">Aisle &amp; Arena</span>
+    </span>
+  );
+}

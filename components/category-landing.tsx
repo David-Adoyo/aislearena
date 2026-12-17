@@ -53,7 +53,7 @@ export function CategoryLanding({ category, city, locale, t, indexable }: { cate
         <Container>
           <h2 id="listings" className="display mb-8 text-3xl">{t.category.listings}</h2>
           {vendors.length > 0 ? (
-            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {vendors.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}
             </div>
           ) : (

@@ -134,7 +134,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
         </aside>
       </Container>
       <div className="sticky bottom-0 z-30 border-t border-sand bg-ivory/95 p-3 backdrop-blur lg:hidden">
-        <a href="#enquire" className="flex h-12 items-center justify-center rounded-full bg-charcoal font-semibold text-ivory">{t.common.requestQuote}</a>
+        <a href="#enquire" className="flex h-12 items-center justify-center rounded-xl bg-charcoal font-extrabold uppercase text-ivory">{t.common.requestQuote}</a>
       </div>
     </>
   );

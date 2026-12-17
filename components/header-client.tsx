@@ -66,12 +66,12 @@ export function PreferencesButton({ locale, countries, regions, labels, compact 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn("inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-charcoal hover:bg-champagne", compact && "px-2.5")}
+        className={cn("inline-flex h-10 items-center gap-2 rounded-xl border-2 border-current px-3 text-sm font-bold uppercase transition-colors hover:bg-white/10", compact && "px-2.5")}
         aria-haspopup="dialog"
       >
         <Globe className="h-4 w-4" aria-hidden />
-        <span className="uppercase">{locale}</span>
-        {current && <span className="text-ink-3">· {current.currency}</span>}
+        <span>{locale}</span>
+        {current && <span className="opacity-70">· {current.currency}</span>}
         <span className="sr-only">{labels.preferences}</span>
       </button>
       <dialog ref={ref} aria-labelledby={titleId} className="m-auto w-[min(92vw,560px)] rounded-[var(--radius-xl)] bg-ivory p-0 text-charcoal shadow-2xl backdrop:bg-charcoal/50">
@@ -106,7 +106,7 @@ export function PreferencesButton({ locale, countries, regions, labels, compact 
               ))}
             </select>
           </div>
-          <button type="submit" className="mt-8 inline-flex h-12 w-full items-center justify-center rounded-full bg-charcoal font-semibold text-ivory hover:bg-[#35302b]">
+          <button type="submit" className="mt-8 inline-flex h-12 w-full items-center justify-center rounded-xl bg-charcoal font-extrabold uppercase text-ivory hover:bg-navy-2">
             {labels.save}
           </button>
         </form>
@@ -122,26 +122,27 @@ export function MobileMenu({ links, secondary, labels, children }: { links: { hr
   useEffect(() => setOpen(false), [pathname]);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-champagne lg:hidden" aria-label={labels.menu} aria-haspopup="dialog">
-        <Menu className="h-5 w-5" aria-hidden />
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 flex-col items-center justify-center px-1 text-[0.7rem] font-bold uppercase leading-none" aria-label={labels.menu} aria-haspopup="dialog">
+        <Menu className="h-6 w-7" strokeWidth={2.4} aria-hidden />
+        <span aria-hidden className="mt-0.5">{labels.menu}</span>
       </button>
-      <dialog ref={ref} aria-label={labels.menu} className="m-0 ms-auto h-dvh max-h-dvh w-[min(88vw,420px)] bg-ivory p-0 text-charcoal backdrop:bg-charcoal/50">
+      <dialog ref={ref} aria-label={labels.menu} className="on-dark m-0 ms-auto h-dvh max-h-dvh w-[min(92vw,460px)] rounded-s-[var(--radius-xl)] bg-navy p-0 text-white backdrop:bg-navy/60">
         <div className="flex h-full flex-col p-6">
           <div className="flex justify-end">
-            <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-champagne" aria-label={labels.close}>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-white/10" aria-label={labels.close}>
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
           <nav className="mt-4 flex flex-col">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="display border-b hairline py-4 text-2xl">
+              <Link key={l.href} href={l.href} className="display border-b border-white/15 py-4 text-2xl hover:text-apricot">
                 {l.label}
               </Link>
             ))}
           </nav>
           <div className="mt-6 flex flex-col gap-3">
             {secondary.map((l) => (
-              <Link key={l.href} href={l.href} className="text-sm font-semibold text-ink-2">
+              <Link key={l.href} href={l.href} className="text-sm font-bold uppercase text-apricot hover:underline">
                 {l.label}
               </Link>
             ))}

@@ -67,7 +67,7 @@ export function HeroSearch({ actions, occasions, categories, eventTypes, cities,
 
   return (
     <div className="w-full">
-      <div role="tablist" aria-label={labels.search} className="mb-3 inline-flex rounded-full bg-champagne p-1">
+      <div role="tablist" aria-label={labels.search} className="mb-3 inline-flex rounded-xl bg-champagne p-1">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -77,7 +77,7 @@ export function HeroSearch({ actions, occasions, categories, eventTypes, cities,
             aria-selected={tab === t.key}
             aria-controls={`${id}-panel`}
             onClick={() => setTab(t.key)}
-            className={cn("rounded-full px-4 py-2 text-sm font-semibold transition-colors", tab === t.key ? "bg-charcoal text-ivory" : "text-ink-2 hover:text-charcoal")}
+            className={cn("rounded-xl px-4 py-2 text-sm font-semibold transition-colors", tab === t.key ? "bg-charcoal text-ivory" : "text-ink-2 hover:text-charcoal")}
           >
             {t.label}
           </button>
@@ -89,7 +89,7 @@ export function HeroSearch({ actions, occasions, categories, eventTypes, cities,
         aria-labelledby={`${id}-tab-${tab}`}
         action={actions[tab]}
         method="get"
-        className="flex flex-col divide-y divide-sand overflow-hidden rounded-[var(--radius-xl)] border border-sand bg-white shadow-[0_18px_50px_-24px_rgba(31,28,25,0.35)] sm:flex-row sm:items-stretch sm:divide-x sm:divide-y-0 sm:rounded-full rtl:sm:divide-x-reverse"
+        className="flex flex-col divide-y divide-sand overflow-hidden rounded-[var(--radius-xl)] border border-sand bg-white shadow-[0_18px_50px_-24px_rgba(31,28,25,0.35)] sm:flex-row sm:items-stretch sm:divide-x sm:divide-y-0 sm:rounded-xl rtl:sm:divide-x-reverse"
       >
         {tab === "plan" && (
           <>
@@ -136,7 +136,7 @@ export function HeroSearch({ actions, occasions, categories, eventTypes, cities,
           </>
         )}
         <div className="p-2">
-          <button type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-charcoal px-6 font-semibold text-ivory transition-colors hover:bg-[#35302b] sm:h-full sm:min-h-12 sm:w-auto">
+          <button type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-charcoal px-6 font-extrabold uppercase text-ivory transition-colors hover:bg-burgundy sm:h-full sm:min-h-12 sm:w-auto">
             <Search className="h-4 w-4" aria-hidden />
             {labels.search}
           </button>

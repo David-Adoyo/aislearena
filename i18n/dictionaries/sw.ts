@@ -7,7 +7,7 @@ export const sw: Dictionary = {
   },
   nav: {
     plan: "Panga tukio", services: "Huduma", venues: "Kumbi", events: "Tiketi na matukio", guides: "Miongozo", locations: "Miji",
-    forBusiness: "Kwa biashara", listBusiness: "Sajili biashara yako", sellTickets: "Uza tiketi", menu: "Menyu", close: "Funga",
+    forBusiness: "Kwa biashara", listBusiness: "Sajili biashara yako", sellTickets: "Uza tiketi", tickets: "Tiketi", announce: "Wataalamu waanzilishi hulipa kamisheni ya 8% kwa miezi sita ya kwanza.", announceCta: "Sajili biashara yako", search: "Tafuta", menu: "Menyu", close: "Funga",
     language: "Lugha", region: "Nchi", preferences: "Nchi na lugha", save: "Hifadhi", skip: "Ruka hadi maudhui",
   },
   common: {

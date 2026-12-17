@@ -25,7 +25,7 @@ export default async function VenuesPage({ params }: PageProps<"/[lang]/venues">
       </PageHero>
       <Container className="py-12">
         {venues.length ? (
-          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{venues.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}</div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{venues.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}</div>
         ) : (
           <EmptyState title={t.home.launchingTitle} body={t.home.launchingBody} action={<ButtonLink href={L("/become-a-vendor")}>{t.home.joinVendor}</ButtonLink>} />
         )}

@@ -132,7 +132,7 @@ export function PlanTool({ occasions, cities, countries, currencies, labels, dis
               </select>
             </div>
           </div>
-          <button type="submit" className="mt-2 h-12 rounded-full bg-charcoal font-semibold text-ivory hover:bg-[#35302b]">{labels.build}</button>
+          <button type="submit" className="mt-2 h-12 rounded-xl bg-charcoal font-extrabold uppercase text-ivory hover:bg-burgundy">{labels.build}</button>
         </div>
       </form>
 

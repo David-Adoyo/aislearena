@@ -82,7 +82,7 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
               {cities.map((c) => <option key={c.slug} value={c.slug}>{c.name}, {cityCountry(c).name}</option>)}
             </select>
           </label>
-          <button type="submit" className="h-12 rounded-full bg-charcoal px-6 text-sm font-semibold text-ivory">{t.discover.apply}</button>
+          <button type="submit" className="h-12 rounded-xl bg-charcoal px-6 text-sm font-extrabold uppercase text-ivory">{t.discover.apply}</button>
           <Link href={L("/discover")} className="inline-flex h-12 items-center justify-center px-3 text-sm font-semibold text-ink-2 underline underline-offset-4">{t.discover.clear}</Link>
         </form>
 
@@ -93,7 +93,7 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
             <EmptyState title={t.discover.noResults} body={t.discover.noResultsBody} action={<ButtonLink href={L("/plan")}>{t.home.ctaPlan}</ButtonLink>} />
           </div>
         ) : (
-          <div className="mt-6 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {vendors.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}
             {events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}
           </div>

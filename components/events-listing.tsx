@@ -21,7 +21,7 @@ export function EventsListing({ events, locale, t, active }: { events: PublicEve
       </nav>
       <div className="mt-10">
         {events.length ? (
-          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}</div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}</div>
         ) : (
           <EmptyState title={t.discover.noResults} body={t.home.launchingBody} action={<ButtonLink href={L("/organise")}>{t.home.joinOrganiser}</ButtonLink>} />
         )}
