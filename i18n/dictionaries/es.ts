@@ -13,7 +13,7 @@ export const es: Dictionary = {
   common: {
     sample: "Ejemplo", sampleNotice: "Ficha de ejemplo solo para vista previa — no es un negocio ni un evento real.",
     from: "Desde", viewAll: "Ver todo", learnMore: "Más información", requestQuote: "Pedir presupuesto", getTickets: "Comprar entradas",
-    soldOut: "Agotado", fewLeft: "Últimas entradas", onSale: "A la venta", free: "Gratis", inclFees: "gastos incl.", continue: "Continuar",
+    soldOut: "Agotado", fewLeft: "Últimas entradas", sponsored: "Patrocinado", onSale: "A la venta", free: "Gratis", inclFees: "gastos incl.", continue: "Continuar",
     back: "Volver", home: "Inicio", search: "Buscar", anywhere: "Cualquier lugar", anyDate: "Cualquier fecha", guests: "Invitados",
     newOnPlatform: "Nuevo en Aisle & Arena", noReviewsYet: "Aún sin reseñas", verifiedPending: "Verificación en curso",
     englishOnly: "Esta sección está disponible por ahora en inglés.", upcoming: "Próximos", events: "eventos", professionals: "profesionales",

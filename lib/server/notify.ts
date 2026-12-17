@@ -5,8 +5,9 @@ import { asService, dbConfigured, one } from "./db";
 /**
  * Notification engine (masterplan D5): template → channel → delivery log.
  * Email is sent through Resend when RESEND_API_KEY is set (implemented, untested with a
- * real key); otherwise the message is logged and marked "skipped". SMS uses
- * {{SMS_PROVIDER}} — not configured, so SMS is always logged only.
+ * real key); otherwise the message is logged and marked "skipped". SMS goes through
+ * Africa's Talking when AT_USERNAME and AT_API_KEY are set ({{SMS_PROVIDER}};
+ * implemented, untested with a live account); otherwise it is logged only.
  */
 export async function sendNotification(p: { to: string; userId?: string | null; templateKey: string; vars: Record<string, string | number | null | undefined> }) {
   if (!dbConfigured) return { status: "skipped" as const };
@@ -32,8 +33,23 @@ export async function sendNotification(p: { to: string; userId?: string | null; 
       status = "failed";
       error = (e as Error).message;
     }
+  } else if (tpl.channel === "sms" && process.env.AT_USERNAME && process.env.AT_API_KEY) {
+    try {
+      const base = process.env.AT_USERNAME === "sandbox" ? "https://api.sandbox.africastalking.com" : "https://api.africastalking.com";
+      const form = new URLSearchParams({ username: process.env.AT_USERNAME, to: p.to, message: body });
+      if (process.env.AT_SENDER_ID) form.set("from", process.env.AT_SENDER_ID);
+      const r = await fetch(`${base}/version1/messaging`, { method: "POST", headers: { apiKey: process.env.AT_API_KEY, Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" }, body: form });
+      const j = (await r.json().catch(() => ({}))) as { SMSMessageData?: { Recipients?: { status?: string; messageId?: string }[] } };
+      const rec = j.SMSMessageData?.Recipients?.[0];
+      status = r.ok && rec?.status === "Success" ? "sent" : "failed";
+      providerRef = rec?.messageId ?? null;
+      error = status === "sent" ? null : (rec?.status ?? `HTTP ${r.status}`);
+    } catch (e) {
+      status = "failed";
+      error = (e as Error).message;
+    }
   } else if (process.env.APP_ENVIRONMENT !== "production") {
-    console.info(`[notify:${p.templateKey}] to=${p.to.replace(/(.).+(@.+)/, "$1***$2")} ${subject}`);
+    console.info(`[notify:${p.templateKey}] to=${p.to.replace(/(.).+(@.+)/, "$1***$2").replace(/^(\+\d{3})\d+(\d{2})$/, "$1***$2")} ${subject}`);
   }
   await asService((c) =>
     c.query(

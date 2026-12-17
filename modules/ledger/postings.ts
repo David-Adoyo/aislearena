@@ -129,3 +129,16 @@ export function chargebackOpened(p: { chargebackId: string; orgId: string; curre
     ]),
   };
 }
+
+/** Plan subscription or sponsored placement paid: platform revenue straight away. */
+export function platformSale(p: { kind: "subscription" | "promotion"; sourceId: string; currency: string; provider: string; amount: number; vat: number }): Journal {
+  return {
+    sourceType: p.kind === "subscription" ? "subscription_invoice" : "promotion_order", sourceId: p.sourceId, kind: "sale",
+    memo: p.kind === "subscription" ? "Plan subscription" : "Sponsored placement",
+    entries: clean([
+      { account: `cash_clearing:${p.provider}`, debit: p.amount, currency: p.currency },
+      { account: p.kind === "subscription" ? "platform_revenue:subscriptions" : "platform_revenue:promotions", credit: p.amount - p.vat, currency: p.currency },
+      { account: "vat_payable", credit: p.vat, currency: p.currency },
+    ]),
+  };
+}

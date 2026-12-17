@@ -43,7 +43,7 @@ export function providerById(id: string): PaymentProvider | null {
 
 export const simulateSandbox = (ref: string, outcome: SandboxOutcome) => sandboxStore.setOutcome(ref, outcome);
 
-type Target = { ticketOrderId: string } | { bookingId: string; scheduleItemId: string };
+type Target = { ticketOrderId: string } | { bookingId: string; scheduleItemId: string } | { subscriptionInvoiceId: string } | { promotionOrderId: string };
 
 export type StartResult =
   | { ok: true; intentId: string; reference: string; next: "await_phone" | "redirect" | "done"; redirectUrl?: string; sandbox: boolean }
@@ -65,6 +65,18 @@ export async function startPayment(p: { uid: string | null; target: Target; meth
       if (o.status !== "awaiting_payment") throw new Error(o.status === "fulfilled" ? "This order is already paid." : "This order can no longer be paid. Start again.");
       if (o.hold_expires_at.getTime() < Date.now()) throw new Error("Your tickets were released because time ran out. Start again.");
       ({ total: amount, currency, reference } = o);
+    } else if ("subscriptionInvoiceId" in p.target || "promotionOrderId" in p.target) {
+      const sub = "subscriptionInvoiceId" in p.target;
+      const inv = await one<{ amount: number; currency: string; status: string; org: string }>(c,
+        sub ? "select amount, currency, status, organisation_id as org from public.subscription_invoices where id = $1 for update"
+            : "select amount, currency, status, organisation_id as org from public.promotion_orders where id = $1 for update",
+        [sub ? (p.target as { subscriptionInvoiceId: string }).subscriptionInvoiceId : (p.target as { promotionOrderId: string }).promotionOrderId]);
+      if (!inv) throw new Error("Invoice not found");
+      if (inv.status !== "open") throw new Error(inv.status === "paid" ? "This has already been paid." : "This invoice is no longer open.");
+      const member = await one(c, "select 1 from public.memberships where organisation_id = $1 and user_id = $2 and role in ('owner', 'admin')", [inv.org, p.uid]);
+      if (!member) throw new Error("Only owners and admins can pay for the organisation.");
+      ({ amount, currency } = inv);
+      reference = (sub ? "PLAN-" : "PROMO-") + (sub ? (p.target as { subscriptionInvoiceId: string }).subscriptionInvoiceId : (p.target as { promotionOrderId: string }).promotionOrderId).slice(0, 8).toUpperCase();
     } else {
       const s = await one<{ amount: number; currency: string; paid_at: Date | null; reference: string; customer_id: string; status: string }>(
         c, `select s.amount, b.currency, s.paid_at, b.reference, b.customer_id, b.status::text as status from public.payment_schedule_items s join public.bookings b on b.id = s.booking_id
@@ -77,13 +89,15 @@ export async function startPayment(p: { uid: string | null; target: Target; meth
     }
     const row = await one<{ id: string }>(
       c,
-      `insert into public.payment_intents (ticket_order_id, booking_group_id, booking_id, schedule_item_id, payer_id, amount, currency, method, provider, idempotency_key, phone)
-       values ($1, (select booking_group_id from public.bookings where id = $2), $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
+      `insert into public.payment_intents (ticket_order_id, booking_group_id, booking_id, schedule_item_id, payer_id, amount, currency, method, provider, idempotency_key, phone, subscription_invoice_id, promotion_order_id)
+       values ($1, (select booking_group_id from public.bookings where id = $2), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) returning id`,
       [
         "ticketOrderId" in p.target ? p.target.ticketOrderId : null,
         "bookingId" in p.target ? p.target.bookingId : null,
         "scheduleItemId" in p.target ? p.target.scheduleItemId : null,
         p.uid, amount, currency, p.method, provider.id, p.idempotencyKey, p.phone ?? null,
+        "subscriptionInvoiceId" in p.target ? p.target.subscriptionInvoiceId : null,
+        "promotionOrderId" in p.target ? p.target.promotionOrderId : null,
       ],
     );
     return { id: row!.id, status: "created", provider_reference: null as string | null, amount, currency, reference, reused: false };
@@ -158,8 +172,9 @@ export async function confirmIntent(by: { intentId?: string; provider?: string; 
 type IntentRow = {
   id: string; amount: number; currency: string; provider: string; provider_reference: string | null; status: string; payer_id: string | null;
   ticket_order_id: string | null; booking_id: string | null; schedule_item_id: string | null;
+  subscription_invoice_id: string | null; promotion_order_id: string | null;
 };
-const intentSql = "select i.id, i.amount, i.currency, i.provider, i.provider_reference, i.status, i.payer_id, i.ticket_order_id, i.booking_id, i.schedule_item_id from public.payment_intents i";
+const intentSql = "select i.id, i.amount, i.currency, i.provider, i.provider_reference, i.status, i.payer_id, i.ticket_order_id, i.booking_id, i.schedule_item_id, i.subscription_invoice_id, i.promotion_order_id from public.payment_intents i";
 
 async function applySuccess(intent: IntentRow, providerId: string, status: ProviderStatus): Promise<ConfirmOutcome> {
   const cashProvider = providerId === "mpesa" ? "mpesa" : providerId === "sandbox" ? "sandbox" : "card";
@@ -206,6 +221,16 @@ async function applySuccess(intent: IntentRow, providerId: string, status: Provi
       await issueTicketCredentials(c, o!.id);
       const order = o!;
       notify = () => sendNotification({ to: order.buyer_email, userId: order.buyer_id, templateKey: "tickets_issued.email", vars: { name: order.buyer_name, event: order.title, reference: order.reference, url: `${appUrl()}/account/tickets` } });
+      return "succeeded" as const;
+    }
+
+    if (intent.subscription_invoice_id || intent.promotion_order_id) {
+      const sub = Boolean(intent.subscription_invoice_id);
+      const sourceId = (intent.subscription_invoice_id ?? intent.promotion_order_id)!;
+      const country = (await one<{ cc: string }>(c, `select o.country_code as cc from public.organisations o join public.${sub ? "subscription_invoices" : "promotion_orders"} x on x.organisation_id = o.id where x.id = $1`, [sourceId]))?.cc ?? "KE";
+      const vat = vatOnFee(intent.amount, activeRule(await taxRules(c), country, "vat", "platform_fees"));
+      await postJournal(c, J.platformSale({ kind: sub ? "subscription" : "promotion", sourceId, currency: intent.currency, provider: cashProvider, amount: intent.amount, vat }));
+      await c.query(sub ? "select private.apply_subscription_invoice($1)" : "select private.apply_promotion_order($1)", [sourceId]);
       return "succeeded" as const;
     }
 

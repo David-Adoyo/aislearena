@@ -32,6 +32,7 @@ export const en = {
     getTickets: "Get tickets",
     soldOut: "Sold out",
     fewLeft: "Few left",
+    sponsored: "Sponsored",
     onSale: "On sale",
     free: "Free",
     inclFees: "incl. fees",

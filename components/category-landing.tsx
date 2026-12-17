@@ -8,7 +8,7 @@ import { VendorCard } from "./cards";
 import { JsonLd } from "./json-ld";
 import { Plate } from "./plate";
 import { Breadcrumbs, ButtonLink, Container, EmptyState, Section } from "./ui";
-import { listVendors } from "@/lib/data";
+import { listVendors, withSponsoredVendors } from "@/lib/data";
 import { breadcrumbLd, faqLd, itemListLd } from "@/lib/seo";
 
 export async function CategoryLanding({ category, city, locale, t, indexable }: { category: Category; city?: City; locale: Locale; t: Dictionary; indexable: boolean }) {
@@ -17,7 +17,8 @@ export async function CategoryLanding({ category, city, locale, t, indexable }: 
   const name = category.name[locale];
   const country = city ? cityCountry(city) : undefined;
   const title = city ? `${name} · ${city.name}` : name;
-  const vendors = (await listVendors({ category: category.slug, city: city?.slug }));
+  const found = await listVendors({ category: category.slug, city: city?.slug });
+  const vendors = city ? await withSponsoredVendors(found, { category: category.slug, city: city.slug }) : found;
   const related = categoriesInGroup(group.id).filter((c) => c.slug !== category.slug);
   const nearby = city ? citiesInRegion(country!.region).filter((c) => c.slug !== city.slug) : cities;
   const crumbs = [

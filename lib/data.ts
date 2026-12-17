@@ -12,7 +12,8 @@ import { DEMO_ENABLED } from "./demo";
  * (isDemo = false) will come from the database; until then only demo data exists.
  */
 
-type Catalogue = { vendors: Vendor[]; events: PublicEvent[]; organisers: Organiser[]; photos: Map<string, { src: string; alt: string }[]> };
+type Sponsored = Awaited<ReturnType<typeof import("./server/billing").activeSponsored>>;
+type Catalogue = { vendors: Vendor[]; events: PublicEvent[]; organisers: Organiser[]; photos: Map<string, { src: string; alt: string }[]>; sponsored?: Sponsored };
 
 /**
  * One merged catalogue per request: database records (live listings, on-sale events)
@@ -31,6 +32,7 @@ const loadCatalogue = cache(async (): Promise<Catalogue> => {
   const { loadDbCatalogue } = await import("./server/catalogue");
   const db = await loadDbCatalogue(DEMO_ENABLED);
   if (!db) return base;
+  const sponsored = await import("./server/billing").then((m) => m.activeSponsored()).catch(() => undefined);
   const dbEvent = new Map(db.events.map((e) => [e.slug, e]));
   const events = base.events.map((e) => {
     const live = dbEvent.get(e.slug);
@@ -47,8 +49,28 @@ const loadCatalogue = cache(async (): Promise<Catalogue> => {
     events: [...db.events.filter((e) => !ee.has(e.slug)), ...events],
     organisers: [...db.organisers.filter((o) => !oe.has(o.slug)), ...base.organisers],
     photos: db.photos,
+    sponsored,
   };
 });
+
+/**
+ * Paid placements: move sponsored items that already match the page to the front and
+ * flag them so cards show "Sponsored". Never adds items that don't match the filters.
+ */
+export async function withSponsoredVendors(list: Vendor[], scope: { category: string; city: string } | "home") {
+  const sp = (await catalogue()).sponsored;
+  const keys = !sp ? undefined : scope === "home" ? sp.home.vendors : sp.category.get(`${scope.category}:${scope.city}`);
+  if (!keys?.size) return list;
+  const top = list.filter((v) => keys.has(v.slug)).map((v) => ({ ...v, sponsored: true }));
+  return [...top, ...list.filter((v) => !keys.has(v.slug))];
+}
+export async function withSponsoredEvents(list: PublicEvent[], scope: { city: string } | "home") {
+  const sp = (await catalogue()).sponsored;
+  const keys = !sp ? undefined : scope === "home" ? sp.home.events : sp.events.get(scope.city);
+  if (!keys?.size) return list;
+  const top = list.filter((e) => keys.has(e.slug)).map((e) => ({ ...e, sponsored: true }));
+  return [...top, ...list.filter((e) => !keys.has(e.slug))];
+}
 const vendors = async () => (await catalogue()).vendors;
 const events = async () => (await catalogue()).events;
 const organisers = async () => (await catalogue()).organisers;

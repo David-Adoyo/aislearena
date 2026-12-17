@@ -25,6 +25,8 @@ export type Vendor = {
   venue?: { seated: number; standing: number; setting: "indoor" | "outdoor" | "both"; catering: string };
   /** First uploaded photo (database listings only). */
   cover?: { src: string; alt: string };
+  /** Paid placement on this page: always labelled. */
+  sponsored?: boolean;
   isDemo: boolean;
 };
 
@@ -64,6 +66,8 @@ export type PublicEvent = {
   motif: Motif;
   tone: Tone;
   cover?: { src: string; alt: string };
+  /** Paid placement on this page: always labelled. */
+  sponsored?: boolean;
   isDemo: boolean;
 };
 

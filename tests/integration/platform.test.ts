@@ -320,4 +320,99 @@ describe.skipIf(!enabled)("platform integration", () => {
     await db.asUser(U.ops, (c) => c.query("select public.review_event($1, true, 'ok')", [evId]));
     expect((await ticketing.createOrder({ uid: null, eventId: evId, lines: [{ ticket_type_id: tt!.id, quantity: 1 }], email: "x@example.test", name: "X" })).ok).toBe(true);
   });
+
+  it("phone sign-in creates one account per number; codes are single-use", async () => {
+    const auth = await import("@/lib/server/auth");
+    process.env.SESSION_SECRET ??= "test-secret-test-secret-test-secret-00";
+    const r = await auth.requestSignInCode({ phone: "+254700000111" });
+    expect(r.ok && r.devCode).toBeTruthy();
+    const code = (r as { devCode: string }).devCode;
+    expect((await auth.verifySignInCode({ phone: "+254700000111" }, "000000")).ok).toBe(false);
+    const v = await auth.verifySignInCode({ phone: "+254700000111" }, code);
+    expect(v.ok).toBe(true);
+    expect((await auth.verifySignInCode({ phone: "+254700000111" }, code)).ok).toBe(false);
+    const r2 = await auth.requestSignInCode({ phone: "+254700000111" });
+    const v2 = await auth.verifySignInCode({ phone: "+254700000111" }, (r2 as { devCode: string }).devCode);
+    expect(v2.ok && v.ok && v2.uid === v.uid).toBe(true);
+    const viewer = await auth.loadViewer((v as { uid: string }).uid);
+    expect(viewer?.phone).toBe("+254700000111");
+  });
+
+  it("two-step verification: enrol, confirm, block replays, recovery codes work once", async () => {
+    process.env.SESSION_SECRET ??= "test-secret-test-secret-test-secret-00";
+    const mfa = await import("@/lib/server/mfa");
+    const totp = await import("@/modules/auth/totp");
+    const { secret } = await mfa.startEnrolment(U.ops, "ops@test");
+    expect((await mfa.mfaStatus(U.ops)).enrolled).toBe(false);
+    expect((await mfa.confirmEnrolment(U.ops, "123456")).ok).toBe(false);
+    const step = totp.stepAt(Date.now());
+    const c1 = totp.hotp(totp.base32Decode(secret), step);
+    const conf = await mfa.confirmEnrolment(U.ops, c1);
+    expect(conf.ok).toBe(true);
+    expect((await mfa.mfaStatus(U.ops)).enrolled).toBe(true);
+    expect(await mfa.verifyMfa(U.ops, c1)).toBe(false); // same code replayed
+    const recovery = (conf as { recovery: string[] }).recovery;
+    expect(await mfa.verifyMfa(U.ops, recovery[0]!)).toBe(true);
+    expect(await mfa.verifyMfa(U.ops, recovery[0]!)).toBe(false);
+    const tok = mfa.signMfa(U.ops);
+    expect(mfa.mfaCookieValid(U.ops, tok)).toBe(true);
+    expect(mfa.mfaCookieValid(U.customer, tok)).toBe(false);
+    await mfa.disableMfa(U.ops);
+    expect((await mfa.mfaStatus(U.ops)).enrolled).toBe(false);
+  });
+
+  it("plans: paying upgrades entitlements, posts revenue once, renewal extends", async () => {
+    const bill = await import("@/lib/server/billing");
+    const lens = id("org:sample-lens-and-light-studio");
+    const ent = async () => Number((await db.asService((c) => db.one<{ v: string }>(c, "select public.entitlement($1, 'max_listings') #>> '{}' as v", [lens])))!.v);
+    expect(await ent()).toBe(2);
+    expect((await bill.createPlanInvoice(U.customer, lens, "vendor_pro")).ok).toBe(false); // not a member
+    expect((await bill.createPlanInvoice(U.vendor, lens, "organiser_pro")).ok).toBe(false); // wrong audience
+    const inv = await bill.createPlanInvoice(U.vendor, lens, "vendor_pro");
+    expect(inv.ok).toBe(true);
+    const st = await payments.startPayment({ uid: U.vendor, target: { subscriptionInvoiceId: (inv as { data: string }).data }, method: "mpesa", phone: "0712345678", idempotencyKey: "k-plan-1", returnPath: "/" });
+    expect(st.ok).toBe(true);
+    await payments.simulateSandbox((st as { reference: string }).reference, "succeeded");
+    expect(await payments.confirmIntent({ intentId: (st as { intentId: string }).intentId })).toBe("succeeded");
+    expect(await payments.confirmIntent({ intentId: (st as { intentId: string }).intentId })).toBe("already_processed");
+    expect(await ent()).toBe(15);
+    const rev = await db.asService((c) => db.one<{ n: string }>(c, "select coalesce(sum(credit - debit), 0)::text as n from public.ledger_entries where account in ('platform_revenue:subscriptions', 'vat_payable') and journal_id in (select id from public.ledger_journals where source_type = 'subscription_invoice')"));
+    expect(Number(rev!.n)).toBe(250000);
+    const b1 = await bill.orgBilling(lens);
+    const end1 = b1.sub!.current_period_end!.getTime();
+    const inv2 = await bill.createPlanInvoice(U.vendor, lens, "vendor_pro");
+    const st2 = await payments.startPayment({ uid: U.vendor, target: { subscriptionInvoiceId: (inv2 as { data: string }).data }, method: "mpesa", phone: "0712345678", idempotencyKey: "k-plan-2", returnPath: "/" });
+    await payments.simulateSandbox((st2 as { reference: string }).reference, "succeeded");
+    await payments.confirmIntent({ intentId: (st2 as { intentId: string }).intentId });
+    const b2 = await bill.orgBilling(lens);
+    expect(b2.sub!.current_period_end!.getTime() - end1).toBe(30 * 864e5);
+    expect(b2.promotionDiscountPct).toBe(20);
+    await db.asService((c) => c.query("update public.subscriptions set current_period_end = now() - interval '1 minute' where organisation_id = $1", [lens]));
+    await db.asService((c) => c.query("select public.sweep_billing()"));
+    expect(await ent()).toBe(2);
+  });
+
+  it("sponsored placements: capacity is enforced and only paid ones go live", async () => {
+    const bill = await import("@/lib/server/billing");
+    const lens = id("org:sample-lens-and-light-studio");
+    const listing = id("listing:sample-lens-and-light-studio");
+    await db.asService((c) => c.query("update public.listings set status = 'live' where id = $1", [listing]));
+    await db.asService((c) => c.query("update public.promotion_prices set max_concurrent = 1 where placement = 'category_top' and currency = 'KES'"));
+    const today = new Date().toISOString().slice(0, 10);
+    expect((await bill.bookPromotion(U.vendor, lens, { listingId: listing, placement: "events_featured", startsOn: today, weeks: 1 })).ok).toBe(false);
+    const a = await bill.bookPromotion(U.vendor, lens, { listingId: listing, placement: "category_top", startsOn: today, weeks: 2 });
+    expect(a.ok).toBe(true);
+    const full = await bill.bookPromotion(U.vendor, lens, { listingId: listing, placement: "category_top", startsOn: today, weeks: 1 });
+    expect(full.ok).toBe(false);
+    expect((full as { message: string }).message).toMatch(/slots/);
+    expect((await bill.activeSponsored()).category.size).toBe(0); // unpaid → not shown
+    const order = await db.asService((c) => db.one<{ amount: string }>(c, "select amount::text from public.promotion_orders where id = $1", [(a as { data: string }).data]));
+    expect(Number(order!.amount)).toBe(300000); // 2 weeks × 1,500.00, no plan discount any more
+    const st = await payments.startPayment({ uid: U.vendor, target: { promotionOrderId: (a as { data: string }).data }, method: "mpesa", phone: "0712345678", idempotencyKey: "k-promo-1", returnPath: "/" });
+    await payments.simulateSandbox((st as { reference: string }).reference, "succeeded");
+    expect(await payments.confirmIntent({ intentId: (st as { intentId: string }).intentId })).toBe("succeeded");
+    const live = await bill.activeSponsored();
+    expect([...live.category.values()].some((s) => s.has("sample-lens-and-light-studio"))).toBe(true);
+    await db.asService((c) => c.query("update public.promotion_prices set max_concurrent = 3 where placement = 'category_top'"));
+  });
 });

@@ -6,7 +6,7 @@ import { fill } from "@/i18n";
 import { locales } from "@/i18n/config";
 import { EventsListing } from "@/components/events-listing";
 import { Breadcrumbs, PageHero } from "@/components/ui";
-import { listEvents } from "@/lib/data";
+import { listEvents, withSponsoredEvents } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 
@@ -43,7 +43,8 @@ export default async function EventFacetPage({ params }: PageProps<"/[lang]/even
   const { type, city } = resolve((await params).facet);
   if (!type && !city) notFound();
   const title = type ? type.name[locale] : fill(t.locations.eventsIn, { city: city!.name });
-  const events = (await listEvents(type ? { type: type.slug } : { city: city!.slug }));
+  const found = await listEvents(type ? { type: type.slug } : { city: city!.slug });
+  const events = city ? await withSponsoredEvents(found, { city: city.slug }) : found;
   return (
     <>
       <PageHero eyebrow="Arena" title={title} lead={city ? city.blurb : t.home.eventsLead} crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.events, href: L("/events") }, { name: title }]} />} />

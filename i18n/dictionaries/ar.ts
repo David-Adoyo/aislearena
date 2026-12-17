@@ -13,7 +13,7 @@ export const ar: Dictionary = {
   common: {
     sample: "نموذج", sampleNotice: "قائمة نموذجية للمعاينة فقط — ليست نشاطًا تجاريًا أو فعالية حقيقية.",
     from: "ابتداءً من", viewAll: "عرض الكل", learnMore: "اعرف المزيد", requestQuote: "اطلب عرض سعر", getTickets: "احصل على التذاكر",
-    soldOut: "نفدت التذاكر", fewLeft: "تذاكر قليلة متبقية", onSale: "متاح للبيع", free: "مجاني", inclFees: "شاملة الرسوم", continue: "متابعة",
+    soldOut: "نفدت التذاكر", fewLeft: "تذاكر قليلة متبقية", sponsored: "إعلان مموّل", onSale: "متاح للبيع", free: "مجاني", inclFees: "شاملة الرسوم", continue: "متابعة",
     back: "رجوع", home: "الرئيسية", search: "بحث", anywhere: "أي مكان", anyDate: "أي تاريخ", guests: "الضيوف",
     newOnPlatform: "جديد على Aisle & Arena", noReviewsYet: "لا توجد تقييمات بعد", verifiedPending: "التحقق قيد الإجراء",
     englishOnly: "هذا القسم متاح حاليًا باللغة الإنجليزية.", upcoming: "القادمة", events: "فعاليات", professionals: "محترفون",

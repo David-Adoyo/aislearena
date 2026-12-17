@@ -7,6 +7,7 @@ export function accountNav(active: string, v: Viewer): NavItem[] {
     { href: "/account/events/new", label: "Plan an event" },
     { href: "/account/bookings", label: "Bookings" },
     { href: "/account/tickets", label: "Tickets" },
+    { href: "/account/security", label: "Security" },
   ];
   for (const o of v.orgs) {
     if (o.capabilities.includes("vendor")) items.push({ href: `/business/${o.slug}`, label: `${o.name} · business` });
@@ -27,6 +28,8 @@ export function businessNav(slug: string, active: string, counts: { enquiries?: 
     { href: `${b}/listings`, label: "Listings" },
     { href: `${b}/earnings`, label: "Earnings & payouts" },
     { href: `${b}/reviews`, label: "Reviews" },
+    { href: `${b}/promote`, label: "Promote" },
+    { href: `${b}/plan`, label: "Plan & billing" },
     { href: `${b}/settings`, label: "Verification & settings" },
     { href: "/account", label: "← My account" },
   ].map((i) => ({ ...i, active: i.href === active }));
@@ -38,6 +41,8 @@ export function organiserNav(slug: string, active: string): NavItem[] {
     { href: b, label: "Events" },
     { href: `${b}/events/new`, label: "Create event" },
     { href: `${b}/earnings`, label: "Earnings & payouts" },
+    { href: `${b}/promote`, label: "Promote" },
+    { href: `${b}/plan`, label: "Plan & billing" },
     { href: `${b}/settings`, label: "Verification & settings" },
     { href: "/scan", label: "Open scanner" },
     { href: "/account", label: "← My account" },
@@ -51,6 +56,7 @@ export function adminNav(active: string, role: string | null): NavItem[] {
     { href: "/admin/events", label: "Event review", roles: ["trust_safety", "operations"] },
     { href: "/admin/disputes", label: "Disputes", roles: ["trust_safety", "operations", "support"] },
     { href: "/admin/reports", label: "Reports", roles: ["trust_safety", "support"] },
+    { href: "/admin/promotions", label: "Sponsored placements", roles: ["trust_safety", "operations"] },
     { href: "/admin/payouts", label: "Payouts", roles: ["finance"] },
     { href: "/admin/refunds", label: "Refunds", roles: ["finance", "support"] },
     { href: "/admin/reconciliation", label: "Reconciliation", roles: ["finance"] },

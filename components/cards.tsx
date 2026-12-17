@@ -27,9 +27,10 @@ export function VendorCard({ vendor, locale, t }: { vendor: Vendor; locale: Loca
         ? <Image src={vendor.cover.src} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className={`absolute inset-0 object-cover ${zoom}`} />
         : <Plate motif={vendor.motif} tone={vendor.tone} seed={vendor.slug} className={`absolute inset-0 ${zoom}`} />}
       <div className="photo-fade absolute inset-0" aria-hidden />
-      {vendor.isDemo && (
-        <span className="absolute start-5 top-5">
-          <Badge tone="sample">{t.common.sample}</Badge>
+      {(vendor.isDemo || vendor.sponsored) && (
+        <span className="absolute start-5 top-5 flex flex-wrap gap-2">
+          {vendor.sponsored && <Badge tone="dark">{t.common.sponsored}</Badge>}
+          {vendor.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
         </span>
       )}
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
@@ -70,6 +71,7 @@ export function EventCard({ event, locale, t, size = "md" }: { event: PublicEven
         : <Plate motif={event.motif} tone={event.tone} seed={event.slug} className={`absolute inset-0 ${zoom}`} />}
       <div className="photo-fade absolute inset-0" aria-hidden />
       <div className="absolute start-5 top-5 flex flex-wrap gap-2">
+        {event.sponsored && <Badge tone="dark">{t.common.sponsored}</Badge>}
         {event.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
         {soldOut && <Badge tone="dark">{t.common.soldOut}</Badge>}
         {fewLeft && <Badge tone="dark">{t.common.fewLeft}</Badge>}

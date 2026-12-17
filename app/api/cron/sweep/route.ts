@@ -21,5 +21,6 @@ export async function GET(req: Request) {
   for (const s of stuck) { const o = await confirmIntent({ intentId: s.id }); confirmed[o] = (confirmed[o] ?? 0) + 1; }
   await asService((c) => c.query("update public.payment_intents set status = 'timed_out', failure_reason = 'No response from provider' where status in ('pending', 'created') and created_at < now() - interval '2 days'"));
   const completed = await autoCompleteDue();
-  return Response.json({ released, requeried: stuck.length, confirmed, completed });
+  const billing = await asService((c) => c.query("select public.sweep_billing() as r").then((r) => r.rows[0]?.r ?? {}));
+  return Response.json({ released, requeried: stuck.length, confirmed, completed, billing });
 }

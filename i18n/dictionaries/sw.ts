@@ -13,7 +13,7 @@ export const sw: Dictionary = {
   common: {
     sample: "Mfano", sampleNotice: "Huu ni mfano wa onyesho pekee — si biashara wala tukio halisi.",
     from: "Kuanzia", viewAll: "Tazama zote", learnMore: "Jifunze zaidi", requestQuote: "Omba nukuu ya bei", getTickets: "Pata tiketi",
-    soldOut: "Zimeisha", fewLeft: "Zimebaki chache", onSale: "Zinauzwa", free: "Bure", inclFees: "pamoja na ada", continue: "Endelea",
+    soldOut: "Zimeisha", fewLeft: "Zimebaki chache", sponsored: "Tangazo", onSale: "Zinauzwa", free: "Bure", inclFees: "pamoja na ada", continue: "Endelea",
     back: "Rudi", home: "Mwanzo", search: "Tafuta", anywhere: "Popote", anyDate: "Tarehe yoyote", guests: "Wageni",
     newOnPlatform: "Mpya kwenye Aisle & Arena", noReviewsYet: "Bado hakuna maoni", verifiedPending: "Uthibitishaji unaendelea",
     englishOnly: "Sehemu hii kwa sasa inapatikana kwa Kiingereza.", upcoming: "Yajayo", events: "matukio", professionals: "wataalamu",

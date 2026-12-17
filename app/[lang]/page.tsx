@@ -11,7 +11,7 @@ import { HeroSearch } from "@/components/hero-search";
 import { Carousel, Tabs } from "@/components/misc-client";
 import { Plate } from "@/components/plate";
 import { ButtonLink, Container, EmptyState, Section, SectionHeader, TextLink } from "@/components/ui";
-import { listEvents, listVendors } from "@/lib/data";
+import { listEvents, listVendors, withSponsoredEvents, withSponsoredVendors } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 
@@ -43,8 +43,8 @@ function FeatureCard({ eyebrow, title, href, cta, children }: { eyebrow: string;
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { locale, t, L } = await resolveLocale(params);
-  const vendors = (await listVendors()).slice(0, 8);
-  const events = (await listEvents()).slice(0, 8);
+  const vendors = (await withSponsoredVendors(await listVendors(), "home")).slice(0, 8);
+  const events = (await withSponsoredEvents(await listEvents(), "home")).slice(0, 8);
 
   const steps = (keys: [string, string][]) => (
     <ol className="grid gap-6 md:grid-cols-3">
