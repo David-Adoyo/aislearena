@@ -19,6 +19,18 @@ region eu-west-3, organisation "aislearena", free plan).
   Verified against the live REST API (permission denied) and covered by an integration test.
 - The security advisor's remaining warnings are those intended grants, plus extensions in `public`.
 
+## Live deployment
+
+- Vercel team "aislearena", project `aislearena`, linked to this GitHub repository; every push to
+  `claude/lucid-hamilton-8tsu08` deploys to https://aislearena.vercel.app (region cdg1, Paris).
+- `DATABASE_URL` uses the transaction pooler (port 6543). The database password was reset through the
+  Management API and written straight into Vercel; it is not stored anywhere else. To rotate it, reset it
+  again in Supabase (Project Settings → Database) and update `DATABASE_URL` in Vercel.
+- `APP_ENVIRONMENT=preview`: sample content on, sandbox payments only, sign-in codes shown on screen
+  (no `RESEND_API_KEY` yet). Health check: `/api/health`.
+- Verified live: ticket purchase (sandbox M-Pesa) → QR codes → scan → attendance; enquiry → quotation →
+  booking → deposit → completion → payout request.
+
 ## Connecting the app
 
 The app talks to Postgres directly (`pg`), as the database owner for server work and as
