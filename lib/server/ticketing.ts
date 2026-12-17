@@ -14,7 +14,9 @@ export type DbEvent = {
 export type DbTicketType = {
   id: string; name: string; description: string; price: number; currency: string; capacity: number; sold: number; held: number;
   min_per_order: number; max_per_order: number; admissions_per_ticket: number; sales_start: Date | null; sales_end: Date | null; visibility: string;
+  seated: boolean;
 };
+export type SeatView = { id: string; ticket_type_id: string; section: string; row_label: string; seat_number: number; accessible: boolean; taken: boolean };
 
 const eventSelect = `select e.*, o.name as org_name, o.slug as org_slug from public.public_events e join public.organisations o on o.id = e.organisation_id`;
 
@@ -22,9 +24,16 @@ export async function getEventBySlug(slug: string, uid: string | null = null) {
   return asUser(uid, async (c) => {
     const e = await one<DbEvent>(c, `${eventSelect} where e.slug = $1`, [slug]);
     if (!e) return null;
-    const types = await many<DbTicketType>(c, "select * from public.ticket_types where event_id = $1 order by position, price", [e.id]);
+    const types = await many<DbTicketType>(c, "select tt.*, exists (select 1 from public.seats s where s.ticket_type_id = tt.id) as seated from public.ticket_types tt where tt.event_id = $1 order by tt.position, tt.price", [e.id]);
     return { event: e, types };
   });
+}
+
+/** Seat map for an event (public: availability only, no buyer data). */
+export async function eventSeats(eventId: string) {
+  return asService((c) => many<SeatView>(c, `select s.id, s.ticket_type_id, s.section, s.row_label, s.seat_number, s.accessible,
+      exists (select 1 from public.seat_allocations a where a.seat_id = s.id and a.status in ('held', 'sold') and (a.status = 'sold' or a.expires_at > now())) as taken
+      from public.seats s where s.event_id = $1 order by s.position`, [eventId]));
 }
 
 /** Resolve the ticket fee rule (snapshotted on the order). Returns basis points. */
@@ -34,7 +43,7 @@ export async function ticketFeeBps(c: PoolClient, orgId: string, category: strin
   return resolveFeeRule(rules, { kind: "ticket_fee", organisationId: orgId, category, currency })?.pctBps ?? 600;
 }
 
-export async function createOrder(p: { uid: string | null; eventId: string; lines: { ticket_type_id: string; quantity: number }[]; email: string; name: string; phone?: string; promo?: string }) {
+export async function createOrder(p: { uid: string | null; eventId: string; lines: { ticket_type_id: string; quantity: number }[]; email: string; name: string; phone?: string; promo?: string; seats?: string[] }) {
   try {
     const orderId = await asService(async (c) => {
       const e = await one<{ organisation_id: string; type: string; currency: string }>(c, "select organisation_id, type, currency from public.public_events where id = $1", [p.eventId]);
@@ -42,6 +51,7 @@ export async function createOrder(p: { uid: string | null; eventId: string; line
       const bps = await ticketFeeBps(c, e.organisation_id, e.type, e.currency);
       const r = await one<{ id: string }>(c, "select public.create_ticket_order($1, $2::jsonb, $3, $4, $5, $6, $7) as id",
         [p.eventId, JSON.stringify(p.lines), p.email, p.name, p.phone ?? null, bps, p.promo ?? null]);
+      if (p.seats?.length) await c.query("select public.hold_order_seats($1, $2::uuid[])", [r!.id, p.seats]);
       return r!.id;
     }, p.uid);
     return { ok: true as const, orderId };
@@ -94,14 +104,15 @@ export async function issueTicketCredentials(c: PoolClient, orderId: string) {
 export type TicketView = {
   id: string; status: string; holder_name: string; credential_version: number; created_at: Date; event_id: string; checked_in_at: Date | null;
   type_name: string; event_title: string; event_slug: string; starts_at: Date; venue_name: string; order_reference: string; transferable: boolean; is_demo: boolean;
-  pending_transfer: string | null;
+  pending_transfer: string | null; seat: string | null;
 };
 
 /** Holder-scoped by the WHERE clause; read with the service role because a transferred ticket's order belongs to someone else. */
 export async function myTickets(uid: string) {
   return asService((c) => many<TicketView>(c, `select t.id, t.status::text, t.holder_name, t.credential_version, t.created_at, t.event_id, t.checked_in_at, tt.name as type_name,
       e.title as event_title, e.slug as event_slug, e.starts_at, e.venue_name, o.reference as order_reference, (tt.transferable and e.allow_transfers) as transferable, t.is_demo,
-      (select to_email from public.ticket_transfers x where x.ticket_id = t.id and x.status = 'pending') as pending_transfer
+      (select to_email from public.ticket_transfers x where x.ticket_id = t.id and x.status = 'pending') as pending_transfer,
+      public.seat_label(t.seat_id) as seat
       from public.tickets t join public.ticket_types tt on tt.id = t.ticket_type_id join public.public_events e on e.id = t.event_id join public.ticket_orders o on o.id = t.order_id
       where t.holder_id = $1 order by e.starts_at, t.created_at`, [uid]));
 }
@@ -114,7 +125,7 @@ export async function claimGuestOrders(uid: string, email: string) {
   });
 }
 
-export type ScanResult = { accepted: boolean; reason: string; holder?: string; ticket_type?: string; first_scan_at?: string | null; first_scan_gate?: string | null };
+export type ScanResult = { accepted: boolean; reason: string; holder?: string; ticket_type?: string; seat?: string | null; first_scan_at?: string | null; first_scan_gate?: string | null };
 
 /** Verify signature, then the atomic check-in statement decides. */
 export async function scanToken(uid: string, eventId: string, token: string, gateId: string | null, deviceId: string | null): Promise<ScanResult> {
@@ -160,15 +171,54 @@ export async function attendance(uid: string, eventId: string) {
   });
 }
 
-/** Offline pack: signed list of ticket ids, versions and statuses for one device (Stage 8b). */
-export async function offlinePack(uid: string, eventId: string) {
-  const rows = await asUser(uid, (c) => many<{ id: string; v: number; s: string; n: string; tt: string }>(c,
-    `select t.id, t.credential_version as v, t.status::text as s, t.holder_name as n, tt.name as tt from public.tickets t join public.ticket_types tt on tt.id = t.ticket_type_id
-     where t.event_id = $1 and t.status in ('valid', 'checked_in', 'superseded', 'revoked', 'refunded')`, [eventId]));
-  const { sign } = await import("node:crypto");
-  const body = JSON.stringify({ e: eventId, at: Date.now(), tickets: rows });
-  const signature = sign(null, Buffer.from(body), signingKey().privateKey).toString("base64url");
-  return { body, signature, keyId: signingKey().keyId };
+/**
+ * Offline pack (Stage 8b): signed list of ticket ids, versions and statuses for one
+ * registered device. The pack holds holder names, so it expires after 24 hours and the
+ * scanner offers to wipe it.
+ */
+export async function offlinePack(uid: string, eventId: string, deviceId: string | null, label: string) {
+  return asUser(uid, async (c) => {
+    let device = deviceId;
+    if (device) {
+      const ok = await one<{ ok: boolean }>(c, "select exists (select 1 from public.scanner_devices where id = $1 and event_id = $2 and revoked_at is null) as ok", [device, eventId]);
+      if (!ok?.ok) device = null;
+    }
+    if (!device) device = (await one<{ id: string }>(c, "select public.register_offline_device($1, $2) as id", [eventId, label]))!.id;
+    const rows = await many<{ id: string; v: number; s: string; n: string; tt: string; st: string | null }>(c,
+      `select t.id, t.credential_version as v, t.status::text as s, t.holder_name as n, tt.name as tt, public.seat_label(t.seat_id) as st from public.tickets t join public.ticket_types tt on tt.id = t.ticket_type_id
+       where t.event_id = $1 and t.status in ('valid', 'checked_in', 'superseded', 'revoked', 'refunded')`, [eventId]);
+    const { sign } = await import("node:crypto");
+    const body = JSON.stringify({ e: eventId, d: device, at: Date.now(), exp: Date.now() + 24 * 3600_000, tickets: rows });
+    const signature = sign(null, Buffer.from(body), signingKey().privateKey).toString("base64url");
+    await c.query("select public.record_offline_pack($1, $2, $3, $4, $5)", [eventId, device, rows.length, signature, signingKey().keyId]);
+    return { device, body, signature, keyId: signingKey().keyId };
+  });
+}
+
+export type OfflineSyncScan = { ticketId: string; version: number; deviceTime: string; deviceSeq: number; gateId: string | null };
+
+/** Apply queued offline scans. In-batch duplicates are resolved first (earliest wins). */
+export async function syncOfflineScans(uid: string, eventId: string, deviceId: string, scans: OfflineSyncScan[]) {
+  const { resolveOfflineScans } = await import("@/modules/checkin/offline");
+  const byKey = new Map(scans.map((s) => [`${s.deviceSeq}`, s]));
+  const { winners, conflicts } = resolveOfflineScans(
+    scans.map((s) => ({ ticketId: s.ticketId, deviceId, deviceTime: s.deviceTime, deviceSeq: s.deviceSeq, gateId: s.gateId })), new Set());
+  return asUser(uid, async (c) => {
+    const out = { accepted: 0, conflicts: 0, alreadySynced: 0, results: [] as { seq: number; accepted: boolean | null; reason: string }[] };
+    for (const w of winners) {
+      const s = byKey.get(`${w.deviceSeq}`)!;
+      const r = (await one<{ r: { accepted: boolean | null; reason: string } }>(c, "select public.check_in_ticket_offline($1, $2, $3, $4, $5, $6, $7) as r",
+        [s.ticketId, eventId, s.version, s.gateId, deviceId, s.deviceTime, s.deviceSeq]))!.r;
+      if (r.accepted === true) out.accepted++; else if (r.accepted === null) out.alreadySynced++; else out.conflicts++;
+      out.results.push({ seq: s.deviceSeq, ...r });
+    }
+    for (const x of conflicts) {
+      await c.query("select public.record_offline_conflict($1, $2, $3, $4, $5, $6, $7)", [x.ticketId, eventId, x.gateId ?? null, deviceId, x.deviceTime, x.deviceSeq, x.reason]);
+      out.conflicts++;
+      out.results.push({ seq: x.deviceSeq, accepted: false, reason: x.reason });
+    }
+    return out;
+  });
 }
 
 export function publicKeysForScanner() {

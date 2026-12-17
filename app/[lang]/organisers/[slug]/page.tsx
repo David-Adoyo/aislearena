@@ -10,16 +10,16 @@ import { resolveLocale } from "@/lib/page";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/organisers/[slug]">): Promise<Metadata> {
   const { locale } = await resolveLocale(params);
-  const o = getOrganiser((await params).slug);
+  const o = (await getOrganiser((await params).slug));
   if (!o) return {};
   return pageMetadata({ title: `${o.name} — events & tickets`, description: o.about, path: `/organisers/${o.slug}`, locale, noindex: o.isDemo });
 }
 
 export default async function OrganiserPage({ params }: PageProps<"/[lang]/organisers/[slug]">) {
   const { locale, t, L } = await resolveLocale(params);
-  const o = getOrganiser((await params).slug);
+  const o = (await getOrganiser((await params).slug));
   if (!o) notFound();
-  const events = listEvents({ organiser: o.slug });
+  const events = (await listEvents({ organiser: o.slug }));
   return (
     <Container className="py-8">
       <Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.events, href: L("/events") }, { name: o.name }]} />

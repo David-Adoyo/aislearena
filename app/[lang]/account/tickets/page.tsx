@@ -49,6 +49,7 @@ export default async function Tickets({ searchParams }: PageProps<"/[lang]/accou
               {qr.has(t.id) ? (
                 <div className="mx-auto w-56" role="img" aria-label={`Entry QR code for ${t.event_title}`} dangerouslySetInnerHTML={{ __html: qr.get(t.id)! }} />
               ) : <p className="py-6 text-center"><Status value={t.status} /></p>}
+              {t.seat && <p className="mt-3 text-center text-base font-extrabold text-navy">{t.seat}</p>}
               <p className="mt-3 text-center text-sm">{t.holder_name} · Order {t.order_reference}</p>
               {t.is_demo && <p className="mt-2 text-center text-xs font-bold text-error">Sample ticket — not valid for entry.</p>}
               {t.status === "valid" && t.transferable && (

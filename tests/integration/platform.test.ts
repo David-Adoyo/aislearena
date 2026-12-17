@@ -114,6 +114,65 @@ describe.skipIf(!enabled)("platform integration", () => {
     await expect(ticketing.scanToken(U.customer, eventId, ticketing.credentialFor(t!), null, null)).rejects.toThrow(/not authorised/);
   });
 
+  it("offline sync: admits once, retries are harmless, conflicts are recorded", async () => {
+    const o = await ticketing.createOrder({ uid: U.customer, eventId, lines: [{ ticket_type_id: typeId, quantity: 2 }], email: "customer@demo.aisleandarena.test", name: "Offline Pair" });
+    const oid = (o as { orderId: string }).orderId;
+    const st = await payments.startPayment({ uid: U.customer, target: { ticketOrderId: oid }, method: "card", email: "customer@demo.aisleandarena.test", idempotencyKey: "k-offline", returnPath: "/" });
+    await payments.simulateSandbox((st as { reference: string }).reference, "succeeded");
+    await payments.confirmIntent({ provider: "sandbox", reference: (st as { reference: string }).reference });
+    const pack = await ticketing.offlinePack(U.organiser, eventId, null, "Test scanner");
+    const body = JSON.parse(pack.body) as { d: string; tickets: { id: string; v: number; s: string }[] };
+    expect(body.d).toBe(pack.device);
+    const mine = await db.asService((c) => db.many<{ id: string }>(c, "select id from public.tickets where order_id = $1", [oid]));
+    const valid = body.tickets.filter((t) => t.s === "valid" && mine.some((m) => m.id === t.id));
+    expect(valid.length).toBe(2);
+    const [a, b] = [valid[0]!, valid[1]!];
+    // b is admitted online at another gate before the offline device syncs.
+    const tb = await db.asService((c) => db.one<{ id: string; event_id: string; credential_version: number; created_at: Date }>(c, "select id, event_id, credential_version, created_at from public.tickets where id = $1", [b.id]));
+    expect((await ticketing.scanToken(U.organiser, eventId, ticketing.credentialFor(tb!), null, null)).accepted).toBe(true);
+    const t0 = Date.now() - 60_000;
+    const scans = [
+      { ticketId: a.id, version: a.v, deviceTime: new Date(t0).toISOString(), deviceSeq: 1, gateId: null },
+      { ticketId: a.id, version: a.v, deviceTime: new Date(t0 + 1000).toISOString(), deviceSeq: 2, gateId: null },
+      { ticketId: b.id, version: b.v, deviceTime: new Date(t0 + 2000).toISOString(), deviceSeq: 3, gateId: null },
+    ];
+    const r1 = await ticketing.syncOfflineScans(U.organiser, eventId, pack.device, scans);
+    expect(r1).toMatchObject({ accepted: 1, conflicts: 2 });
+    const r2 = await ticketing.syncOfflineScans(U.organiser, eventId, pack.device, scans);
+    expect(r2.accepted).toBe(0);
+    const n = await db.asService((c) => db.one<{ ok: number; conflicts: number }>(c, "select count(*) filter (where accepted)::int as ok, count(*) filter (where conflict)::int as conflicts from public.ticket_scans where device_id = $1", [pack.device]));
+    expect(n).toEqual({ ok: 1, conflicts: 2 });
+    await expect(ticketing.offlinePack(U.customer, eventId, null, "x")).rejects.toThrow(/not authorised/);
+  });
+
+  it("reserved seating: a seat sells once, best-available fills the rest, transfers keep the seat", async () => {
+    const seated = (await db.asService((c) => db.one<{ id: string }>(c, "insert into public.ticket_types (event_id, name, price, currency, capacity, max_per_order) values ($1, 'Stalls', 0, 'KES', 1, 4) returning id", [eventId])))!.id;
+    // Only org owners/admins may lay out seats.
+    await expect(db.asUser(U.customer, (c) => c.query("select public.create_seat_block($1, 'Stalls', 1, 3, '{}')", [seated]))).rejects.toThrow(/not authorised/);
+    const n = await db.asUser(U.organiser, async (c) => (await db.one<{ n: number }>(c, "select public.create_seat_block($1, 'Stalls', 1, 3, '{}') as n", [seated]))!.n);
+    expect(n).toBe(3);
+    const seats = await ticketing.eventSeats(eventId);
+    const a1 = seats.find((x) => x.ticket_type_id === seated && x.seat_number === 1)!;
+    // Two buyers race for seat A1: exactly one gets it.
+    const race = await Promise.all([1, 2].map((i) => ticketing.createOrder({ uid: null, eventId, lines: [{ ticket_type_id: seated, quantity: 1 }], email: `seat${i}@example.test`, name: `Seat ${i}`, seats: [a1.id] })));
+    expect(race.filter((r) => r.ok).length).toBe(1);
+    expect(race.find((r) => !r.ok)!.message).toMatch(/just taken/);
+    const won = race.find((r) => r.ok) as { orderId: string };
+    await ticketing.fulfilFreeOrder(won.orderId);
+    // A second order picks no seats: it gets the best available (A2).
+    const auto = await ticketing.createOrder({ uid: U.customer, eventId, lines: [{ ticket_type_id: seated, quantity: 1 }], email: "customer@demo.aisleandarena.test", name: "Auto Seat" });
+    await ticketing.fulfilFreeOrder((auto as { orderId: string }).orderId);
+    const labels = await db.asService((c) => db.many<{ seat: string; order_id: string; id: string }>(c, "select public.seat_label(seat_id) as seat, order_id, id from public.tickets where ticket_type_id = $1 order by created_at", [seated]));
+    expect(labels.map((l) => l.seat)).toEqual(["Stalls · Row A · Seat 1", "Stalls · Row A · Seat 2"]);
+    // Transfer keeps the seat on the new ticket.
+    const mine = labels[1]!;
+    await db.asUser(U.customer, (c) => c.query("insert into public.ticket_transfers (ticket_id, from_user, to_email) values ($1, $2, 'vendor@demo.aisleandarena.test')", [mine.id, U.customer]));
+    const tr = await db.asService((c) => db.one<{ id: string }>(c, "select id from public.ticket_transfers where ticket_id = $1", [mine.id]));
+    const newId = await db.asUser(U.vendor, async (c) => (await db.one<{ id: string }>(c, "select public.accept_ticket_transfer($1) as id", [tr!.id]))!.id);
+    const moved = await db.asService((c) => db.one<{ seat: string }>(c, "select public.seat_label(seat_id) as seat from public.tickets where id = $1", [newId]));
+    expect(moved!.seat).toBe("Stalls · Row A · Seat 2");
+  });
+
   it("transferred ticket's old QR is rejected as superseded", async () => {
     const t = await db.asService((c) => db.one<{ id: string; event_id: string; credential_version: number; created_at: Date }>(c, "select id, event_id, credential_version, created_at from public.tickets where order_id = $1 and status = 'valid' limit 1", [orderId]));
     const oldToken = ticketing.credentialFor(t!);

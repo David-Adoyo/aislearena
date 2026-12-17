@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/events/[fa
   const { type, city } = resolve((await params).facet);
   if (!type && !city) return {};
   const name = type ? type.name[locale] : fill(t.locations.eventsIn, { city: city!.name });
-  const events = listEvents(type ? { type: type.slug } : { city: city!.slug }).filter((e) => !e.isDemo);
+  const events = (await listEvents(type ? { type: type.slug } : { city: city!.slug })).filter((e) => !e.isDemo);
   return pageMetadata({
     title: type ? `${name} — tickets worldwide` : `${name}, ${cityCountry(city!).name} — tickets & what's on`,
     description: city ? `${city.blurb} Find upcoming concerts, festivals and conferences with all-in ticket prices.` : t.home.eventsLead,
@@ -43,7 +43,7 @@ export default async function EventFacetPage({ params }: PageProps<"/[lang]/even
   const { type, city } = resolve((await params).facet);
   if (!type && !city) notFound();
   const title = type ? type.name[locale] : fill(t.locations.eventsIn, { city: city!.name });
-  const events = listEvents(type ? { type: type.slug } : { city: city!.slug });
+  const events = (await listEvents(type ? { type: type.slug } : { city: city!.slug }));
   return (
     <>
       <PageHero eyebrow="Arena" title={title} lead={city ? city.blurb : t.home.eventsLead} crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.events, href: L("/events") }, { name: title }]} />} />

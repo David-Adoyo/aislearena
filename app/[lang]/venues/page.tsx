@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/venues">):
 
 export default async function VenuesPage({ params }: PageProps<"/[lang]/venues">) {
   const { locale, t, L } = await resolveLocale(params);
-  const venues = listVendors({ venuesOnly: true });
+  const venues = (await listVendors({ venuesOnly: true }));
   return (
     <>
       <PageHero title={t.home.venuesTitle} lead={t.home.venuesLead} crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.venues }]} />}>

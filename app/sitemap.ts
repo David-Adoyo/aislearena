@@ -22,7 +22,7 @@ function translated(path: string, opts: Partial<Entry> = {}): Entry[] {
 }
 const englishOnly = (path: string, opts: Partial<Entry> = {}): Entry => ({ url: absoluteUrl(path), ...opts });
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const out: Entry[] = [];
   out.push(...translated("/", { changeFrequency: "daily", priority: 1 }));
   for (const p of ["/events", "/venues", "/locations", "/plan", "/plan/assistant", "/how-it-works", "/trust", "/pricing", "/become-a-vendor", "/organise"])
@@ -33,17 +33,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const c of categories) {
     out.push(...translated(`/${c.slug}`, { changeFrequency: "weekly", priority: 0.8 }));
     for (const city of cities)
-      if (liveListingCount(c.slug, city.slug) >= commercial.minListingsForIndex) out.push(...translated(`/${c.slug}/${city.slug}`, { changeFrequency: "daily", priority: 0.8 }));
+      if ((await liveListingCount(c.slug, city.slug)) >= commercial.minListingsForIndex) out.push(...translated(`/${c.slug}/${city.slug}`, { changeFrequency: "daily", priority: 0.8 }));
   }
   for (const city of cities) {
     out.push(...translated(`/locations/${city.slug}`, { changeFrequency: "weekly", priority: 0.6 }));
-    if (listVendors({ city: city.slug, venuesOnly: true }).filter((v) => !v.isDemo).length >= commercial.minListingsForIndex)
+    if ((await listVendors({ city: city.slug, venuesOnly: true })).filter((v) => !v.isDemo).length >= commercial.minListingsForIndex)
       out.push(...translated(`/venues/${city.slug}`, { changeFrequency: "daily", priority: 0.7 }));
-    if (listEvents({ city: city.slug }).some((e) => !e.isDemo)) out.push(...translated(`/events/${city.slug}`, { changeFrequency: "daily", priority: 0.7 }));
+    if ((await listEvents({ city: city.slug })).some((e) => !e.isDemo)) out.push(...translated(`/events/${city.slug}`, { changeFrequency: "daily", priority: 0.7 }));
   }
-  for (const t of eventTypes) if (listEvents({ type: t.slug }).some((e) => !e.isDemo)) out.push(...translated(`/events/${t.slug}`, { changeFrequency: "daily", priority: 0.7 }));
-  for (const v of listVendors()) if (!v.isDemo) out.push(...translated(`/vendors/${v.slug}`, { changeFrequency: "weekly", priority: 0.6 }));
-  for (const e of listEvents()) if (!e.isDemo) out.push(...translated(`/event/${e.slug}`, { changeFrequency: "daily", priority: 0.8 }));
-  for (const o of listOrganisers()) if (!o.isDemo) out.push(...translated(`/organisers/${o.slug}`, { changeFrequency: "weekly", priority: 0.5 }));
+  for (const t of eventTypes) if ((await listEvents({ type: t.slug })).some((e) => !e.isDemo)) out.push(...translated(`/events/${t.slug}`, { changeFrequency: "daily", priority: 0.7 }));
+  for (const v of (await listVendors())) if (!v.isDemo) out.push(...translated(`/vendors/${v.slug}`, { changeFrequency: "weekly", priority: 0.6 }));
+  for (const e of (await listEvents())) if (!e.isDemo) out.push(...translated(`/event/${e.slug}`, { changeFrequency: "daily", priority: 0.8 }));
+  for (const o of (await listOrganisers())) if (!o.isDemo) out.push(...translated(`/organisers/${o.slug}`, { changeFrequency: "weekly", priority: 0.5 }));
   return out;
 }

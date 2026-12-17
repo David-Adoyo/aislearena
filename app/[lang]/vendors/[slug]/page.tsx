@@ -9,8 +9,9 @@ import { EnquiryForm } from "@/components/forms";
 import { dbConfigured } from "@/lib/server/db";
 import { JsonLd } from "@/components/json-ld";
 import { Plate } from "@/components/plate";
+import { Gallery } from "@/components/gallery";
 import { Badge, Breadcrumbs, ButtonLink, Container } from "@/components/ui";
-import { getVendor, vendorCity } from "@/lib/data";
+import { getVendor, vendorCity, vendorPhotos } from "@/lib/data";
 import { formatMoney } from "@/lib/money";
 import { absoluteUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
@@ -19,7 +20,7 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/vendors/[slug]">): Promise<Metadata> {
   const { locale } = await resolveLocale(params);
-  const v = getVendor((await params).slug);
+  const v = (await getVendor((await params).slug));
   if (!v) return {};
   const { city, country } = vendorCity(v);
   return pageMetadata({
@@ -33,10 +34,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/vendors/[s
 
 export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/[slug]">) {
   const { locale, t, L } = await resolveLocale(params);
-  const v = getVendor((await params).slug);
+  const v = (await getVendor((await params).slug));
   if (!v) notFound();
   const { city, country } = vendorCity(v);
   const category = getCategory(v.category)!;
+  const photos = await vendorPhotos(v.slug);
   const il = intlLocale(locale, country.code);
   const money = (n: number) => formatMoney({ amount: n, currency: v.currency }, il);
   const crumbs = [
@@ -66,7 +68,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
         {v.isDemo && <p className="mt-6 rounded-[var(--radius-md)] border border-dashed border-gold-text/50 bg-champagne/60 p-3 text-sm text-gold-text">{t.common.sampleNotice}</p>}
       </Container>
       <Container className="mt-6">
-        <Plate motif={v.motif} tone={v.tone} seed={v.slug} label={v.name} className="aspect-[16/9] rounded-[var(--radius-xl)] sm:aspect-[21/8]" />
+        {photos.length > 0 ? <Gallery photos={photos} /> : <Plate motif={v.motif} tone={v.tone} seed={v.slug} label={v.name} className="aspect-[16/9] rounded-[var(--radius-xl)] sm:aspect-[21/8]" />}
       </Container>
       <Container className="grid gap-12 py-12 lg:grid-cols-[1fr_420px]">
         <div>

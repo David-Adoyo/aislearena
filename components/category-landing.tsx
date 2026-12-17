@@ -11,13 +11,13 @@ import { Breadcrumbs, ButtonLink, Container, EmptyState, Section } from "./ui";
 import { listVendors } from "@/lib/data";
 import { breadcrumbLd, faqLd, itemListLd } from "@/lib/seo";
 
-export function CategoryLanding({ category, city, locale, t, indexable }: { category: Category; city?: City; locale: Locale; t: Dictionary; indexable: boolean }) {
+export async function CategoryLanding({ category, city, locale, t, indexable }: { category: Category; city?: City; locale: Locale; t: Dictionary; indexable: boolean }) {
   const L = (p: string) => localePath(locale, p);
   const group = getGroup(category.group);
   const name = category.name[locale];
   const country = city ? cityCountry(city) : undefined;
   const title = city ? `${name} · ${city.name}` : name;
-  const vendors = listVendors({ category: category.slug, city: city?.slug });
+  const vendors = (await listVendors({ category: category.slug, city: city?.slug }));
   const related = categoriesInGroup(group.id).filter((c) => c.slug !== category.slug);
   const nearby = city ? citiesInRegion(country!.region).filter((c) => c.slug !== city.slug) : cities;
   const crumbs = [

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/venues/[lo
   const { locale, t } = await resolveLocale(params);
   const city = getCity((await params).location);
   if (!city) return {};
-  const live = listVendors({ venuesOnly: true, city: city.slug }).filter((v) => !v.isDemo).length;
+  const live = (await listVendors({ venuesOnly: true, city: city.slug })).filter((v) => !v.isDemo).length;
   return pageMetadata({
     title: `${fill(t.locations.venuesIn, { city: city.name })}, ${cityCountry(city).name}`,
     description: `${city.blurb} Compare venues by capacity, catering rules and exclusivity.`.slice(0, 158),
@@ -31,7 +31,7 @@ export default async function VenuesCityPage({ params }: PageProps<"/[lang]/venu
   const { locale, t, L } = await resolveLocale(params);
   const city = getCity((await params).location);
   if (!city) notFound();
-  const venues = listVendors({ venuesOnly: true, city: city.slug });
+  const venues = (await listVendors({ venuesOnly: true, city: city.slug }));
   const title = fill(t.locations.venuesIn, { city: city.name });
   return (
     <>

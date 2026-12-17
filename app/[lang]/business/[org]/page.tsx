@@ -21,7 +21,7 @@ export default async function BusinessOverview({ params, searchParams }: PagePro
     <PortalShell eyebrow="Business" title={org.name} subtitle={<>Verification: <span className="capitalize">{(org.verification ?? "registered").replace(/_/g, " ")}</span><SampleTag show={org.is_demo} /></>} nav={businessNav(org.slug, `/business/${org.slug}`, { enquiries: open.length })}>
       <Flash sp={await searchParams} />
       {!verified && <div className="mb-6"><Notice>Get verified to rank higher and receive payouts. <Link href={`/business/${org.slug}/settings`} className="font-bold underline">Start verification</Link></Notice></div>}
-      {listings.filter((l) => l.status === "live").length === 0 && <div className="mb-6"><Notice tone="warning">You have no live listings, so customers can't find you yet. <Link href={`/business/${org.slug}/listings`} className="font-bold underline">Add a listing</Link></Notice></div>}
+      {listings.filter((l) => l.status === "live").length === 0 && <div className="mb-6"><Notice tone="warning">You have no live listings, so customers can't find you yet. <Link href={`/business/${org.slug}/setup`} className="font-bold underline">Finish the setup guide</Link></Notice></div>}
       <div className="grid gap-4 sm:grid-cols-4">
         <Stat label="New enquiries" value={open.length} />
         <Stat label="Upcoming bookings" value={upcoming.length} />

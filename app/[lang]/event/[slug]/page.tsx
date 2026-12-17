@@ -8,9 +8,10 @@ import { EventCard, intlLocale } from "@/components/cards";
 import { JsonLd } from "@/components/json-ld";
 import { AddToCalendar, ShareButton } from "@/components/misc-client";
 import { Plate } from "@/components/plate";
+import { Gallery } from "@/components/gallery";
 import { TicketPanel } from "@/components/ticket-panel";
 import { Badge, Breadcrumbs, Container } from "@/components/ui";
-import { availability, eventCity, getEvent, getOrganiser, isPast, listEvents } from "@/lib/data";
+import { availability, eventCity, eventPhotos, getEvent, getOrganiser, isPast, listEvents } from "@/lib/data";
 import { formatEventDate, formatEventTime, isoWithOffset } from "@/lib/dates";
 import { ticketPrice } from "@/lib/fees";
 import { absoluteUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
@@ -21,7 +22,7 @@ import { DbEventPage } from "@/components/app/db-event";
 
 /** Events created by organisers live only in the database. */
 async function dbEvent(slug: string) {
-  if (!dbConfigured || getEvent(slug)) return null;
+  if (!dbConfigured || (await getEvent(slug))) return null;
   const r = await getEventBySlug(slug).catch(() => null);
   return r && ["published", "postponed", "cancelled", "ended"].includes(r.event.status) ? r : null;
 }
@@ -30,7 +31,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/event/[slug]">): Promise<Metadata> {
   const { locale } = await resolveLocale(params);
-  const e = getEvent((await params).slug);
+  const e = (await getEvent((await params).slug));
   if (!e) {
     const d = await dbEvent((await params).slug);
     if (!d) return {};
@@ -49,14 +50,15 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/event/[slu
 
 export default async function EventPage({ params, searchParams }: PageProps<"/[lang]/event/[slug]">) {
   const { locale, t, L } = await resolveLocale(params);
-  const e = getEvent((await params).slug);
+  const e = (await getEvent((await params).slug));
   if (!e) {
     const d = await dbEvent((await params).slug);
     if (!d) notFound();
     return <DbEventPage e={d.event} types={d.types} sp={await searchParams} home={L("/")} />;
   }
   const { city, country } = eventCity(e);
-  const organiser = getOrganiser(e.organiser);
+  const organiser = (await getOrganiser(e.organiser));
+  const photos = await eventPhotos(e.slug);
   const il = intlLocale(locale, country.code);
   const ended = isPast(e);
   const type = getEventType(e.type);
@@ -64,7 +66,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
     const b = ticketPrice({ amount: tt.price, currency: e.currency }, e.feeModel);
     return { id: tt.id, name: tt.name, description: tt.description, face: b.face, fee: b.fee, allIn: b.allIn, maxPerOrder: tt.maxPerOrder, state: availability(tt) };
   });
-  const more = listEvents({ organiser: e.organiser }).filter((x) => x.slug !== e.slug).slice(0, 3);
+  const more = (await listEvents({ organiser: e.organiser })).filter((x) => x.slug !== e.slug).slice(0, 3);
   const crumbs = [
     { name: t.common.home, path: L("/") },
     { name: t.nav.events, path: L("/events") },
@@ -110,7 +112,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
 
       <Container className="mt-6 grid gap-10 lg:grid-cols-[1fr_420px] lg:gap-14">
         <div>
-          <Plate motif={e.motif} tone={e.tone} seed={e.slug} label={e.title} className="aspect-[16/10] rounded-[var(--radius-xl)]" />
+          {photos.length > 0 ? <Gallery photos={photos} /> : <Plate motif={e.motif} tone={e.tone} seed={e.slug} label={e.title} className="aspect-[16/10] rounded-[var(--radius-xl)]" />}
           <div className="mt-8 flex flex-wrap gap-2">
             {e.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
             {type && <Badge>{type.name[locale]}</Badge>}

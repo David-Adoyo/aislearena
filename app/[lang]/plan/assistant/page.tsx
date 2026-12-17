@@ -42,7 +42,7 @@ export default async function AssistantPage({ params, searchParams }: PageProps<
     const city = getCity(parsed.city);
     currency = city ? cityCountry(city).currency : "KES";
     const budget = parsed.budget !== undefined ? toMinor(parsed.budget / 100, currency) : undefined;
-    const listings: CandidateListing[] = listVendors().map((v) => ({
+    const listings: CandidateListing[] = (await listVendors()).map((v) => ({
       id: v.slug, name: v.name, category: v.category, city: v.city, serviceAreas: v.serviceAreas,
       fromPrice: v.fromPrice ?? null, currency: v.currency, capacity: v.venue?.standing ?? null,
       verified: false, // verification is only shown once it comes from the database

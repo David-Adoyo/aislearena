@@ -8,7 +8,7 @@ import { availability, eventCity, getEvent, isPast } from "@/lib/data";
 import { ticketPrice } from "@/lib/fees";
 import { resolveLocale } from "@/lib/page";
 import { dbConfigured } from "@/lib/server/db";
-import { getEventBySlug } from "@/lib/server/ticketing";
+import { eventSeats, getEventBySlug } from "@/lib/server/ticketing";
 import { getViewer } from "@/lib/server/session";
 import { demoTicketTypeId } from "@/lib/demo-ids";
 import { DbCheckout } from "@/components/app/db-checkout";
@@ -36,12 +36,13 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
         <Container className="py-10">
           <Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: db.event.title, href: L(`/event/${slug}`) }, { name: t.checkout.title }]} />
           <h1 className="display mb-8 mt-6 text-4xl">{t.checkout.title}</h1>
-          <DbCheckout event={db.event} lines={lines} sel={sel} sp={sp} viewer={v ? { name: v.name, email: v.email } : null} />
+          <DbCheckout event={db.event} lines={lines} sel={sel} sp={sp} viewer={v ? { name: v.name, email: v.email } : null}
+            seats={lines.some((l) => l.type.seated) ? await eventSeats(db.event.id) : []} />
         </Container>
       );
     }
   }
-  const e = getEvent(slug);
+  const e = (await getEvent(slug));
   if (!e) notFound();
   const eventHref = L(`/event/${e.slug}`);
   if (isPast(e) || e.status === "cancelled") redirect(eventHref);

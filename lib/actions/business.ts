@@ -13,6 +13,12 @@ import { reservedSlugs } from "@/config/reserved-slugs";
 const uuid = (s: string) => (/^[0-9a-f-]{36}$/.test(s) ? s : "00000000-0000-0000-0000-000000000000");
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
+/** Optional return path back into the setup wizard (validated: never an open redirect). */
+function dest(form: FormData, fallback: string) {
+  const n = str(form, "next");
+  return /^\/(business|organiser)\/[a-z0-9-]+\/setup(\?step=\d)?$/.test(n) ? n : fallback;
+}
+
 async function guard(form: FormData, capability: "vendor" | "organiser") {
   const slug = str(form, "org");
   const v = await requireViewer(`/${capability === "vendor" ? "business" : "organiser"}/${slug}`);
@@ -31,7 +37,8 @@ export async function createOrgAction(form: FormData) {
   if (slug.length < 3 || reservedSlugs.has(slug)) back(from, "error", "Choose a different web address — that one is reserved or too short.");
   const r = await O.createOrganisation(v.id, { slug, name, capability, country: str(form, "country") || "KE", city: str(form, "city") || "nairobi", currency: str(form, "currency") || "KES", category: str(form, "category") || undefined });
   if (!r.ok) back(from, "error", r.message.includes("unique") || r.message.includes("duplicate") ? "That web address is taken — try another." : r.message);
-  redirect(`/${capability === "vendor" ? "business" : "organiser"}/${slug}?ok=${encodeURIComponent("Welcome! Next: add a listing and submit verification so customers can trust you.")}`);
+  if (capability === "vendor") redirect(`/business/${slug}/setup?ok=${encodeURIComponent("Welcome! Five short steps and you're ready for enquiries.")}`);
+  redirect(`/organiser/${slug}?ok=${encodeURIComponent("Welcome! Next: create your first event and submit verification so buyers can trust you.")}`);
 }
 
 // Vendor ---------------------------------------------------------------------
@@ -77,7 +84,7 @@ export async function saveListingAction(form: FormData) {
     summary: str(form, "summary").slice(0, 300), description: str(form, "description").slice(0, 8000), status: (["draft", "live", "paused"].includes(str(form, "status")) ? str(form, "status") : "draft") as "draft" | "live" | "paused",
     capacity: num(form, "capacity"),
   });
-  back(path, r.ok ? "ok" : "error", r.ok ? "Listing saved." : r.message);
+  back(dest(form, path), r.ok ? "ok" : "error", r.ok ? "Listing saved." : r.message);
 }
 
 export async function replyReviewAction(form: FormData) {
@@ -98,18 +105,18 @@ export async function verificationAction(form: FormData) {
   const { v, org, base } = await guardAny(form);
   const level = (["identity", "business", "professional"].includes(str(form, "level")) ? str(form, "level") : "identity") as "identity" | "business" | "professional";
   const notes = str(form, "notes");
-  if (notes.length < 10) back(`${base}/settings`, "error", "Describe the documents you're providing (registration number, ID type, licences).");
+  if (notes.length < 10) back(dest(form, `${base}/settings`), "error", "Describe the documents you're providing (registration number, ID type, licences).");
   const r = await O.submitVerification(v.id, org.id, level, notes.slice(0, 2000));
-  back(`${base}/settings`, r.ok ? "ok" : "error", r.ok ? "Submitted. Our trust team reviews verifications within 2 working days." : r.message);
+  back(dest(form, `${base}/settings`), r.ok ? "ok" : "error", r.ok ? "Submitted. Our trust team reviews verifications within 2 working days." : r.message);
 }
 
 export async function payoutAccountAction(form: FormData) {
   const { v, org, base } = await guardAny(form);
   const method = str(form, "method") === "bank" ? "bank" : "mpesa";
   const name = str(form, "name"), number = str(form, "number").replace(/\s/g, "");
-  if (name.length < 2 || number.length < 6) back(`${base}/earnings`, "error", "Enter the account name and number.");
+  if (name.length < 2 || number.length < 6) back(dest(form, `${base}/earnings`), "error", "Enter the account name and number.");
   const r = await F.setPayoutAccount(v.id, org.id, { method, name, number, bank: str(form, "bank") || undefined });
-  back(`${base}/earnings`, r.ok ? "ok" : "error", r.ok ? "Payout details saved. For your security, payouts to new details start after a 48-hour cool-off, and your team has been notified." : r.message);
+  back(dest(form, `${base}/earnings`), r.ok ? "ok" : "error", r.ok ? "Payout details saved. For your security, payouts to new details start after a 48-hour cool-off, and your team has been notified." : r.message);
 }
 
 export async function requestPayoutAction(form: FormData) {
@@ -167,6 +174,13 @@ export async function eventAction(form: FormData) {
     if (price === null || Number.isNaN(price) || price < 0 || capacity < 1) back(path, "error", "Enter a price (0 for free) and capacity.");
     r = await O.addTicketType(v.id, eventId, { name: str(form, "name"), description: str(form, "description"), price, currency: e.event.currency, capacity, maxPerOrder: Math.max(1, Math.min(20, num(form, "max_per_order") ?? 10)), admissions: Math.max(1, Math.min(20, num(form, "admissions") ?? 1)), visibility: str(form, "visibility") === "hidden" ? "hidden" : "public" });
     msg = "Ticket type added.";
+  } else if (op === "seats") {
+    const typeId = uuid(str(form, "type"));
+    if (!e.types.some((t) => t.id === typeId)) back(path, "error", "Choose a ticket type.");
+    const rows = Math.floor(num(form, "rows") ?? 0), perRow = Math.floor(num(form, "per_row") ?? 0);
+    const accessibleRows = str(form, "accessible").toUpperCase().split(/[\s,]+/).filter((x) => /^[A-Z]$/.test(x));
+    const d = await O.addSeatBlock(v.id, typeId, { section: str(form, "section").slice(0, 40), rows, perRow, accessibleRows });
+    r = d; if (d.ok) msg = `Seats laid out. This ticket type now has ${d.data} seats.`;
   } else if (op === "gate") { r = await O.addGate(v.id, eventId, str(form, "name") || "Main gate"); msg = "Gate added."; }
   else if (op === "promo") {
     const kind = str(form, "kind") === "fixed" ? "fixed" : "percent";
@@ -190,4 +204,38 @@ export async function eventAction(form: FormData) {
     msg = "Event cancelled. All ticket holders are refunded in full and notified.";
   }
   back(path, r.ok ? "ok" : "error", r.ok ? msg : (r.message ?? "That did not work."));
+}
+
+// Photos ---------------------------------------------------------------------------
+export async function photoAction(form: FormData) {
+  const portal = str(form, "portal") === "organiser" ? "organiser" : "vendor";
+  const { v, org, base } = await guard(form, portal);
+  const listingId = str(form, "listing") ? uuid(str(form, "listing")) : undefined;
+  const eventId = str(form, "event") ? uuid(str(form, "event")) : undefined;
+  const path = dest(form, portal === "organiser" ? `${base}/events/${eventId}?tab=photos` : `${base}/listings?edit=${listingId}`);
+  const op = str(form, "op");
+  let r: { ok: boolean; message?: string };
+  if (op === "remove") r = await O.removePhoto(v.id, org.id, uuid(str(form, "media")));
+  else if (op === "cover") r = await O.makeCoverPhoto(v.id, org.id, uuid(str(form, "media")));
+  else {
+    const file = form.get("photo");
+    if (!(file instanceof File)) back(path, "error", "Choose a photo to upload.");
+    const alt = str(form, "alt");
+    if (alt.length < 3) back(path, "error", "Describe the photo in a few words — it helps people using screen readers and search.");
+    r = await O.addPhoto(v.id, org.id, { listingId, eventId }, file as File, alt);
+  }
+  back(path, r.ok ? "ok" : "error", r.ok ? (op === "remove" ? "Photo removed." : op === "cover" ? "Cover photo set." : "Photo added.") : r.message ?? "Something went wrong.");
+}
+
+export async function saveVendorProfileAction(form: FormData) {
+  const { v, org, base } = await guard(form, "vendor");
+  const path = dest(form, `${base}/settings`);
+  const about = str(form, "about");
+  if (about.length < 40) back(path, "error", "Tell customers a little more about your business (at least a couple of sentences).");
+  const policy = ["flexible", "moderate", "strict"].includes(str(form, "policy")) ? str(form, "policy") : "moderate";
+  const deposit = Math.max(0, Math.min(100, Math.round(num(form, "deposit") ?? 30)));
+  const hours = num(form, "response");
+  const languages = str(form, "languages").toLowerCase().split(/[\s,]+/).filter((x) => /^[a-z]{2,3}$/.test(x)).slice(0, 10);
+  const r = await O.saveVendorProfile(v.id, org.id, { about: about.slice(0, 4000), policy, deposit, responseHours: hours && hours > 0 ? Math.min(168, Math.round(hours)) : null, languages: languages.length ? languages : ["en"] });
+  back(path, r.ok ? "ok" : "error", r.ok ? "Profile saved." : r.message);
 }

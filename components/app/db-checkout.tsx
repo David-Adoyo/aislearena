@@ -1,12 +1,13 @@
 import { createOrderAction } from "@/lib/actions/tickets";
-import type { DbEvent, DbTicketType } from "@/lib/server/ticketing";
+import type { DbEvent, DbTicketType, SeatView } from "@/lib/server/ticketing";
+import { cn } from "@/lib/cn";
 import { Card, dateTime, Field, Flash, Input, money, SampleTag } from "./ui";
 import { Submit } from "./client";
 
 /** Real checkout (database-backed): holds inventory atomically, then moves to payment. */
-export function DbCheckout({ event, lines, sel, sp, viewer }: {
+export function DbCheckout({ event, lines, sel, sp, viewer, seats = [] }: {
   event: DbEvent; lines: { type: DbTicketType; quantity: number }[]; sel: string;
-  sp: Record<string, string | string[] | undefined>; viewer: { name: string; email: string } | null;
+  sp: Record<string, string | string[] | undefined>; viewer: { name: string; email: string } | null; seats?: SeatView[];
 }) {
   const subtotal = lines.reduce((s, l) => s + l.type.price * l.quantity, 0);
   return (
@@ -19,6 +20,32 @@ export function DbCheckout({ event, lines, sel, sp, viewer }: {
           <Field label="Email" hint="Tickets are sent here"><Input type="email" name="email" required autoComplete="email" defaultValue={viewer?.email} /></Field>
           <Field label="Phone (optional)"><Input type="tel" name="phone" autoComplete="tel" /></Field>
           <Field label="Promo code"><Input name="promo" maxLength={30} className="uppercase" /></Field>
+          {lines.filter((l) => l.type.seated).map((l) => {
+            const mine = seats.filter((x) => x.ticket_type_id === l.type.id);
+            const rows = Object.entries(Object.groupBy(mine, (x) => `${x.section} · Row ${x.row_label}`));
+            const need = l.quantity * l.type.admissions_per_ticket;
+            return (
+              <fieldset key={l.type.id} className="rounded-2xl border border-sand p-4 sm:col-span-2">
+                <legend className="px-1 font-bold text-navy">Choose {need} seat{need > 1 ? "s" : ""} for {l.type.name}</legend>
+                <p className="text-xs text-ink-3">Optional — leave them all unticked and we'll give you the best available seats together where possible.</p>
+                <div className="mt-3 space-y-2 overflow-x-auto">
+                  {rows.map(([row, rs]) => (
+                    <div key={row} className="flex items-center gap-1.5">
+                      <span className="w-28 shrink-0 text-xs font-bold text-ink-3">{row}</span>
+                      {rs!.map((x) => (
+                        <label key={x.id} title={`Seat ${x.row_label}${x.seat_number}${x.accessible ? " (accessible)" : ""}${x.taken ? " — taken" : ""}`}
+                          className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-md border text-[0.65rem] font-bold has-[:checked]:border-navy has-[:checked]:bg-navy has-[:checked]:text-white has-[:focus-visible]:outline-2",
+                            x.taken ? "cursor-not-allowed border-transparent bg-burgundy/20 text-ink-3 line-through" : x.accessible ? "cursor-pointer border-success bg-success/10" : "cursor-pointer border-sand bg-white")}>
+                          <input type="checkbox" name="seat" value={x.id} disabled={x.taken} className="sr-only" aria-label={`Row ${x.row_label} seat ${x.seat_number}${x.accessible ? ", accessible" : ""}`} />
+                          {x.seat_number}
+                        </label>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          })}
           <label className="flex gap-2 text-sm sm:col-span-2"><input type="checkbox" name="terms" required className="mt-1" /> I accept the terms of sale and the organiser's refund policy{event.refund_policy ? `: ${event.refund_policy}` : "."}</label>
           <div className="sm:col-span-2"><Submit>Reserve tickets</Submit></div>
           <p className="text-xs text-ink-3 sm:col-span-2">Your tickets are held while you pay. No account needed — we'll link them to your account automatically if you sign in with this email.</p>

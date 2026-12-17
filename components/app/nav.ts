@@ -21,6 +21,7 @@ export function businessNav(slug: string, active: string, counts: { enquiries?: 
   const b = `/business/${slug}`;
   return [
     { href: b, label: "Overview" },
+    { href: `${b}/setup`, label: "Setup guide" },
     { href: `${b}/enquiries`, label: "Enquiries", count: counts.enquiries },
     { href: `${b}/bookings`, label: "Bookings" },
     { href: `${b}/listings`, label: "Listings" },

@@ -10,6 +10,7 @@ import { listEvents, listVendors } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 import { cn } from "@/lib/cn";
+import { ResultsMap, type MapPoint } from "@/components/results-map";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/discover">): Promise<Metadata> {
   const { locale, t } = await resolveLocale(params);
@@ -28,9 +29,27 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
   const city = getCity(one(sp.city))?.slug ?? "";
   const kind = getEventType(one(sp.kind))?.slug ?? "";
 
-  const vendors = type === "events" ? [] : listVendors({ category: category || undefined, city: city || undefined, venuesOnly: type === "venues", q });
-  const events = type === "services" || type === "venues" ? [] : listEvents({ city: city || undefined, type: kind || undefined, q });
+  const vendors = type === "events" ? [] : (await listVendors({ category: category || undefined, city: city || undefined, venuesOnly: type === "venues", q }));
+  const events = type === "services" || type === "venues" ? [] : (await listEvents({ city: city || undefined, type: kind || undefined, q }));
   const count = vendors.length + events.length;
+  const view = one(sp.view) === "map" ? "map" : "list";
+  const points: MapPoint[] = cities.flatMap((c) => {
+    const services = vendors.filter((v) => v.city === c.slug).length;
+    const evs = events.filter((e) => e.city === c.slug).length;
+    if (!services && !evs) return [];
+    const u = new URLSearchParams();
+    if (type !== "all") u.set("type", type);
+    if (q) u.set("q", q);
+    if (category) u.set("category", category);
+    u.set("city", c.slug);
+    return [{ slug: c.slug, name: `${c.name}, ${cityCountry(c).name}`, lat: c.lat, lng: c.lng, services, events: evs, href: `${L("/discover")}?${u}` }];
+  });
+  const viewHref = (vw: "list" | "map") => {
+    const u = new URLSearchParams();
+    for (const [k, val] of Object.entries(sp)) if (k !== "view" && typeof val === "string" && val) u.set(k, val);
+    if (vw === "map") u.set("view", "map");
+    return `${L("/discover")}${u.size ? `?${u}` : ""}`;
+  };
 
   const tabHref = (tp: string) => {
     const u = new URLSearchParams();
@@ -86,9 +105,20 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
           <Link href={L("/discover")} className="inline-flex h-12 items-center justify-center px-3 text-sm font-semibold text-ink-2 underline underline-offset-4">{t.discover.clear}</Link>
         </form>
 
-        <p className="mt-8 text-sm text-ink-3" role="status">{fill(t.discover.results, { n: count })}</p>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-3" role="status">{fill(t.discover.results, { n: count })}</p>
+          <div className="flex gap-1 rounded-full border border-sand p-1 text-sm font-bold">
+            <Link href={viewHref("list")} aria-current={view === "list" ? "page" : undefined} className={cn("rounded-full px-4 py-1.5", view === "list" ? "bg-navy text-white" : "text-navy")}>List</Link>
+            <Link href={viewHref("map")} aria-current={view === "map" ? "page" : undefined} className={cn("rounded-full px-4 py-1.5", view === "map" ? "bg-navy text-white" : "text-navy")}>Map</Link>
+          </div>
+        </div>
 
-        {count === 0 ? (
+        {view === "map" && count > 0 ? (
+          <div className="mt-6">
+            <ResultsMap points={points} labels={{ services: t.discover.services.toLowerCase(), events: t.discover.events.toLowerCase(), show: t.discover.apply }} />
+            <p className="mt-2 text-xs text-ink-3">Places are shown by city. Exact addresses are shared once you book.</p>
+          </div>
+        ) : count === 0 ? (
           <div className="mt-6">
             <EmptyState title={t.discover.noResults} body={t.discover.noResultsBody} action={<ButtonLink href={L("/plan")}>{t.home.ctaPlan}</ButtonLink>} />
           </div>

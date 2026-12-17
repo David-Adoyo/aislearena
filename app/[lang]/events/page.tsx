@@ -17,7 +17,7 @@ export default async function EventsPage({ params }: PageProps<"/[lang]/events">
   return (
     <>
       <PageHero eyebrow="Arena" title={t.home.eventsTitle} lead={t.home.eventsLead} crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.events }]} />} />
-      <EventsListing events={listEvents()} locale={locale} t={t} />
+      <EventsListing events={(await listEvents())} locale={locale} t={t} />
     </>
   );
 }

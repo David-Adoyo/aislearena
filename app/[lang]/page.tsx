@@ -43,8 +43,8 @@ function FeatureCard({ eyebrow, title, href, cta, children }: { eyebrow: string;
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { locale, t, L } = await resolveLocale(params);
-  const vendors = listVendors().slice(0, 8);
-  const events = listEvents().slice(0, 8);
+  const vendors = (await listVendors()).slice(0, 8);
+  const events = (await listEvents()).slice(0, 8);
 
   const steps = (keys: [string, string][]) => (
     <ol className="grid gap-6 md:grid-cols-3">

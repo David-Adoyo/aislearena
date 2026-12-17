@@ -3,6 +3,7 @@ import { getCity, cityCountry } from "@/config/markets";
 import { demoEvents, demoOrganisers } from "@/content/demo-events";
 import { demoVendors } from "@/content/demo-vendors";
 import type { Organiser, PublicEvent, Vendor } from "@/content/types";
+import { cache } from "react";
 import { DEMO_ENABLED } from "./demo";
 
 /**
@@ -11,13 +12,58 @@ import { DEMO_ENABLED } from "./demo";
  * (isDemo = false) will come from the database; until then only demo data exists.
  */
 
-const vendors = (): Vendor[] => (DEMO_ENABLED ? demoVendors : []);
-const events = (): PublicEvent[] => (DEMO_ENABLED ? demoEvents : []);
-const organisers = (): Organiser[] => (DEMO_ENABLED ? demoOrganisers : []);
+type Catalogue = { vendors: Vendor[]; events: PublicEvent[]; organisers: Organiser[]; photos: Map<string, { src: string; alt: string }[]> };
 
-export function listVendors(filter: { category?: string; group?: string; city?: string; country?: string; venuesOnly?: boolean; q?: string } = {}) {
+/**
+ * One merged catalogue per request: database records (live listings, on-sale events)
+ * plus sample content. A sample record that also exists in the database keeps its rich
+ * sample copy but takes live inventory from the database.
+ */
+let memo: { at: number; p: Promise<Catalogue> } | null = null;
+/** Shared for 30 s across requests (sitemaps and route handlers call this many times). */
+const catalogue = (): Promise<Catalogue> => {
+  if (!memo || Date.now() - memo.at > 30_000) memo = { at: Date.now(), p: loadCatalogue() };
+  return memo.p;
+};
+const loadCatalogue = cache(async (): Promise<Catalogue> => {
+  const base: Catalogue = { vendors: DEMO_ENABLED ? demoVendors : [], events: DEMO_ENABLED ? demoEvents : [], organisers: DEMO_ENABLED ? demoOrganisers : [], photos: new Map() };
+  if (typeof window !== "undefined") return base;
+  const { loadDbCatalogue } = await import("./server/catalogue");
+  const db = await loadDbCatalogue(DEMO_ENABLED);
+  if (!db) return base;
+  const dbEvent = new Map(db.events.map((e) => [e.slug, e]));
+  const events = base.events.map((e) => {
+    const live = dbEvent.get(e.slug);
+    if (!live) return e;
+    // Keep sample ids (checkout maps them) but use database sold counts.
+    return { ...e, status: live.status, cover: live.cover, ticketTypes: e.ticketTypes.map((t) => ({ ...t, sold: live.ticketTypes.find((x) => x.name === t.name)?.sold ?? t.sold })) };
+  });
+  const dbVendor = new Map(db.vendors.map((v) => [v.slug, v]));
+  const vendorsMerged = base.vendors.map((v) => (dbVendor.get(v.slug)?.cover ? { ...v, cover: dbVendor.get(v.slug)!.cover } : v));
+  const have = (list: { slug: string }[]) => new Set(list.map((x) => x.slug));
+  const ve = have(base.vendors), ee = have(base.events), oe = have(base.organisers);
+  return {
+    vendors: [...db.vendors.filter((v) => !ve.has(v.slug)), ...vendorsMerged],
+    events: [...db.events.filter((e) => !ee.has(e.slug)), ...events],
+    organisers: [...db.organisers.filter((o) => !oe.has(o.slug)), ...base.organisers],
+    photos: db.photos,
+  };
+});
+const vendors = async () => (await catalogue()).vendors;
+const events = async () => (await catalogue()).events;
+const organisers = async () => (await catalogue()).organisers;
+
+/** Uploaded photos for a vendor (by slug) or event (by slug). */
+export async function vendorPhotos(slug: string) {
+  return (await catalogue()).photos.get(`vendor:${slug}`) ?? [];
+}
+export async function eventPhotos(slug: string) {
+  return (await catalogue()).photos.get(`event-slug:${slug}`) ?? [];
+}
+
+export async function listVendors(filter: { category?: string; group?: string; city?: string; country?: string; venuesOnly?: boolean; q?: string } = {}) {
   const q = filter.q?.trim().toLowerCase();
-  return vendors().filter((v) => {
+  return (await vendors()).filter((v) => {
     if (filter.category && v.category !== filter.category) return false;
     if (filter.group && getCategory(v.category)?.group !== filter.group) return false;
     if (filter.city && v.city !== filter.city && !v.serviceAreas.includes(filter.city)) return false;
@@ -28,17 +74,17 @@ export function listVendors(filter: { category?: string; group?: string; city?: 
   });
 }
 
-export function getVendor(slug: string) {
-  return vendors().find((v) => v.slug === slug);
+export async function getVendor(slug: string) {
+  return (await vendors()).find((v) => v.slug === slug);
 }
 
 export function isPast(e: PublicEvent, now = Date.now()) {
   return new Date(e.end).getTime() < now;
 }
 
-export function listEvents(filter: { city?: string; country?: string; type?: string; organiser?: string; includePast?: boolean; q?: string } = {}) {
+export async function listEvents(filter: { city?: string; country?: string; type?: string; organiser?: string; includePast?: boolean; q?: string } = {}) {
   const q = filter.q?.trim().toLowerCase();
-  return events()
+  return (await events())
     .filter((e) => {
       if (!filter.includePast && isPast(e)) return false;
       if (filter.city && e.city !== filter.city) return false;
@@ -51,20 +97,20 @@ export function listEvents(filter: { city?: string; country?: string; type?: str
     .sort((a, b) => a.start.localeCompare(b.start));
 }
 
-export function getEvent(slug: string) {
-  return events().find((e) => e.slug === slug);
+export async function getEvent(slug: string) {
+  return (await events()).find((e) => e.slug === slug);
 }
 
-export function getOrganiser(slug: string) {
-  return organisers().find((o) => o.slug === slug);
+export async function getOrganiser(slug: string) {
+  return (await organisers()).find((o) => o.slug === slug);
 }
-export function listOrganisers() {
+export async function listOrganisers() {
   return organisers();
 }
 
 /** Live, non-demo listings — the only count that may unlock indexing (thin-page rule). */
-export function liveListingCount(category: string, city?: string) {
-  return listVendors({ category, city }).filter((v) => !v.isDemo).length;
+export async function liveListingCount(category: string, city?: string) {
+  return (await listVendors({ category, city })).filter((v) => !v.isDemo).length;
 }
 
 export function eventCity(e: PublicEvent) {
@@ -91,6 +137,7 @@ export function availability(t: { capacity: number; sold: number }) {
   return "on_sale" as const;
 }
 
-export function categoriesWithListings() {
-  return categories.filter((c) => listVendors({ category: c.slug }).length > 0);
+export async function categoriesWithListings() {
+  const all = await vendors();
+  return categories.filter((c) => all.some((v) => v.category === c.slug));
 }

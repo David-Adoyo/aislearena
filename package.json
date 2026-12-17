@@ -16,7 +16,9 @@
     "@fontsource/fraunces": "^5.3.2",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@fontsource/manrope": "^5.3.2",
+    "@types/leaflet": "^1.9.23",
     "clsx": "^2.1.1",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "pg": "^8.23.1",
@@ -24,6 +26,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

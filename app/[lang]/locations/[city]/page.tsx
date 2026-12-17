@@ -36,8 +36,8 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
   const city = getCity((await params).city);
   if (!city) notFound();
   const country = cityCountry(city);
-  const events = listEvents({ city: city.slug }).slice(0, 3);
-  const vendors = listVendors({ city: city.slug }).slice(0, 4);
+  const events = (await listEvents({ city: city.slug })).slice(0, 3);
+  const vendors = (await listVendors({ city: city.slug })).slice(0, 4);
   const siblings = citiesInCountry(country.code).filter((c) => c.slug !== city.slug);
   const crumbs = [{ name: t.common.home, path: L("/") }, { name: t.locations.title, path: L("/locations") }, { name: city.name, path: L(`/locations/${city.slug}`) }];
   const placeLd = {

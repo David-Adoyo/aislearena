@@ -12,8 +12,8 @@ import { resolveLocale } from "@/lib/page";
 export const revalidate = 3600;
 
 /** Thin-page rule (masterplan E5): indexable only with enough live, non-demo listings. */
-function indexable(category: string, city: string) {
-  return liveListingCount(category, city) >= commercial.minListingsForIndex;
+async function indexable(category: string, city: string) {
+  return (await liveListingCount(category, city)) >= commercial.minListingsForIndex;
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/[category]/[city]">): Promise<Metadata> {
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[category]
     description: `${c.intro} ${city.blurb}`.slice(0, 158),
     path: `/${c.slug}/${city.slug}`,
     locale,
-    noindex: !indexable(c.slug, city.slug),
+    noindex: !(await indexable(c.slug, city.slug)),
   });
 }
 
@@ -37,5 +37,5 @@ export default async function CategoryCityPage({ params }: PageProps<"/[lang]/[c
   const c = getCategory(p.category);
   const city = getCity(p.city);
   if (!c || !city) notFound();
-  return <CategoryLanding category={c} city={city} locale={locale} t={t} indexable={indexable(c.slug, city.slug)} />;
+  return <CategoryLanding category={c} city={city} locale={locale} t={t} indexable={await indexable(c.slug, city.slug)} />;
 }

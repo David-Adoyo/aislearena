@@ -83,7 +83,7 @@ export async function eventForOrganiser(uid: string, eventId: string) {
       "select id, slug, title, status::text, starts_at, ends_at, capacity, sold, held, currency, fee_model::text, organisation_id, is_demo, sales_paused, review_note, allow_reentry, venue_name, city from public.public_events where id = $1 and public.is_org_member(organisation_id)", [eventId]);
     if (!e) return null;
     const [types, gates, staff, promos, announcements, orders, devices] = await Promise.all([
-      many<{ id: string; name: string; price: number; capacity: number; sold: number; held: number; max_per_order: number; visibility: string; admissions_per_ticket: number }>(c, "select id, name, price, capacity, sold, held, max_per_order, visibility, admissions_per_ticket from public.ticket_types where event_id = $1 order by position, price", [eventId]),
+      many<{ id: string; name: string; price: number; capacity: number; sold: number; held: number; max_per_order: number; visibility: string; admissions_per_ticket: number; seats: number }>(c, "select id, name, price, capacity, sold, held, max_per_order, visibility, admissions_per_ticket, (select count(*)::int from public.seats s where s.ticket_type_id = tt.id) as seats from public.ticket_types tt where event_id = $1 order by position, price", [eventId]),
       many<{ id: string; name: string }>(c, "select id, name from public.gates where event_id = $1 order by name", [eventId]),
       many<{ user_id: string; email: string; gate: string | null }>(c, "select s.user_id, p.email, g.name as gate from public.gate_staff s join public.profiles p on p.id = s.user_id left join public.gates g on g.id = s.gate_id where s.event_id = $1", [eventId]).catch(() => []),
       many<{ id: string; code: string; kind: string; value: number; used: number; max_uses: number | null }>(c, "select id, code, kind, value, used, max_uses from public.promo_codes where event_id = $1", [eventId]),
@@ -100,6 +100,10 @@ export async function eventForOrganiser(uid: string, eventId: string) {
 export function addTicketType(uid: string, eventId: string, p: { name: string; description: string; price: number; currency: string; capacity: number; maxPerOrder: number; admissions: number; visibility: string }) {
   return attempt(() => asUser(uid, (c) => c.query(`insert into public.ticket_types (event_id, name, description, price, currency, capacity, max_per_order, admissions_per_ticket, visibility, position)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, (select count(*) from public.ticket_types where event_id = $1))`, [eventId, p.name, p.description, p.price, p.currency, p.capacity, p.maxPerOrder, p.admissions, p.visibility]).then(() => undefined)));
+}
+
+export function addSeatBlock(uid: string, typeId: string, b: { section: string; rows: number; perRow: number; accessibleRows: string[] }) {
+  return attempt(() => asUser(uid, async (c) => (await one<{ n: number }>(c, "select public.create_seat_block($1, $2, $3, $4, $5::text[]) as n", [typeId, b.section, b.rows, b.perRow, b.accessibleRows]))!.n));
 }
 
 export function addGate(uid: string, eventId: string, name: string) {
@@ -159,3 +163,77 @@ export async function orgReviews(orgId: string) {
 export function replyToReview(uid: string, reviewId: string, body: string) {
   return attempt(() => asUser(uid, (c) => c.query("insert into public.review_replies (review_id, author_id, body) values ($1, $2, $3)", [reviewId, uid, body]).then(() => undefined)));
 }
+
+// Photos (listings and events) -------------------------------------------------
+export type PhotoRow = { id: string; alt: string; position: number; width: number | null; height: number | null };
+const MAX_PHOTOS = 12;
+
+/** Upload a photo for a listing or an event the viewer manages (owner, admin or staff). */
+export async function addPhoto(uid: string, orgId: string, target: { listingId?: string; eventId?: string }, file: File, alt: string) {
+  const { prepareImage, putImage, newMediaId } = await import("./storage");
+  try {
+    const img = await prepareImage(file);
+    return await attempt(() => asService(async (c) => {
+      const member = await one<{ ok: boolean }>(c, "select exists (select 1 from public.memberships where organisation_id = $1 and user_id = $2 and role in ('owner', 'admin', 'staff')) as ok", [orgId, uid]);
+      if (!member?.ok) throw new Error("not authorised");
+      const owned = target.listingId
+        ? await one<{ ok: boolean }>(c, "select exists (select 1 from public.listings where id = $1 and organisation_id = $2) as ok", [target.listingId, orgId])
+        : await one<{ ok: boolean }>(c, "select exists (select 1 from public.public_events where id = $1 and organisation_id = $2) as ok", [target.eventId, orgId]);
+      if (!owned?.ok) throw new Error("not found");
+      const n = await one<{ n: number }>(c, "select count(*)::int as n from public.media_assets where listing_id = $1 or event_id = $2", [target.listingId ?? null, target.eventId ?? null]);
+      if ((n?.n ?? 0) >= MAX_PHOTOS) throw new Error(`You can add up to ${MAX_PHOTOS} photos.`);
+      const id = newMediaId();
+      // Insert the row first (FK target for the blob), then the bytes, in one transaction.
+      await c.query(`insert into public.media_assets (id, organisation_id, listing_id, event_id, storage_path, alt, position, content_type, byte_size, width, height, uploaded_by)
+        values ($1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9, $10, $11)`,
+        [id, orgId, target.listingId ?? null, target.eventId ?? null, alt.slice(0, 200), n?.n ?? 0, img.type, img.data.length, img.width, img.height, uid]);
+      const path = await putImage(c, id, img.data, img.type);
+      await c.query("update public.media_assets set storage_path = $2 where id = $1", [id, path]);
+      return id;
+    }));
+  } catch (e) {
+    return { ok: false as const, message: (e as Error).message };
+  }
+}
+
+export async function removePhoto(uid: string, orgId: string, mediaId: string) {
+  const { removeImage } = await import("./storage");
+  return attempt(() => asUser(uid, async (c) => {
+    const row = await one<{ storage_path: string }>(c, "delete from public.media_assets where id = $1 and organisation_id = $2 returning storage_path", [mediaId, orgId]);
+    if (!row) throw new Error("Photo not found.");
+    await removeImage(row.storage_path);
+  }));
+}
+
+export async function makeCoverPhoto(uid: string, orgId: string, mediaId: string) {
+  return attempt(() => asUser(uid, async (c) => {
+    const row = await one<{ listing_id: string | null; event_id: string | null }>(c, "select listing_id, event_id from public.media_assets where id = $1 and organisation_id = $2", [mediaId, orgId]);
+    if (!row) throw new Error("Photo not found.");
+    await c.query("update public.media_assets set position = position + 1 where (listing_id = $1 or event_id = $2) and id <> $3", [row.listing_id, row.event_id, mediaId]);
+    await c.query("update public.media_assets set position = 0 where id = $1", [mediaId]);
+  }));
+}
+
+export const photosFor = (uid: string, target: { listingId?: string; eventId?: string }) =>
+  asUser(uid, (c) => many<PhotoRow>(c, "select id, alt, position, width, height from public.media_assets where (listing_id = $1 or event_id = $2) order by position, created_at",
+    [target.listingId ?? null, target.eventId ?? null]));
+
+export function saveVendorProfile(uid: string, orgId: string, p: { about: string; policy: string; deposit: number; responseHours: number | null; languages: string[] }) {
+  return attempt(() => asUser(uid, async (c) => {
+    const a = await c.query("update public.organisations set about = $2 where id = $1", [orgId, p.about]);
+    if (!a.rowCount) throw new Error("Only owners and admins can edit the profile.");
+    await c.query("update public.vendor_profiles set cancellation_policy = $2, deposit_pct = $3, response_time_hours = $4, languages = $5 where organisation_id = $1",
+      [orgId, p.policy, p.deposit, p.responseHours, p.languages]);
+  }));
+}
+
+export const vendorSetupState = (uid: string, orgId: string) =>
+  asUser(uid, (c) => one<{ about: string; policy: string; deposit_pct: number; response_time_hours: number | null; languages: string[]; listings: number; live: number; photos: number; payout: boolean; verification_cases: number; first_listing: string | null }>(c,
+    `select o.about, v.cancellation_policy as policy, v.deposit_pct, v.response_time_hours, v.languages,
+       (select count(*)::int from public.listings l where l.organisation_id = o.id) as listings,
+       (select count(*)::int from public.listings l where l.organisation_id = o.id and l.status = 'live') as live,
+       (select count(*)::int from public.media_assets m where m.organisation_id = o.id and m.listing_id is not null) as photos,
+       exists (select 1 from public.payout_accounts p where p.organisation_id = o.id) as payout,
+       (select count(*)::int from public.verification_cases x where x.organisation_id = o.id) as verification_cases,
+       (select l.id::text from public.listings l where l.organisation_id = o.id order by l.created_at limit 1) as first_listing
+     from public.organisations o join public.vendor_profiles v on v.organisation_id = o.id where o.id = $1`, [orgId]));

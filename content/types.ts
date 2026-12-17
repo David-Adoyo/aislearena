@@ -23,6 +23,8 @@ export type Vendor = {
   tone: Tone;
   /** Venue-only details */
   venue?: { seated: number; standing: number; setting: "indoor" | "outdoor" | "both"; catering: string };
+  /** First uploaded photo (database listings only). */
+  cover?: { src: string; alt: string };
   isDemo: boolean;
 };
 
@@ -61,6 +63,7 @@ export type PublicEvent = {
   status: "scheduled" | "postponed" | "cancelled";
   motif: Motif;
   tone: Tone;
+  cover?: { src: string; alt: string };
   isDemo: boolean;
 };
 

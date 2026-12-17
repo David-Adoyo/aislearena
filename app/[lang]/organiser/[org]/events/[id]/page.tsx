@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { eventAction } from "@/lib/actions/business";
-import { eventForOrganiser } from "@/lib/server/organisations";
-import { attendance } from "@/lib/server/ticketing";
+import { eventForOrganiser, photosFor } from "@/lib/server/organisations";
+import { PhotoManager } from "@/components/app/photo-manager";
+import { attendance, eventSeats } from "@/lib/server/ticketing";
 import { loadOrg } from "@/lib/server/portal";
 import { organiserNav } from "@/components/app/nav";
 import { Card, dateTime, Field, Flash, Input, money, Notice, PortalShell, SampleTag, Select, Stat, Status, Table, Td, Textarea } from "@/components/app/ui";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Manage event" };
 
-const tabs = [["overview", "Overview"], ["tickets", "Tickets"], ["gates", "Gates & staff"], ["promos", "Promo codes"], ["orders", "Orders"], ["attendance", "Live attendance"], ["announce", "Announcements"], ["danger", "Postpone / cancel"]] as const;
+const tabs = [["overview", "Overview"], ["tickets", "Tickets"], ["seating", "Seating"], ["photos", "Photos"], ["gates", "Gates & staff"], ["promos", "Promo codes"], ["orders", "Orders"], ["attendance", "Live attendance"], ["announce", "Announcements"], ["danger", "Postpone / cancel"]] as const;
 type Tab = (typeof tabs)[number][0];
 
 function Op({ org, event, tab, op, children, className }: { org: string; event: string; tab: Tab; op: string; children: ReactNode; className?: string }) {
@@ -35,6 +36,8 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
   const tab: Tab = tabs.find(([k]) => k === sp.tab)?.[0] ?? "overview";
   const live = e.status === "published";
   const att = tab === "attendance" || tab === "overview" ? await attendance(v.id, e.id) : null;
+  const seats = tab === "seating" ? await eventSeats(e.id) : [];
+  const photos = tab === "photos" ? await photosFor(v.id, { eventId: e.id }) : [];
   const base = `/organiser/${org.slug}/events/${e.id}`;
   const typeCapacity = d.types.reduce((s, t) => s + t.capacity * t.admissions_per_ticket, 0);
 
@@ -96,6 +99,52 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
           )}
         </Card>
       )}
+
+      {tab === "seating" && (
+        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+          <Card title="Seat map">
+            {seats.length === 0 ? <p className="text-ink-2">No reserved seating yet. General admission tickets work without a seat map.</p> : (
+              <div className="space-y-6">
+                {Object.entries(Object.groupBy(seats, (x) => `${x.ticket_type_id}|${x.section}`)).map(([key, list]) => {
+                  const [typeId, section] = key.split("|");
+                  const rows = Object.entries(Object.groupBy(list!, (x) => x.row_label));
+                  return (
+                    <div key={key}>
+                      <p className="font-bold text-navy">{section} <span className="font-normal text-ink-3">· {d.types.find((t) => t.id === typeId)?.name} · {list!.filter((x) => x.taken).length}/{list!.length} taken</span></p>
+                      <div className="mt-2 space-y-1 overflow-x-auto">
+                        {rows.map(([row, rs]) => (
+                          <div key={row} className="flex items-center gap-1">
+                            <span className="w-5 text-xs font-bold text-ink-3">{row}</span>
+                            {rs!.map((x) => <span key={x.id} title={`${row}${x.seat_number}${x.accessible ? " (accessible)" : ""}${x.taken ? " — taken" : ""}`} className={cn("h-4 w-4 shrink-0 rounded-sm", x.taken ? "bg-burgundy" : x.accessible ? "bg-success/60" : "bg-sand")} />)}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+                <p className="text-xs text-ink-3"><span className="mr-1 inline-block h-3 w-3 rounded-sm bg-sand align-middle" /> available <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm bg-success/60 align-middle" /> accessible <span className="ml-3 mr-1 inline-block h-3 w-3 rounded-sm bg-burgundy align-middle" /> held or sold</p>
+              </div>
+            )}
+          </Card>
+          <Card title="Add a block of seats">
+            {d.types.length === 0 ? <p className="text-ink-2">Add a ticket type first.</p> : (
+              <Op org={org.slug} event={e.id} tab="seating" op="seats" className="grid gap-3">
+                <Field label="Ticket type"><Select name="type" required>{d.types.map((t) => <option key={t.id} value={t.id}>{t.name}{t.seats ? ` (${t.seats} seats)` : ""}</option>)}</Select></Field>
+                <Field label="Section"><Input name="section" required maxLength={40} placeholder="Stalls" /></Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Rows (A–Z)"><Input type="number" name="rows" min={1} max={26} required defaultValue={5} /></Field>
+                  <Field label="Seats per row"><Input type="number" name="per_row" min={1} max={100} required defaultValue={12} /></Field>
+                </div>
+                <Field label="Accessible rows" hint="Letters, e.g. A"><Input name="accessible" maxLength={60} /></Field>
+                <p className="text-xs text-ink-3">The ticket type's allocation becomes its number of seats. Buyers pick seats at checkout, or get the best available seats automatically.</p>
+                <Submit>Lay out seats</Submit>
+              </Op>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {tab === "photos" && <Card title="Event photos"><PhotoManager org={org.slug} portal="organiser" eventId={e.id} photos={photos} /></Card>}
 
       {tab === "gates" && (
         <div className="grid gap-6 lg:grid-cols-2">
