@@ -76,7 +76,7 @@ export async function verifySignInCode(email: string, code: string): Promise<{ o
       user = await one<{ id: string }>(c, "insert into auth.users (email) values ($1) returning id", [email]);
       await c.query("insert into public.profiles (id, email, display_name) values ($1, $2, $3) on conflict do nothing", [user!.id, email, email.split("@")[0]]);
     }
-    await c.query("insert into public.audit_logs (actor_id, action, entity_type, entity_id) values ($1, 'auth.sign_in', 'user', $1)", [user!.id]);
+    await c.query("insert into public.audit_logs (actor_id, action, entity_type, entity_id) values ($1, 'auth.sign_in', 'user', $2)", [user!.id, user!.id]);
     return { ok: true as const, uid: user!.id };
   });
 }

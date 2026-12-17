@@ -1,4 +1,5 @@
 import "server-only";
+import { commercial } from "@/config/site";
 import type { PoolClient } from "pg";
 import { computeFee, resolveFeeRule, snapshot, type FeeRule } from "@/modules/fees/engine";
 import * as J from "@/modules/ledger/postings";
@@ -147,13 +148,13 @@ export async function sendEnquiry(uid: string, p: { organisationId: string; list
   });
 }
 
+export type VendorEnquiry = { id: string; status: string; event_date: string | null; guest_count: number | null; budget: number | null; currency: string; message: string; created_at: Date; occasion: string; city: string | null; is_demo: boolean };
+
+/** Vendors cannot read customers' projects through RLS, so occasion/city are read with the service role behind a membership check. */
 export async function vendorEnquiries(uid: string, orgId: string) {
-  return asUser(uid, (c) => many<{ id: string; status: string; event_date: string | null; guest_count: number | null; budget: number | null; currency: string; message: string; created_at: Date; occasion: string; city: string | null; is_demo: boolean }>(c,
-    `select e.id, e.status::text, e.event_date::text, e.guest_count, e.budget, e.currency, e.message, e.created_at, p.occasion, p.city, e.is_demo
-       from public.enquiries e join public.event_projects p on p.id = e.project_id where e.organisation_id = $1 order by e.created_at desc`, [orgId]).catch(() =>
-    // Vendors cannot read customers' projects through RLS; read occasion via service with org check.
-    asService((s) => many(s, `select e.id, e.status::text, e.event_date::text, e.guest_count, e.budget, e.currency, e.message, e.created_at, p.occasion, p.city, e.is_demo
-       from public.enquiries e join public.event_projects p on p.id = e.project_id where e.organisation_id = $1 and exists (select 1 from public.memberships m where m.organisation_id = $1 and m.user_id = $2) order by e.created_at desc`, [orgId, uid]))));
+  return asService((c) => many<VendorEnquiry>(c, `select e.id, e.status::text, e.event_date::text, e.guest_count, e.budget, e.currency, e.message, e.created_at, p.occasion, p.city, e.is_demo
+       from public.enquiries e join public.event_projects p on p.id = e.project_id
+      where e.organisation_id = $1 and exists (select 1 from public.memberships m where m.organisation_id = $1 and m.user_id = $2) order by e.created_at desc`, [orgId, uid]));
 }
 
 export async function enquiryDetail(uid: string, enquiryId: string) {
@@ -224,9 +225,9 @@ async function feeRules(c: PoolClient, kind: "service_commission" | "ticket_fee"
 export function acceptQuotation(uid: string, versionId: string, ip: string | null) {
   return attempt(async () => {
     const feeRule = await asService(async (c) => {
-      const ctx = await one<{ org: string; category: string; currency: string; founding: boolean }>(c, `select q.organisation_id as org, coalesce(vp.primary_category, '') as category, v.currency, o.founding_member as founding
+      const ctx = await one<{ org: string; category: string; currency: string; founding: boolean }>(c, `select q.organisation_id as org, coalesce(vp.primary_category, '') as category, v.currency, (o.founding_member and o.created_at > now() - make_interval(months => $2::int)) as founding
         from public.quotation_versions v join public.quotations q on q.id = v.quotation_id join public.organisations o on o.id = q.organisation_id
-        left join public.vendor_profiles vp on vp.organisation_id = q.organisation_id where v.id = $1`, [versionId]);
+        left join public.vendor_profiles vp on vp.organisation_id = q.organisation_id where v.id = $1`, [versionId, commercial.foundingPeriodMonths]);
       if (!ctx) throw new Error("Quotation not found");
       const rule = resolveFeeRule(await feeRules(c, "service_commission"), { kind: "service_commission", organisationId: ctx.org, category: ctx.category, currency: ctx.currency, promotion: ctx.founding ? "founding" : undefined });
       return snapshot(rule, "service_commission", 1200);

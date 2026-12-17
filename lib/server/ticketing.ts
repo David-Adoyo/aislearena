@@ -97,8 +97,9 @@ export type TicketView = {
   pending_transfer: string | null;
 };
 
+/** Holder-scoped by the WHERE clause; read with the service role because a transferred ticket's order belongs to someone else. */
 export async function myTickets(uid: string) {
-  return asUser(uid, (c) => many<TicketView>(c, `select t.id, t.status::text, t.holder_name, t.credential_version, t.created_at, t.event_id, t.checked_in_at, tt.name as type_name,
+  return asService((c) => many<TicketView>(c, `select t.id, t.status::text, t.holder_name, t.credential_version, t.created_at, t.event_id, t.checked_in_at, tt.name as type_name,
       e.title as event_title, e.slug as event_slug, e.starts_at, e.venue_name, o.reference as order_reference, (tt.transferable and e.allow_transfers) as transferable, t.is_demo,
       (select to_email from public.ticket_transfers x where x.ticket_id = t.id and x.status = 'pending') as pending_transfer
       from public.tickets t join public.ticket_types tt on tt.id = t.ticket_type_id join public.public_events e on e.id = t.event_id join public.ticket_orders o on o.id = t.order_id

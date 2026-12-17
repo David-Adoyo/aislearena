@@ -178,7 +178,8 @@ describe.skipIf(!enabled)("platform integration", () => {
     const status = await db.asService((c) => db.one<{ status: string }>(c, "select status::text from public.bookings where id = $1", [b!.id]));
     expect(status!.status).toBe("completed");
     const commission = await db.asService((c) => db.one<{ v: number }>(c, "select coalesce(sum(credit), 0)::bigint as v from public.ledger_entries where account = 'platform_revenue:commission'"));
-    expect(commission!.v).toBe(Math.round((b!.total * 1200) / 10000));
+    // The sample vendor is a founding member: the 8% founding promotion rule wins over the 12% global rule.
+    expect(commission!.v).toBe(Math.round((b!.total * 800) / 10000));
     for (const row of await finance.trialBalanceTotals()) expect(row.debits).toBe(row.credits);
   });
 
