@@ -6,9 +6,10 @@ import { getCategory } from "@/config/categories";
 import { getCity } from "@/config/markets";
 import { intlLocale } from "@/components/cards";
 import { EnquiryForm } from "@/components/forms";
+import { dbConfigured } from "@/lib/server/db";
 import { JsonLd } from "@/components/json-ld";
 import { Plate } from "@/components/plate";
-import { Badge, Breadcrumbs, Container } from "@/components/ui";
+import { Badge, Breadcrumbs, ButtonLink, Container } from "@/components/ui";
 import { getVendor, vendorCity } from "@/lib/data";
 import { formatMoney } from "@/lib/money";
 import { absoluteUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
@@ -130,7 +131,14 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
         <aside id="enquire" className="h-fit rounded-[var(--radius-xl)] border border-sand bg-white p-6 shadow-[0_24px_60px_-30px_rgba(31,28,25,0.35)] lg:sticky lg:top-24">
           <h2 className="display text-2xl">{t.enquiry.title}</h2>
           <p className="mb-6 mt-2 text-sm text-ink-2">{t.enquiry.lead}</p>
-          <EnquiryForm vendor={v.slug} labels={t.enquiry} />
+          {dbConfigured ? (
+            <>
+              <ButtonLink href={`/account/enquiries/new?vendor=${v.slug}`} className="w-full justify-center">{t.common.requestQuote}</ButtonLink>
+              <p className="mt-3 text-xs text-ink-3">Sign in with your email to send a tracked enquiry, compare quotations and pay a protected deposit.</p>
+            </>
+          ) : (
+            <EnquiryForm vendor={v.slug} labels={t.enquiry} />
+          )}
         </aside>
       </Container>
       <div className="sticky bottom-0 z-30 border-t border-sand bg-ivory/95 p-3 backdrop-blur lg:hidden">

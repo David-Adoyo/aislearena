@@ -6,7 +6,7 @@ import { locales } from "@/i18n/config";
  */
 export const reservedSlugs = new Set<string>([
   ...locales,
-  "account", "admin", "api", "business", "checkout", "discover", "event", "events",
+  "account", "admin", "pay", "sign-in", "sign-out", "api", "business", "checkout", "discover", "event", "events",
   "guides", "help", "how-it-works", "inspiration", "legal", "locations", "organise",
   "organiser", "organisers", "plan", "pricing", "scan", "search", "trust", "vendors",
   "venues", "become-a-vendor", "sitemap", "sitemap.xml", "robots.txt", "manifest.webmanifest",

@@ -1,0 +1,199 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { eventAction } from "@/lib/actions/business";
+import { eventForOrganiser } from "@/lib/server/organisations";
+import { attendance } from "@/lib/server/ticketing";
+import { loadOrg } from "@/lib/server/portal";
+import { organiserNav } from "@/components/app/nav";
+import { Card, dateTime, Field, Flash, Input, money, Notice, PortalShell, SampleTag, Select, Stat, Status, Table, Td, Textarea } from "@/components/app/ui";
+import { AutoRefresh, Submit } from "@/components/app/client";
+import { ButtonLink } from "@/components/ui";
+import { cn } from "@/lib/cn";
+
+export const metadata = { title: "Manage event" };
+
+const tabs = [["overview", "Overview"], ["tickets", "Tickets"], ["gates", "Gates & staff"], ["promos", "Promo codes"], ["orders", "Orders"], ["attendance", "Live attendance"], ["announce", "Announcements"], ["danger", "Postpone / cancel"]] as const;
+type Tab = (typeof tabs)[number][0];
+
+function Op({ org, event, tab, op, children, className }: { org: string; event: string; tab: Tab; op: string; children: ReactNode; className?: string }) {
+  return (
+    <form action={eventAction} className={className}>
+      <input type="hidden" name="org" value={org} /><input type="hidden" name="event" value={event} /><input type="hidden" name="tab" value={tab} /><input type="hidden" name="op" value={op} />
+      {children}
+    </form>
+  );
+}
+
+export default async function ManageEvent({ params, searchParams }: PageProps<"/[lang]/organiser/[org]/events/[id]">) {
+  const { org: slug, id } = await params;
+  const { v, org } = await loadOrg(slug, "organiser", `/organiser/${slug}/events/${id}`);
+  const sp = await searchParams;
+  const d = await eventForOrganiser(v.id, id);
+  if (!d || d.event.organisation_id !== org.id) notFound();
+  const e = d.event;
+  const tab: Tab = tabs.find(([k]) => k === sp.tab)?.[0] ?? "overview";
+  const live = e.status === "published";
+  const att = tab === "attendance" || tab === "overview" ? await attendance(v.id, e.id) : null;
+  const base = `/organiser/${org.slug}/events/${e.id}`;
+  const typeCapacity = d.types.reduce((s, t) => s + t.capacity * t.admissions_per_ticket, 0);
+
+  return (
+    <PortalShell eyebrow={org.name} title={e.title} nav={organiserNav(org.slug, "")}
+      subtitle={<span className="flex flex-wrap items-center gap-2"><Status value={e.status} />{e.sales_paused && live && <Status value="pending" label="sales paused" />} {dateTime(e.starts_at)} · {e.venue_name}<SampleTag show={e.is_demo} /></span>}
+      actions={e.status !== "draft" && e.status !== "in_review" ? <ButtonLink href={`/event/${e.slug}`} variant="secondary" size="sm">View public page</ButtonLink> : undefined}>
+      <Flash sp={sp} />
+      {e.review_note && e.status === "draft" && <div className="mb-4"><Notice tone="warning">Review feedback: {e.review_note}</Notice></div>}
+      <nav aria-label="Event sections" className="-mx-1 mb-6 flex gap-1 overflow-x-auto pb-1">
+        {tabs.map(([k, label]) => <Link key={k} href={`${base}?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold", tab === k ? "bg-burgundy text-white" : "text-navy hover:bg-champagne")}>{label}</Link>)}
+      </nav>
+
+      {tab === "overview" && (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-4">
+            <Stat label="Tickets sold" value={e.sold} hint={`of ${e.capacity} capacity`} />
+            <Stat label="On hold at checkout" value={e.held} />
+            <Stat label="Gross sales" value={money(d.sales.gross, e.currency)} hint={`${d.sales.orders} orders`} />
+            <Stat label="Checked in" value={att ? `${att.checked_in}/${att.issued}` : "—"} />
+          </div>
+          <Card title="Status & sales">
+            {e.status === "draft" && (
+              <Op org={org.slug} event={e.id} tab="overview" op="submit" className="space-y-3">
+                <p className="text-sm text-ink-2">When your ticket types, gates and details are ready, submit the event for review. We check organiser identity and event details before tickets go on sale.</p>
+                {d.types.length === 0 && <Notice tone="warning">Add at least one ticket type first.</Notice>}
+                <Submit>Submit for review</Submit>
+              </Op>
+            )}
+            {e.status === "in_review" && <p className="text-sm text-ink-2">In review. You'll get an email when it's approved.</p>}
+            {live && (
+              <Op org={org.slug} event={e.id} tab="overview" op={e.sales_paused ? "resume" : "pause"} className="space-y-3">
+                <p className="text-sm text-ink-2">{e.sales_paused ? "Sales are paused — existing tickets stay valid." : "Tickets are on sale."}</p>
+                <Submit variant="secondary">{e.sales_paused ? "Resume sales" : "Pause sales"}</Submit>
+              </Op>
+            )}
+            {["cancelled", "postponed", "ended", "settled"].includes(e.status) && <p className="text-sm text-ink-2">This event is {e.status}.</p>}
+          </Card>
+        </div>
+      )}
+
+      {tab === "tickets" && (
+        <Card title="Ticket types">
+          {typeCapacity > e.capacity && <div className="mb-4"><Notice tone="warning">Ticket type allocations ({typeCapacity}) exceed venue capacity ({e.capacity}). Sales always stop at venue capacity.</Notice></div>}
+          <Table head={["Name", "Price", "Sold", "Held", "Allocation", "Per order", "Visibility"]} empty="No ticket types yet.">
+            {d.types.map((t) => <tr key={t.id}><Td className="font-bold">{t.name}{t.admissions_per_ticket > 1 ? ` (admits ${t.admissions_per_ticket})` : ""}</Td><Td>{t.price === 0 ? "Free" : money(t.price, e.currency)}</Td><Td>{t.sold}</Td><Td>{t.held}</Td><Td>{t.capacity}</Td><Td>{t.max_per_order}</Td><Td>{t.visibility}</Td></tr>)}
+          </Table>
+          {["draft", "in_review", "published", "postponed"].includes(e.status) && (
+            <Op org={org.slug} event={e.id} tab="tickets" op="ticket_type" className="mt-5 grid items-end gap-3 rounded-xl bg-champagne/50 p-4 sm:grid-cols-4">
+              <Field label="Name"><Input name="name" required maxLength={80} placeholder="Early bird" /></Field>
+              <Field label={`Price (${e.currency})`}><Input name="price" inputMode="decimal" required placeholder="0 for free" /></Field>
+              <Field label="Allocation"><Input type="number" name="capacity" min={1} required /></Field>
+              <Field label="Max per order"><Input type="number" name="max_per_order" min={1} max={20} defaultValue={10} /></Field>
+              <Field label="Admits"><Input type="number" name="admissions" min={1} max={20} defaultValue={1} /></Field>
+              <Field label="Visibility"><Select name="visibility"><option value="public">Public</option><option value="hidden">Hidden (link / promo only)</option></Select></Field>
+              <Field label="Description" className="sm:col-span-2"><Input name="description" maxLength={300} /></Field>
+              <Submit>Add ticket type</Submit>
+            </Op>
+          )}
+        </Card>
+      )}
+
+      {tab === "gates" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card title="Gates">
+            <ul className="mb-4 space-y-1 text-sm">{d.gates.map((g) => <li key={g.id} className="font-bold">{g.name}</li>)}{d.gates.length === 0 && <li className="text-ink-2">No gates yet.</li>}</ul>
+            <Op org={org.slug} event={e.id} tab="gates" op="gate" className="flex items-end gap-2"><Field label="Gate name"><Input name="name" required maxLength={60} /></Field><Submit>Add</Submit></Op>
+          </Card>
+          <Card title="Gate staff">
+            <ul className="mb-4 space-y-1 text-sm">{d.staff.map((s) => <li key={s.user_id}>{s.email} · {s.gate ?? "any gate"}</li>)}{d.staff.length === 0 && <li className="text-ink-2">No staff yet.</li>}</ul>
+            <Op org={org.slug} event={e.id} tab="gates" op="staff" className="grid items-end gap-2 sm:grid-cols-[1fr_auto_auto]">
+              <Field label="Email (they must have signed in once)"><Input type="email" name="email" required /></Field>
+              <Field label="Gate"><Select name="gate"><option value="">Any</option>{d.gates.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</Select></Field>
+              <Submit>Add</Submit>
+            </Op>
+          </Card>
+          <Card title="Scanner devices" className="lg:col-span-2">
+            <Table head={["Device", "Pairing code", "Paired"]} empty="Staff can scan from any phone by signing in at /scan. Register devices to track which phone scanned each ticket.">
+              {d.devices.map((x) => <tr key={x.id}><Td>{x.label}</Td><Td className="font-mono">{x.pairing_code}</Td><Td>{x.paired_at ? dateTime(x.paired_at) : "Not yet"}</Td></tr>)}
+            </Table>
+            <Op org={org.slug} event={e.id} tab="gates" op="device" className="mt-4 flex items-end gap-2"><Field label="Device label"><Input name="label" maxLength={60} placeholder="Gate A phone 1" /></Field><Submit variant="secondary">Register device</Submit></Op>
+          </Card>
+        </div>
+      )}
+
+      {tab === "promos" && (
+        <Card title="Promo codes">
+          <Table head={["Code", "Discount", "Used", "Limit"]} empty="No promo codes.">
+            {d.promos.map((p) => <tr key={p.id}><Td className="font-mono font-bold">{p.code}</Td><Td>{p.kind === "percent" ? `${p.value}%` : money(p.value, e.currency)}</Td><Td>{p.used}</Td><Td>{p.max_uses ?? "∞"}</Td></tr>)}
+          </Table>
+          <Op org={org.slug} event={e.id} tab="promos" op="promo" className="mt-5 grid items-end gap-3 sm:grid-cols-5">
+            <Field label="Code"><Input name="code" required maxLength={30} className="uppercase" /></Field>
+            <Field label="Type"><Select name="kind"><option value="percent">Percent off</option><option value="fixed">Amount off</option></Select></Field>
+            <Field label="Value"><Input name="value" inputMode="decimal" required /></Field>
+            <Field label="Max uses"><Input type="number" name="max_uses" min={1} /></Field>
+            <Submit>Create</Submit>
+          </Op>
+        </Card>
+      )}
+
+      {tab === "orders" && (
+        <Card title={`Orders · ${d.orders.length}`}>
+          <Table head={["Reference", "Buyer", "Tickets", "Total", "Status", "Placed"]} empty="No orders yet.">
+            {d.orders.map((o) => <tr key={o.id}><Td className="font-mono">{o.reference}</Td><Td>{o.buyer_name}<br /><span className="text-xs text-ink-3">{o.buyer_email}</span></Td><Td>{o.tickets}</Td><Td>{money(o.total, e.currency)}</Td><Td><Status value={o.status} /></Td><Td>{dateTime(o.created_at)}</Td></tr>)}
+          </Table>
+        </Card>
+      )}
+
+      {tab === "attendance" && att && (
+        <div className="space-y-6">
+          <AutoRefresh seconds={5} />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Stat label="Checked in" value={`${att.checked_in} / ${att.issued}`} hint={att.issued ? `${Math.round((att.checked_in / att.issued) * 100)}%` : undefined} />
+            <Stat label="Scans last minute" value={att.perMinute} />
+            <Stat label="Still to arrive" value={att.issued - att.checked_in} />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card title="By gate"><Table head={["Gate", "Admitted"]} empty="No check-ins yet.">{att.byGate.map((g) => <tr key={g.gate}><Td>{g.gate}</Td><Td>{g.n}</Td></tr>)}</Table></Card>
+            <Card title="By ticket type"><Table head={["Type", "Admitted", "Issued"]}>{att.byType.map((t) => <tr key={t.name}><Td>{t.name}</Td><Td>{t.checked_in}</Td><Td>{t.issued}</Td></tr>)}</Table></Card>
+          </div>
+          <Card title="Recent scans">
+            <Table head={["Time", "Result", "Holder", "Gate"]} empty="No scans yet.">
+              {att.recent.map((s, i) => <tr key={i}><Td>{dateTime(s.at)}</Td><Td>{s.accepted ? <Status value="accepted" /> : <Status value="rejected" label={s.reason.replace(/_/g, " ")} />}</Td><Td>{s.holder ?? "—"}</Td><Td>{s.gate ?? "—"}</Td></tr>)}
+            </Table>
+          </Card>
+        </div>
+      )}
+
+      {tab === "announce" && (
+        <Card title="Message ticket holders">
+          <Op org={org.slug} event={e.id} tab="announce" op="announce" className="space-y-3">
+            <Field label="Title"><Input name="title" required maxLength={120} /></Field>
+            <Field label="Message"><Textarea name="body" required maxLength={2000} rows={4} placeholder="Gate times, parking, weather…" /></Field>
+            <Submit>Save announcement</Submit>
+          </Op>
+          <p className="mt-2 text-xs text-ink-3">Announcements are recorded and shown to ticket holders. Email/SMS delivery runs when a messaging provider is configured.</p>
+          <ul className="mt-6 divide-y divide-line">{d.announcements.map((a) => <li key={a.id} className="py-3"><p className="font-bold">{a.title}</p><p className="text-sm text-ink-2">{a.body}</p><p className="text-xs text-ink-3">{dateTime(a.created_at)} · {a.recipients} recipients</p></li>)}</ul>
+        </Card>
+      )}
+
+      {tab === "danger" && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card title="Postpone">
+            <Op org={org.slug} event={e.id} tab="danger" op="postpone" className="space-y-3">
+              <p className="text-sm text-ink-2">Tickets stay valid. Holders can request a refund under your policy. Announce the new date afterwards.</p>
+              <Submit variant="secondary" confirm="Mark this event as postponed?">Postpone event</Submit>
+            </Op>
+          </Card>
+          <Card title="Cancel event">
+            {e.status === "cancelled" ? <p className="text-sm">This event is cancelled.</p> : (
+              <Op org={org.slug} event={e.id} tab="danger" op="cancel" className="space-y-3">
+                <p className="text-sm text-ink-2">Every ticket holder is refunded in full, including booking fees. This cannot be undone.</p>
+                <Field label={`Type “${e.title}” to confirm`}><Input name="confirm_title" required autoComplete="off" /></Field>
+                <Submit variant="danger" confirm="Cancel the event and refund everyone?">Cancel and refund all</Submit>
+              </Op>
+            )}
+          </Card>
+        </div>
+      )}
+    </PortalShell>
+  );
+}

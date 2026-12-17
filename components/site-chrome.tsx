@@ -3,7 +3,7 @@ import { cities, countries, regions } from "@/config/markets";
 import { localeMeta, localePath, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { site } from "@/config/site";
-import { Search } from "lucide-react";
+import { Search, UserRound } from "lucide-react";
 import { Ampersand, LogoBlock } from "./brand";
 import { AnnouncementBar, HeaderShell } from "./chrome-client";
 import { LanguageSuggest, MobileMenu, PreferencesButton } from "./header-client";
@@ -42,6 +42,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
     { href: L("/organise"), label: t.nav.sellTickets },
     { href: L("/locations"), label: t.nav.locations },
     { href: L("/help"), label: t.footer.help },
+    { href: "/account", label: "Sign in / My account" },
   ];
   const prefs = prefsProps(locale, t);
   return (
@@ -65,6 +66,9 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           <div className="ms-auto flex items-center gap-3 lg:ms-0">
             <Link href={L("/discover")} className="hidden h-10 w-10 items-center justify-center rounded-full hover:bg-white/10 md:inline-flex" aria-label={t.nav.search}>
               <Search className="h-6 w-6" strokeWidth={1.8} aria-hidden />
+            </Link>
+            <Link href="/account" className="hidden h-10 w-10 items-center justify-center rounded-full hover:bg-white/10 md:inline-flex" aria-label="Sign in or open your account" prefetch={false}>
+              <UserRound className="h-6 w-6" strokeWidth={1.8} aria-hidden />
             </Link>
             <div className="hidden sm:block">
               <PreferencesButton {...prefs} />

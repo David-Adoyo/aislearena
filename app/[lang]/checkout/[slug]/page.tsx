@@ -7,16 +7,45 @@ import { Breadcrumbs, Container } from "@/components/ui";
 import { availability, eventCity, getEvent, isPast } from "@/lib/data";
 import { ticketPrice } from "@/lib/fees";
 import { resolveLocale } from "@/lib/page";
+import { dbConfigured } from "@/lib/server/db";
+import { getEventBySlug } from "@/lib/server/ticketing";
+import { getViewer } from "@/lib/server/session";
+import { demoTicketTypeId } from "@/lib/demo-ids";
+import { DbCheckout } from "@/components/app/db-checkout";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false } };
 
 export default async function CheckoutPage({ params, searchParams }: PageProps<"/[lang]/checkout/[slug]">) {
   const { locale, t, L } = await resolveLocale(params);
-  const e = getEvent((await params).slug);
+  const slug = (await params).slug;
+  const sp = await searchParams;
+  if (dbConfigured) {
+    const db = await getEventBySlug(slug);
+    if (db && db.event.status === "published" && !db.event.sales_paused && db.event.ends_at > new Date()) {
+      const sel = String(Array.isArray(sp.sel) ? sp.sel[0] : sp.sel ?? "");
+      const lines = sel.split(",").flatMap((pair) => {
+        const [tid = "", q] = pair.split(":");
+        const id = /^[0-9a-f-]{36}$/.test(tid) ? tid : demoTicketTypeId(slug, tid);
+        const type = db.types.find((x) => x.id === id && x.visibility === "public");
+        const qty = Math.floor(Number(q));
+        return type && qty > 0 ? [{ type, quantity: Math.min(qty, type.max_per_order) }] : [];
+      });
+      if (lines.length === 0) redirect(L(`/event/${slug}`));
+      const v = await getViewer();
+      return (
+        <Container className="py-10">
+          <Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: db.event.title, href: L(`/event/${slug}`) }, { name: t.checkout.title }]} />
+          <h1 className="display mb-8 mt-6 text-4xl">{t.checkout.title}</h1>
+          <DbCheckout event={db.event} lines={lines} sel={sel} sp={sp} viewer={v ? { name: v.name, email: v.email } : null} />
+        </Container>
+      );
+    }
+  }
+  const e = getEvent(slug);
   if (!e) notFound();
   const eventHref = L(`/event/${e.slug}`);
   if (isPast(e) || e.status === "cancelled") redirect(eventHref);
-  const raw = (await searchParams).sel;
+  const raw = sp.sel;
   const sel = (Array.isArray(raw) ? raw[0] : raw) ?? "";
   // Re-validate the selection server-side against inventory and per-order limits.
   const lines = sel.split(",").flatMap((pair) => {

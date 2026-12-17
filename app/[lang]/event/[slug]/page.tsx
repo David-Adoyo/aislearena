@@ -15,13 +15,27 @@ import { formatEventDate, formatEventTime, isoWithOffset } from "@/lib/dates";
 import { ticketPrice } from "@/lib/fees";
 import { absoluteUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
+import { dbConfigured } from "@/lib/server/db";
+import { getEventBySlug } from "@/lib/server/ticketing";
+import { DbEventPage } from "@/components/app/db-event";
+
+/** Events created by organisers live only in the database. */
+async function dbEvent(slug: string) {
+  if (!dbConfigured || getEvent(slug)) return null;
+  const r = await getEventBySlug(slug).catch(() => null);
+  return r && ["published", "postponed", "cancelled", "ended"].includes(r.event.status) ? r : null;
+}
 
 export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/event/[slug]">): Promise<Metadata> {
   const { locale } = await resolveLocale(params);
   const e = getEvent((await params).slug);
-  if (!e) return {};
+  if (!e) {
+    const d = await dbEvent((await params).slug);
+    if (!d) return {};
+    return pageMetadata({ title: `${d.event.title} — tickets`, description: d.event.summary.slice(0, 158), path: `/event/${d.event.slug}`, locale, noindex: d.event.is_demo || d.event.status === "cancelled" });
+  }
   const { city } = eventCity(e);
   const endedLongAgo = Date.now() - new Date(e.end).getTime() > commercial.pastEventNoindexDays * 86400000;
   return pageMetadata({
@@ -33,10 +47,14 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/event/[slu
   });
 }
 
-export default async function EventPage({ params }: PageProps<"/[lang]/event/[slug]">) {
+export default async function EventPage({ params, searchParams }: PageProps<"/[lang]/event/[slug]">) {
   const { locale, t, L } = await resolveLocale(params);
   const e = getEvent((await params).slug);
-  if (!e) notFound();
+  if (!e) {
+    const d = await dbEvent((await params).slug);
+    if (!d) notFound();
+    return <DbEventPage e={d.event} types={d.types} sp={await searchParams} home={L("/")} />;
+  }
   const { city, country } = eventCity(e);
   const organiser = getOrganiser(e.organiser);
   const il = intlLocale(locale, country.code);

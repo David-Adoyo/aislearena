@@ -28,7 +28,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    const scanner = [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" }];
+    const noStore = [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    const privatePaths = ["account", "business", "organiser", "admin", "pay", "sign-in", "scan"].flatMap((a) => [`/${a}`, `/${a}/:path*`, `/:lang/${a}`, `/:lang/${a}/:path*`]);
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      ...["/scan", "/scan/:path*", "/:lang/scan", "/:lang/scan/:path*"].map((source) => ({ source, headers: scanner })),
+      ...privatePaths.map((source) => ({ source, headers: noStore })),
+    ];
   },
 };
 
