@@ -19,14 +19,13 @@ import { listVendors, withSponsoredVendors } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 import { cn } from "@/lib/cn";
+import { occasionPhotos, photos } from "@/config/photos";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { locale, t } = await resolveLocale(params);
   return { ...pageMetadata({ title: t.meta.homeTitle, description: t.meta.homeDescription, path: "/", locale }), title: { absolute: t.meta.homeTitle } };
 }
 
-/** Generated editorial photography (Figma AI). Everything else falls back to brand plates. */
-const occasionPhotos: Record<string, string> = { wedding: "/photos/hero-wedding.jpg", corporate: "/photos/conference.jpg", conference: "/photos/conference.jpg" };
 
 /** A cluster of three overlapping app-style icon tiles. */
 function IconCluster({ icons }: { icons: LucideIcon[] }) {
@@ -63,24 +62,24 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   const products = [
     { key: "plan", title: t.home.ctaPlan, sub: x.planSub, body: x.planBody, href: L("/plan"), cta: x.start, media: photo("/photos/planner.jpg", "(min-width: 1024px) 25vw, 50vw") },
-    { key: "hire", title: t.nav.services, sub: x.hireSub, body: x.hireBody, href: L("/discover?type=services"), cta: x.browse, media: <Plate motif="bloom" tone="gold" seed="hire-card" className="absolute inset-0" /> },
-    { key: "venues", title: t.nav.venues, sub: x.venuesSub, body: x.venuesBody, href: L("/venues"), cta: x.browse, media: <Plate motif="arch" tone="ink" seed="venue-card" className="absolute inset-0" /> },
+    { key: "hire", title: t.nav.services, sub: x.hireSub, body: x.hireBody, href: L("/discover?type=services"), cta: x.browse, media: photo(photos.photographer.src, "(min-width: 1024px) 25vw, 50vw") },
+    { key: "venues", title: t.nav.venues, sub: x.venuesSub, body: x.venuesBody, href: L("/venues"), cta: x.browse, media: photo(photos.venueHall.src, "(min-width: 1024px) 25vw, 50vw") },
     { key: "tickets", title: t.nav.events, sub: x.ticketsSub, body: x.ticketsCardBody, href: L("/events"), cta: x.sell, media: photo("/photos/conference.jpg", "(min-width: 1024px) 25vw, 50vw") },
   ];
 
   const wide = "(min-width: 1024px) 760px, 90vw";
   const highlights: { title: string; icon: LucideIcon; media: React.ReactNode }[] = [
     { title: x.h1, icon: Scale, media: photo("/photos/planner.jpg", wide, "opacity-80") },
-    { title: x.h2, icon: Wallet, media: <Plate motif="ring" tone="charcoal" seed="hl-pay" className="absolute inset-0" /> },
-    { title: x.h3, icon: WifiOff, media: photo("/photos/conference.jpg", wide, "opacity-80") },
-    { title: x.h4, icon: Armchair, media: <Plate motif="star" tone="gold" seed="hl-seats" className="absolute inset-0" /> },
-    { title: x.h5, icon: LayoutDashboard, media: photo("/photos/hero-wedding.jpg", wide, "opacity-80") },
+    { title: x.h2, icon: Wallet, media: photo(photos.chef.src, wide, "opacity-80") },
+    { title: x.h3, icon: WifiOff, media: photo(photos.festival.src, wide, "opacity-80") },
+    { title: x.h4, icon: Armchair, media: photo(photos.venueHall.src, wide, "opacity-80") },
+    { title: x.h5, icon: LayoutDashboard, media: photo(photos.florist.src, wide, "opacity-80") },
   ];
 
   const third = "(min-width: 1024px) 33vw, 100vw";
   const paths = [
     { title: t.how.planners, media: photo("/photos/hero-wedding.jpg", third), cost: x.plannerCost, tools: x.plannerTools, pay: x.plannerPay, best: x.plannerBest, primary: { href: L("/plan"), label: x.start } },
-    { title: t.how.vendors, media: photo("/photos/planner.jpg", third), cost: x.proCost, tools: x.proTools, pay: x.proPay, best: x.proBest, primary: { href: L("/become-a-vendor"), label: t.home.joinVendor } },
+    { title: t.how.vendors, media: photo(photos.photographer.src, third), cost: x.proCost, tools: x.proTools, pay: x.proPay, best: x.proBest, primary: { href: L("/become-a-vendor"), label: t.home.joinVendor } },
     { title: t.how.organisers, media: photo("/photos/conference.jpg", third), cost: x.orgCost, tools: x.orgTools, pay: x.orgPay, best: x.orgBest, primary: { href: L("/organise"), label: t.home.joinOrganiser } },
   ];
 
@@ -250,7 +249,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-apricot">{t.home.ctaPlan} <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden /></span>
                 </div>
                 <div className="relative min-h-[220px] overflow-hidden">
-                  <Plate photo={occasionPhotos[o.slug]} motif={o.motif} tone={(["charcoal", "ink"] as const)[i % 2]} seed={o.slug} sizes="(min-width: 1024px) 380px, 90vw" className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04]" />
+                  <Plate photo={occasionPhotos[o.slug]?.src} motif={o.motif} tone={(["charcoal", "ink"] as const)[i % 2]} seed={o.slug} sizes="(min-width: 1024px) 380px, 90vw" className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04]" />
                 </div>
               </Link>
             ))}
@@ -317,7 +316,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <div className="mt-8"><ButtonLink href={L("/events")} variant="gold" size="sm">{t.home.ctaEvents}</ButtonLink></div>
             </div>
             <div className="relative min-h-[300px]">
-              <Image src="/photos/planner.jpg" alt="An event planner arranging flowers on a long reception table" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+              <Image src={photos.festival.src} alt={photos.festival.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[50%_30%]" />
             </div>
           </div>
         </Container>

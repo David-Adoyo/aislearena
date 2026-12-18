@@ -33,11 +33,19 @@ build is approximated visually, not measured.
 - `.photo-fade`: navy bottom gradient for text over photos
 
 ## Photography
-Generated with Figma AI (model `gemini-3.1-flash-image`) as photorealistic, candid shots of
-people. Files are in `public/photos/`. Generated people are not real individuals and must never
-be presented as real vendors, customers or reviews. Cards without a photo fall back to brand
-"plates" (`components/plate.tsx`); pass `photo="/photos/…"` to `Plate` to use an image.
+Generated with Figma AI as photorealistic, candid shots of people (`gemini-3.1-flash-image` for the
+first three, `gpt-image-2.5-flare` for the rest). Files are in `public/photos/` and listed with alt
+text in `config/photos.ts`. Generated people are not real individuals and must never be presented
+as real vendors, customers or reviews.
 
-Wanted next (Figma credits ran out; Canva's generator returned errors): a festival crowd, a
-wedding photographer at work, catering, a floral installation, a DJ, a traditional ceremony, a
-venue hall, a rooftop terrace, a private dinner, and a birthday.
+In use: hero wedding, planner, conference, festival, wedding photographer, chef, florist, DJ,
+birthday and venue hall. Where they appear:
+- Homepage hero, product cards, highlight carousel, occasion cards and "Choose your path".
+- Category pages (`categoryPhotos`) and occasion cards (`occasionPhotos`).
+- Sample listings only: a sample vendor or event without its own photo borrows its category's or
+  event type's photo (`categoryPhotos`, `eventTypePhoto()`). Real listings show only their own
+  uploads and otherwise fall back to brand plates (`components/plate.tsx`).
+
+Every result was checked at full size and anything that looked illustrated was discarded. Still
+wanted (each came out illustrated after three tries): a traditional ceremony, a private dinner
+party and a rooftop terrace.

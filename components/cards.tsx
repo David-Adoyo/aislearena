@@ -9,6 +9,7 @@ import { availability, eventCity, lowestPrice, vendorCity } from "@/lib/data";
 import { formatEventDate, formatEventTime } from "@/lib/dates";
 import { ticketPrice } from "@/lib/fees";
 import { formatMoney } from "@/lib/money";
+import { categoryPhotos, eventTypePhoto } from "@/config/photos";
 import { Plate } from "./plate";
 import { Badge } from "./ui";
 
@@ -23,8 +24,9 @@ export function VendorCard({ vendor, locale, t }: { vendor: Vendor; locale: Loca
   const href = localePath(locale, `/vendors/${vendor.slug}`);
   return (
     <article className={`group ${cardFrame} aspect-[4/5]`}>
-      {vendor.cover
-        ? <Image src={vendor.cover.src} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className={`absolute inset-0 object-cover ${zoom}`} />
+      {/* Sample listings borrow the category's editorial photo; real listings show only their own. */}
+      {(vendor.cover ?? (vendor.isDemo ? categoryPhotos[vendor.category] : undefined))
+        ? <Image src={(vendor.cover ?? categoryPhotos[vendor.category])!.src} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className={`absolute inset-0 object-cover ${zoom}`} />
         : <Plate motif={vendor.motif} tone={vendor.tone} seed={vendor.slug} className={`absolute inset-0 ${zoom}`} />}
       <div className="photo-fade absolute inset-0" aria-hidden />
       {(vendor.isDemo || vendor.sponsored) && (
@@ -66,8 +68,8 @@ export function EventCard({ event, locale, t, size = "md" }: { event: PublicEven
   const fewLeft = !soldOut && event.ticketTypes.some((tt) => availability(tt) === "few_left");
   return (
     <article className={`group ${cardFrame} ${size === "lg" ? "aspect-[16/10]" : "aspect-[4/5]"}`}>
-      {event.cover
-        ? <Image src={event.cover.src} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className={`absolute inset-0 object-cover ${zoom}`} />
+      {(event.cover ?? (event.isDemo ? eventTypePhoto(event.type, event.slug) : undefined))
+        ? <Image src={(event.cover ?? eventTypePhoto(event.type, event.slug))!.src} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className={`absolute inset-0 object-cover ${zoom}`} />
         : <Plate motif={event.motif} tone={event.tone} seed={event.slug} className={`absolute inset-0 ${zoom}`} />}
       <div className="photo-fade absolute inset-0" aria-hidden />
       <div className="absolute start-5 top-5 flex flex-wrap gap-2">
