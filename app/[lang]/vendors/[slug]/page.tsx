@@ -9,6 +9,7 @@ import { EnquiryForm } from "@/components/forms";
 import { dbConfigured } from "@/lib/server/db";
 import { JsonLd } from "@/components/json-ld";
 import { Plate } from "@/components/plate";
+import { slotPhoto } from "@/config/photos";
 import { Gallery } from "@/components/gallery";
 import { Badge, Breadcrumbs, ButtonLink, Container } from "@/components/ui";
 import { getVendor, vendorCity, vendorPhotos } from "@/lib/data";
@@ -68,7 +69,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
         {v.isDemo && <p className="mt-6 rounded-[var(--radius-md)] border border-dashed border-gold-text/50 bg-champagne/60 p-3 text-sm text-gold-text">{t.common.sampleNotice}</p>}
       </Container>
       <Container className="mt-6">
-        {photos.length > 0 ? <Gallery photos={photos} /> : <Plate motif={v.motif} tone={v.tone} seed={v.slug} label={v.name} className="aspect-[16/9] rounded-[var(--radius-xl)] sm:aspect-[21/8]" />}
+        {photos.length > 0 ? <Gallery photos={photos} /> : <Plate photo={v.isDemo ? slotPhoto(`vendor.${v.slug}`)?.src : undefined} sizes="(min-width: 1024px) 66vw, 100vw" priority motif={v.motif} tone={v.tone} seed={v.slug} label={v.name} className="aspect-[16/9] rounded-[var(--radius-xl)] sm:aspect-[21/8]" />}
       </Container>
       <Container className="grid gap-12 py-12 lg:grid-cols-[1fr_420px]">
         <div>

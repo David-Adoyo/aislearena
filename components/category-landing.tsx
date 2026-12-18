@@ -6,7 +6,7 @@ import { fill, type Dictionary } from "@/i18n";
 import { localePath, type Locale } from "@/i18n/config";
 import { VendorCard } from "./cards";
 import { JsonLd } from "./json-ld";
-import { categoryPhotos } from "@/config/photos";
+import { slotPhoto } from "@/config/photos";
 import { Plate } from "./plate";
 import { Breadcrumbs, ButtonLink, Container, EmptyState, Section } from "./ui";
 import { listVendors, withSponsoredVendors } from "@/lib/data";
@@ -47,7 +47,7 @@ export async function CategoryLanding({ category, city, locale, t, indexable }: 
               </p>
             )}
           </div>
-          <Plate photo={categoryPhotos[category.slug]?.src} label={categoryPhotos[category.slug]?.alt} sizes="(min-width: 1024px) 40vw, 1px" motif={group.motif} tone={city ? "terracotta" : "charcoal"} seed={category.slug + (city?.slug ?? "")} className="hidden aspect-[4/3] rounded-[var(--radius-xl)] lg:block" />
+          <Plate photo={slotPhoto(`category.${category.slug}`)?.src} label={slotPhoto(`category.${category.slug}`)?.alt} sizes="(min-width: 1024px) 40vw, 1px" motif={group.motif} tone={city ? "terracotta" : "charcoal"} seed={category.slug + (city?.slug ?? "")} className="hidden aspect-[4/3] rounded-[var(--radius-xl)] lg:block" />
         </Container>
       </header>
 

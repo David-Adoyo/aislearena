@@ -54,7 +54,7 @@ export const en = {
   home: {
     eyebrow: "From the aisle to the arena",
     title: "Make Every Moment Unforgettable.",
-    subtitle: "Discover exceptional event professionals, beautiful venues and unforgettable experiences. Plan, book and celebrate in one place — wherever in the world you are.",
+    subtitle: "Discover exceptional event professionals, beautiful venues and unforgettable experiences. Plan, book and celebrate in one place — anywhere in Kenya.",
     ctaPlan: "Plan your event",
     ctaServices: "Explore services",
     ctaEvents: "Discover events",

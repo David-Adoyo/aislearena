@@ -21,7 +21,7 @@ export const pt: Dictionary = {
   home: {
     eyebrow: "Do altar à arena",
     title: "Torne cada momento inesquecível.",
-    subtitle: "Descubra profissionais excecionais, espaços deslumbrantes e experiências inesquecíveis. Planeie, reserve e celebre num só lugar — onde quer que esteja.",
+    subtitle: "Descubra profissionais excecionais, espaços deslumbrantes e experiências inesquecíveis. Planeie, reserve e celebre num só lugar — em qualquer lugar do Quénia.",
     ctaPlan: "Planeie o seu evento", ctaServices: "Ver serviços", ctaEvents: "Descobrir eventos",
     tabPlan: "Planear", tabHire: "Contratar", tabEvents: "Eventos",
     fieldWhat: "O que está a planear?", fieldWhere: "Onde?", fieldWhen: "Quando?", fieldGuests: "Convidados", fieldService: "Que serviço?", fieldKind: "Que tipo?",

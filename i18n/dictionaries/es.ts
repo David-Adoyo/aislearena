@@ -21,7 +21,7 @@ export const es: Dictionary = {
   home: {
     eyebrow: "Del altar a la arena",
     title: "Haz que cada momento sea inolvidable.",
-    subtitle: "Descubre profesionales excepcionales, lugares preciosos y experiencias inolvidables. Organiza, reserva y celebra en un solo lugar — estés donde estés.",
+    subtitle: "Descubre profesionales excepcionales, lugares preciosos y experiencias inolvidables. Organiza, reserva y celebra en un solo lugar — en cualquier lugar de Kenia.",
     ctaPlan: "Organiza tu evento", ctaServices: "Ver servicios", ctaEvents: "Descubrir eventos",
     tabPlan: "Organizar", tabHire: "Contratar", tabEvents: "Eventos",
     fieldWhat: "¿Qué estás organizando?", fieldWhere: "¿Dónde?", fieldWhen: "¿Cuándo?", fieldGuests: "Invitados", fieldService: "¿Qué servicio?", fieldKind: "¿Qué tipo?",

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCity } from "@/config/markets";
 import { EventCard } from "@/components/cards";
 import { Plate } from "@/components/plate";
+import { slotPhoto } from "@/config/photos";
 import { Badge, Breadcrumbs, Container } from "@/components/ui";
 import { getOrganiser, listEvents } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
@@ -24,7 +25,7 @@ export default async function OrganiserPage({ params }: PageProps<"/[lang]/organ
     <Container className="py-8">
       <Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.events, href: L("/events") }, { name: o.name }]} />
       <div className="mt-8 flex flex-col gap-8 sm:flex-row sm:items-center">
-        <Plate motif={o.motif} tone={o.tone} seed={o.slug} className="h-32 w-32 shrink-0 rounded-full" />
+        <Plate photo={o.isDemo ? slotPhoto(`organiser.${o.slug}`)?.src : undefined} sizes="128px" motif={o.motif} tone={o.tone} seed={o.slug} className="h-32 w-32 shrink-0 rounded-full" />
         <div>
           <div className="flex gap-2">{o.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}<Badge>{t.common.verifiedPending}</Badge></div>
           <h1 className="display mt-3 text-4xl sm:text-5xl">{o.name}</h1>

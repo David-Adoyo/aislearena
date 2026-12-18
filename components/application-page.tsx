@@ -5,6 +5,7 @@ import type { Dictionary } from "@/i18n";
 import { localePath, type Locale } from "@/i18n/config";
 import { ApplicationForm } from "./forms";
 import { Plate } from "./plate";
+import { slotPhoto } from "@/config/photos";
 import { Breadcrumbs, Container } from "./ui";
 
 export function ApplicationPage({ kind, locale, t, title, lead, points }: { kind: "vendor" | "organiser"; locale: Locale; t: Dictionary; title: string; lead: string; points: string[] }) {
@@ -20,7 +21,7 @@ export function ApplicationPage({ kind, locale, t, title, lead, points }: { kind
           <ul className="mt-10 space-y-4">
             {points.map((p) => <li key={p} className="flex gap-3 text-[1.02rem]"><Check className="mt-1 h-5 w-5 shrink-0 text-olive" aria-hidden />{p}</li>)}
           </ul>
-          <Plate motif={kind === "vendor" ? "lens" : "note"} tone={kind === "vendor" ? "olive" : "charcoal"} seed={kind} className="mt-12 hidden aspect-[16/9] rounded-[var(--radius-xl)] lg:block" />
+          <Plate photo={slotPhoto(`apply.${kind}`)?.src} sizes="(min-width: 1024px) 40vw, 1px" motif={kind === "vendor" ? "lens" : "note"} tone={kind === "vendor" ? "olive" : "charcoal"} seed={kind} className="mt-12 hidden aspect-[16/9] rounded-[var(--radius-xl)] lg:block" />
         </div>
         <div className="h-fit rounded-[var(--radius-xl)] border border-sand bg-white p-6 sm:p-8" lang="en">
           <h2 className="display text-2xl">Apply in two minutes</h2>

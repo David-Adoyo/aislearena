@@ -33,19 +33,29 @@ build is approximated visually, not measured.
 - `.photo-fade`: navy bottom gradient for text over photos
 
 ## Photography
-Generated with Figma AI as photorealistic, candid shots of people (`gemini-3.1-flash-image` for the
-first three, `gpt-image-2.5-flare` for the rest). Files are in `public/photos/` and listed with alt
-text in `config/photos.ts`. Generated people are not real individuals and must never be presented
-as real vendors, customers or reviews.
+Generated with Figma AI (`gpt-image-2.5-flare`, prompts written like a camera JPEG: one close
+subject, named camera and lens, "no illustration, no CGI"). Generated people are not real
+individuals and must never be presented as real vendors, customers or reviews.
 
-In use: hero wedding, planner, conference, festival, wedding photographer, chef, florist, DJ,
-birthday and venue hall. Where they appear:
-- Homepage hero, product cards, highlight carousel, occasion cards and "Choose your path".
-- Category pages (`categoryPhotos`) and occasion cards (`occasionPhotos`).
-- Sample listings only: a sample vendor or event without its own photo borrows its category's or
-  event type's photo (`categoryPhotos`, `eventTypePhoto()`). Real listings show only their own
-  uploads and otherwise fall back to brand plates (`components/plate.tsx`).
+**Rule: one photo, one place.** `config/photos.ts` maps each *slot* to its own file — a page
+section (`home.hero`) or one thing on the site (`occasion.<slug>`, `category.<slug>`,
+`vendor.<slug>`, `event.<slug>`, `guide.<slug>`, `city.<slug>`, `organiser.<slug>`,
+`how.<role>`, `apply.<kind>`). A thing shows the same photo on its card and its own page, but no
+file is shared between slots; `tests/photos.test.ts` fails if one is. A slot without a photo
+shows a plain brand panel with a small camera mark — never drawn artwork. Real listings show only
+their owners' uploads.
 
-Every result was checked at full size and anything that looked illustrated was discarded. Still
-wanted (each came out illustrated after three tries): a traditional ceremony, a private dinner
-party and a rooftop terrace.
+Every file was checked at full size; anything that looked illustrated was discarded.
+
+### Slots still waiting for a photo
+- Homepage: `home.tickets`, `home.highlight.compare`, `home.highlight.pay`,
+  `home.highlight.offline`, `home.highlight.seating`, `home.highlight.dashboard`,
+  `home.path.planners`, `home.path.professionals`, `home.path.organisers`.
+- Occasions: traditional-ceremony, corporate, conference, baby-shower, graduation, private-dinner.
+- Events: sample-diani-beach-festival, sample-nairobi-climate-summit, sample-benga-night-kisumu,
+  sample-mombasa-swahili-food-fest.
+- Categories (all 25): wedding-planners, event-planners, corporate-event-planners, wedding-venues, conference-venues, party-venues, wedding-photographers, event-photographers, videographers, photo-booths, caterers, wedding-caterers, private-chefs, decorators, florists, lighting-designers, djs, mcs, live-bands, sound-and-lighting, tent-and-furniture-hire, cake-designers, makeup-artists, event-security, guest-transport.
+- Guides (4), towns (nairobi, mombasa, kisumu, nakuru, naivasha, eldoret, diani, nanyuki),
+  organisers (sample-nairobi-sound-society, sample-coast-live, sample-summit-collective,
+  sample-lakeside-arts), `how.planners`, `how.vendors`, `how.organisers`, `apply.vendor`,
+  `apply.organiser`.

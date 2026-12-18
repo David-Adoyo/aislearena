@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRightLeft, ArrowUpRight, Armchair, BadgeCheck, Building2, CalendarHeart, Camera, LayoutDashboard, ListChecks,
-  Music, QrCode, Scale, Sparkles, Ticket, Users, Wallet, WifiOff,
+  Music, QrCode, Scale, Sparkles, Ticket, Users, Wallet, WifiOff, Heart, Cake, Briefcase, Presentation, Baby,
+  GraduationCap, UtensilsCrossed, PartyPopper,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { categories } from "@/config/categories";
@@ -19,7 +20,7 @@ import { listVendors, withSponsoredVendors } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 import { cn } from "@/lib/cn";
-import { occasionPhotos, photos } from "@/config/photos";
+import { slotPhoto } from "@/config/photos";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { locale, t } = await resolveLocale(params);
@@ -50,7 +51,16 @@ function PathRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const photo = (src: string, sizes: string, extra = "") => <Image src={src} alt="" fill sizes={sizes} className={cn("object-cover", extra)} />;
+const occasionIcons: Record<string, LucideIcon> = {
+  wedding: Heart, "traditional-ceremony": Users, birthday: Cake, corporate: Briefcase,
+  conference: Presentation, "baby-shower": Baby, graduation: GraduationCap, "private-dinner": UtensilsCrossed,
+};
+
+/** A section's own photo, or a plain brand panel until it has one (config/photos.ts). */
+const photo = (slot: string, sizes: string, extra = "") => {
+  const ph = slotPhoto(slot);
+  return ph ? <Image src={ph.src} alt="" fill sizes={sizes} className={cn("object-cover", extra)} /> : <Plate motif="spark" className="absolute inset-0" />;
+};
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { locale, t, L } = await resolveLocale(params);
@@ -59,26 +69,26 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const showcase = cities;
 
   const products = [
-    { key: "plan", title: t.home.ctaPlan, sub: x.planSub, body: x.planBody, href: L("/plan"), cta: x.start, media: photo("/photos/planner.jpg", "(min-width: 1024px) 25vw, 50vw") },
-    { key: "hire", title: t.nav.services, sub: x.hireSub, body: x.hireBody, href: L("/discover?type=services"), cta: x.browse, media: photo(photos.photographer.src, "(min-width: 1024px) 25vw, 50vw") },
-    { key: "venues", title: t.nav.venues, sub: x.venuesSub, body: x.venuesBody, href: L("/venues"), cta: x.browse, media: photo(photos.venueHall.src, "(min-width: 1024px) 25vw, 50vw") },
-    { key: "tickets", title: t.nav.events, sub: x.ticketsSub, body: x.ticketsCardBody, href: L("/events"), cta: x.sell, media: photo("/photos/conference.jpg", "(min-width: 1024px) 25vw, 50vw") },
+    { key: "plan", title: t.home.ctaPlan, sub: x.planSub, body: x.planBody, href: L("/plan"), cta: x.start, media: photo("home.plan", "(min-width: 1024px) 25vw, 50vw") },
+    { key: "hire", title: t.nav.services, sub: x.hireSub, body: x.hireBody, href: L("/discover?type=services"), cta: x.browse, media: photo("home.hire", "(min-width: 1024px) 25vw, 50vw") },
+    { key: "venues", title: t.nav.venues, sub: x.venuesSub, body: x.venuesBody, href: L("/venues"), cta: x.browse, media: photo("home.venues", "(min-width: 1024px) 25vw, 50vw") },
+    { key: "tickets", title: t.nav.events, sub: x.ticketsSub, body: x.ticketsCardBody, href: L("/events"), cta: x.sell, media: photo("home.tickets", "(min-width: 1024px) 25vw, 50vw") },
   ];
 
   const wide = "(min-width: 1024px) 760px, 90vw";
   const highlights: { title: string; icon: LucideIcon; media: React.ReactNode }[] = [
-    { title: x.h1, icon: Scale, media: photo("/photos/planner.jpg", wide, "opacity-80") },
-    { title: x.h2, icon: Wallet, media: photo(photos.chef.src, wide, "opacity-80") },
-    { title: x.h3, icon: WifiOff, media: photo(photos.festival.src, wide, "opacity-80") },
-    { title: x.h4, icon: Armchair, media: photo(photos.venueHall.src, wide, "opacity-80") },
-    { title: x.h5, icon: LayoutDashboard, media: photo(photos.florist.src, wide, "opacity-80") },
+    { title: x.h1, icon: Scale, media: photo("home.highlight.compare", wide, "opacity-80") },
+    { title: x.h2, icon: Wallet, media: photo("home.highlight.pay", wide, "opacity-80") },
+    { title: x.h3, icon: WifiOff, media: photo("home.highlight.offline", wide, "opacity-80") },
+    { title: x.h4, icon: Armchair, media: photo("home.highlight.seating", wide, "opacity-80") },
+    { title: x.h5, icon: LayoutDashboard, media: photo("home.highlight.dashboard", wide, "opacity-80") },
   ];
 
   const third = "(min-width: 1024px) 33vw, 100vw";
   const paths = [
-    { title: t.how.planners, media: photo("/photos/hero-wedding.jpg", third), cost: x.plannerCost, tools: x.plannerTools, pay: x.plannerPay, best: x.plannerBest, primary: { href: L("/plan"), label: x.start } },
-    { title: t.how.vendors, media: photo(photos.photographer.src, third), cost: x.proCost, tools: x.proTools, pay: x.proPay, best: x.proBest, primary: { href: L("/become-a-vendor"), label: t.home.joinVendor } },
-    { title: t.how.organisers, media: photo("/photos/conference.jpg", third), cost: x.orgCost, tools: x.orgTools, pay: x.orgPay, best: x.orgBest, primary: { href: L("/organise"), label: t.home.joinOrganiser } },
+    { title: t.how.planners, media: photo("home.path.planners", third), cost: x.plannerCost, tools: x.plannerTools, pay: x.plannerPay, best: x.plannerBest, primary: { href: L("/plan"), label: x.start } },
+    { title: t.how.vendors, media: photo("home.path.professionals", third), cost: x.proCost, tools: x.proTools, pay: x.proPay, best: x.proBest, primary: { href: L("/become-a-vendor"), label: t.home.joinVendor } },
+    { title: t.how.organisers, media: photo("home.path.organisers", third), cost: x.orgCost, tools: x.orgTools, pay: x.orgPay, best: x.orgBest, primary: { href: L("/organise"), label: t.home.joinOrganiser } },
   ];
 
   const pocketChips: [LucideIcon, string][] = [[QrCode, x.chipQr], [ArrowRightLeft, x.chipTransfer], [WifiOff, x.chipOffline]];
@@ -94,7 +104,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </h1>
           <div className="glow reveal reveal-2 relative mt-10 overflow-hidden rounded-[28px] sm:mt-14 sm:rounded-[36px]">
             <div className="relative aspect-[4/5] sm:aspect-[16/9]">
-              <Image src="/photos/hero-wedding.jpg" alt="Guests raising a toast at a candlelit garden wedding reception" fill priority sizes="(min-width: 1120px) 1120px, 100vw" className="object-cover" />
+              <Image src={slotPhoto("home.hero")!.src} alt={slotPhoto("home.hero")!.alt} fill priority sizes="(min-width: 1120px) 1120px, 100vw" className="object-cover" />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgba(7,13,34,0.55)_65%,rgba(7,13,34,0.92))]" aria-hidden />
               <div className="absolute inset-x-0 bottom-0 max-w-xl p-6 sm:p-10">
                 <h2 className="display text-[1.6rem] leading-[1.15] sm:text-[2.1rem]">{x.introTitle}</h2>
@@ -134,7 +144,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </div>
             </div>
             <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] ring-1 ring-white/10">
-              <Image src="/photos/conference.jpg" alt="A speaker on stage in front of a conference audience" fill sizes="(min-width: 1024px) 520px, 100vw" className="object-cover" />
+              <Image src={slotPhoto("home.sell")!.src} alt={slotPhoto("home.sell")!.alt} fill sizes="(min-width: 1024px) 520px, 100vw" className="object-cover" />
               <div className="absolute bottom-4 start-4 flex items-center gap-2 rounded-full bg-night/80 px-3 py-1.5 text-xs backdrop-blur">
                 <QrCode className="h-4 w-4 text-apricot" aria-hidden /> {x.chipQr}
               </div>
@@ -229,7 +239,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {occasions.slice(0, 6).map((o) => (
               <li key={o.slug}>
                 <Link href={L(`/plan?occasion=${o.slug}`)} className="flex h-[88px] w-[104px] flex-col items-center justify-center gap-2 rounded-[18px] bg-night/70 text-xs ring-1 ring-white/10 backdrop-blur transition-colors hover:bg-navy-2">
-                  <Plate motif={o.motif} tone="charcoal" seed={`pill-${o.slug}`} className="h-8 w-8 rounded-[9px]" />
+                  {(() => { const Icon = occasionIcons[o.slug] ?? PartyPopper; return <Icon className="h-6 w-6 text-apricot" strokeWidth={1.5} aria-hidden />; })()}
                   <span className="line-clamp-1 px-1">{o.name[locale]}</span>
                 </Link>
               </li>
@@ -247,7 +257,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-apricot">{t.home.ctaPlan} <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden /></span>
                 </div>
                 <div className="relative min-h-[220px] overflow-hidden">
-                  <Plate photo={occasionPhotos[o.slug]?.src} motif={o.motif} tone={(["charcoal", "ink"] as const)[i % 2]} seed={o.slug} sizes="(min-width: 1024px) 380px, 90vw" className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04]" />
+                  <Plate photo={slotPhoto(`occasion.${o.slug}`)?.src} motif={o.motif} tone={(["charcoal", "ink"] as const)[i % 2]} seed={o.slug} sizes="(min-width: 1024px) 380px, 90vw" className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04]" />
                 </div>
               </Link>
             ))}
@@ -264,11 +274,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div className="mt-7"><ButtonLink href={L("/discover?type=services")} variant="secondary" size="sm"><Building2 className="h-4 w-4" aria-hidden />{x.marketCta}</ButtonLink></div>
         </Container>
         <Container className="relative mt-14 max-w-[1120px]">
-          <div className="pointer-events-none absolute inset-0 hidden xl:block" aria-hidden>
-            {([["-start-20 top-6 -rotate-12", "ring"], ["-start-28 top-60 rotate-[10deg]", "bloom"], ["-end-20 top-12 rotate-12", "note"], ["-end-28 top-72 -rotate-6", "cake"]] as const).map(([pos, motif]) => (
-              <Plate key={pos} motif={motif} tone="charcoal" seed={pos} className={cn("absolute h-16 w-16 rounded-[18px] opacity-80 shadow-xl blur-[1px]", pos)} />
-            ))}
-          </div>
           <div className="relative rounded-[32px] bg-white p-2 shadow-[0_40px_100px_-30px_rgba(7,13,34,0.45)] ring-1 ring-navy/10">
             <div className="on-dark rounded-[26px] bg-night p-5 text-start text-white sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -314,7 +319,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <div className="mt-8"><ButtonLink href={L("/events")} variant="gold" size="sm">{t.home.ctaEvents}</ButtonLink></div>
             </div>
             <div className="relative min-h-[300px]">
-              <Image src={photos.festival.src} alt={photos.festival.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[50%_30%]" />
+              <Image src={slotPhoto("home.pocket")!.src} alt={slotPhoto("home.pocket")!.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[50%_30%]" />
             </div>
           </div>
         </Container>
@@ -363,7 +368,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                     <p className="text-xs text-apricot">{g.kicker} · {g.readMinutes} min</p>
                     <p className="mt-2 font-medium leading-snug">{g.title}</p>
                   </div>
-                  {i % 2 === 0 && <Plate motif={g.motif} tone={g.tone} seed={g.slug} className="aspect-[4/3]" />}
+                  <Plate photo={slotPhoto(`guide.${g.slug}`)?.src} sizes="300px" motif={g.motif} tone={g.tone} className="aspect-[4/3]" />
                 </Link>
               </li>
             ))}

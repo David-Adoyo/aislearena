@@ -8,6 +8,7 @@ import { locales } from "@/i18n/config";
 import { EventCard, VendorCard } from "@/components/cards";
 import { JsonLd } from "@/components/json-ld";
 import { Plate } from "@/components/plate";
+import { slotPhoto } from "@/config/photos";
 import { Breadcrumbs, Container, Section, TextLink } from "@/components/ui";
 import { listEvents, listVendors } from "@/lib/data";
 import { breadcrumbLd, pageMetadata } from "@/lib/seo";
@@ -61,7 +62,7 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
               <div className="col-span-2 sm:col-span-1"><dt className="text-ink-3">{t.locations.payments}</dt><dd className="mt-1 font-semibold">{country.payments.join(" · ")}</dd><dd className="mt-1 text-xs text-ink-3">{t.locations.paymentsNote}</dd></div>
             </dl>
           </div>
-          <Plate motif="arch" tone="terracotta" seed={city.slug} className="hidden aspect-[4/5] rounded-t-[240px] rounded-b-[var(--radius-xl)] lg:block" />
+          <Plate photo={slotPhoto(`city.${city.slug}`)?.src} label={slotPhoto(`city.${city.slug}`)?.alt} sizes="(min-width: 1024px) 40vw, 1px" motif="arch" tone="charcoal" className="hidden aspect-[4/5] rounded-t-[240px] rounded-b-[var(--radius-xl)] lg:block" />
         </Container>
       </header>
 

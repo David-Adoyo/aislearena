@@ -7,6 +7,7 @@ import { getGuide, guides, type Block } from "@/content/guides";
 import { locales } from "@/i18n/config";
 import { JsonLd } from "@/components/json-ld";
 import { Plate } from "@/components/plate";
+import { slotPhoto } from "@/config/photos";
 import { Breadcrumbs, ButtonLink, Container } from "@/components/ui";
 import { formatLongDate } from "@/lib/dates";
 import { articleLd, breadcrumbLd, pageMetadata } from "@/lib/seo";
@@ -52,7 +53,7 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/guides/[s
           <p className="mt-5 text-lg text-ink-2">{g.description}</p>
           <p className="mt-4 text-sm text-ink-3">Aisle &amp; Arena Editorial · Updated <time dateTime={g.updated}>{formatLongDate(g.updated)}</time> · {g.readMinutes} min read</p>
         </header>
-        <Plate motif={g.motif} tone={g.tone} seed={g.slug} className="mx-auto mt-10 aspect-[21/9] max-w-5xl rounded-[var(--radius-xl)]" />
+        <Plate photo={slotPhoto(`guide.${g.slug}`)?.src} sizes="(min-width: 1024px) 1024px, 100vw" priority motif={g.motif} tone={g.tone} seed={g.slug} className="mx-auto mt-10 aspect-[21/9] max-w-5xl rounded-[var(--radius-xl)]" />
       </Container>
       <Container className="py-14">
         <div className="prose-editorial mx-auto">{g.body.map(render)}</div>

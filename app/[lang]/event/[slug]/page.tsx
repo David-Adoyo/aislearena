@@ -8,6 +8,7 @@ import { EventCard, intlLocale } from "@/components/cards";
 import { JsonLd } from "@/components/json-ld";
 import { AddToCalendar, ShareButton } from "@/components/misc-client";
 import { Plate } from "@/components/plate";
+import { slotPhoto } from "@/config/photos";
 import { Gallery } from "@/components/gallery";
 import { TicketPanel } from "@/components/ticket-panel";
 import { Badge, Breadcrumbs, Container } from "@/components/ui";
@@ -112,7 +113,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
 
       <Container className="mt-6 grid gap-10 lg:grid-cols-[1fr_420px] lg:gap-14">
         <div>
-          {photos.length > 0 ? <Gallery photos={photos} /> : <Plate motif={e.motif} tone={e.tone} seed={e.slug} label={e.title} className="aspect-[16/10] rounded-[var(--radius-xl)]" />}
+          {photos.length > 0 ? <Gallery photos={photos} /> : <Plate photo={e.isDemo ? slotPhoto(`event.${e.slug}`)?.src : undefined} sizes="(min-width: 1024px) 66vw, 100vw" priority motif={e.motif} tone={e.tone} seed={e.slug} label={e.title} className="aspect-[16/10] rounded-[var(--radius-xl)]" />}
           <div className="mt-8 flex flex-wrap gap-2">
             {e.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
             {type && <Badge>{type.name[locale]}</Badge>}

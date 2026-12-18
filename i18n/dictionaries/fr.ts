@@ -21,7 +21,7 @@ export const fr: Dictionary = {
   home: {
     eyebrow: "De l'autel à l'arène",
     title: "Rendez chaque moment inoubliable.",
-    subtitle: "Découvrez des prestataires d'exception, des lieux magnifiques et des expériences inoubliables. Organisez, réservez et célébrez au même endroit — où que vous soyez dans le monde.",
+    subtitle: "Découvrez des prestataires d'exception, des lieux magnifiques et des expériences inoubliables. Organisez, réservez et célébrez au même endroit — partout au Kenya.",
     ctaPlan: "Organiser mon événement", ctaServices: "Voir les prestataires", ctaEvents: "Découvrir les événements",
     tabPlan: "Organiser", tabHire: "Réserver", tabEvents: "Événements",
     fieldWhat: "Que préparez-vous ?", fieldWhere: "Où ?", fieldWhen: "Quand ?", fieldGuests: "Invités", fieldService: "Quel prestataire ?", fieldKind: "Quel type ?",

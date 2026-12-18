@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plate } from "@/components/plate";
+import { slotPhoto } from "@/config/photos";
 import { Breadcrumbs, ButtonLink, Container, PageHero, Section } from "@/components/ui";
 import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
@@ -22,7 +23,7 @@ export default async function HowPage({ params }: PageProps<"/[lang]/how-it-work
       {rows.map((r, i) => (
         <Section key={r.key} tone={i % 2 ? "champagne" : "ivory"} labelledBy={r.key}>
           <Container className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:items-center">
-            <Plate motif={r.motif} tone={r.tone} seed={r.key} className="aspect-[4/3] rounded-[var(--radius-xl)]" />
+            <Plate photo={slotPhoto(`how.${r.key}`)?.src} sizes="(min-width: 1024px) 40vw, 100vw" motif={r.motif} tone={r.tone} seed={r.key} className="aspect-[4/3] rounded-[var(--radius-xl)]" />
             <div>
               <h2 id={r.key} className="display text-4xl">{r.title}</h2>
               <ol className="mt-8 space-y-7">

@@ -21,7 +21,7 @@ export const sw: Dictionary = {
   home: {
     eyebrow: "Kutoka madhabahuni hadi uwanjani",
     title: "Fanya kila wakati usisahaulike.",
-    subtitle: "Gundua wataalamu bora wa matukio, kumbi maridadi na uzoefu usiosahaulika. Panga, weka nafasi na sherehekea mahali pamoja — popote ulipo duniani.",
+    subtitle: "Gundua wataalamu bora wa matukio, kumbi maridadi na uzoefu usiosahaulika. Panga, weka nafasi na sherehekea mahali pamoja — popote ulipo Kenya.",
     ctaPlan: "Panga tukio lako", ctaServices: "Gundua huduma", ctaEvents: "Gundua matukio",
     tabPlan: "Panga", tabHire: "Ajiri", tabEvents: "Matukio",
     fieldWhat: "Unapanga nini?", fieldWhere: "Wapi?", fieldWhen: "Lini?", fieldGuests: "Wageni", fieldService: "Huduma gani?", fieldKind: "Aina gani?",
