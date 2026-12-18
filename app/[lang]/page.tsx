@@ -56,9 +56,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { locale, t, L } = await resolveLocale(params);
   const x = t.landing;
   const vendors = (await withSponsoredVendors(await listVendors(), "home")).slice(0, 4);
-  const showcase = ["nairobi", "lagos", "london", "dubai", "new-york", "mumbai", "paris", "sao-paulo", "cape-town", "singapore", "toronto", "accra"]
-    .map((s) => cities.find((c) => c.slug === s))
-    .filter((c): c is (typeof cities)[number] => Boolean(c));
+  const showcase = cities;
 
   const products = [
     { key: "plan", title: t.home.ctaPlan, sub: x.planSub, body: x.planBody, href: L("/plan"), cta: x.start, media: photo("/photos/planner.jpg", "(min-width: 1024px) 25vw, 50vw") },

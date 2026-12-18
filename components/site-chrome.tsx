@@ -89,9 +89,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
 
 export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   const L = (p: string) => localePath(locale, p);
-  const popular = ["nairobi", "lagos", "london", "dubai", "new-york", "mumbai", "cape-town", "paris", "sao-paulo", "singapore", "toronto", "accra"]
-    .map((s) => cities.find((c) => c.slug === s)!)
-    .filter(Boolean);
+  const popular = cities;
   const cols: { title: string; links: { href: string; label: string }[] }[] = [
     {
       title: t.footer.explore,

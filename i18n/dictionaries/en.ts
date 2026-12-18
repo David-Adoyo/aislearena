@@ -1,6 +1,6 @@
 export const en = {
   meta: {
-    homeTitle: "Aisle & Arena — Plan events, hire professionals & buy tickets worldwide",
+    homeTitle: "Aisle & Arena — Plan events, hire professionals & buy tickets in Kenya",
     homeDescription: "Plan weddings, birthdays and corporate events, compare quotations from event professionals and buy tickets to concerts, festivals and conferences — in your city, your language and your currency.",
   },
   nav: {
@@ -80,8 +80,8 @@ export const en = {
     eventsLead: "Concerts, festivals, conferences and culture — with all-in prices shown from the start.",
     nearYou: "Near you",
     allMarkets: "Everywhere",
-    globalTitle: "Celebrations without borders",
-    globalLead: "Local professionals, local currencies, local ways to pay — in cities across five continents.",
+    globalTitle: "Made for Kenyan celebrations",
+    globalLead: "Local professionals, prices in shillings and M-Pesa at checkout — in Nairobi, Mombasa, Kisumu and beyond.",
     howTitle: "How it works",
     trustTitle: "Trust you can see",
     guidesTitle: "Plan smarter",
@@ -163,7 +163,7 @@ export const en = {
     h4: "Reserved seating with live seat maps and holds.",
     h5: "One shared workspace for the checklist, budget and guest list.",
     celebrateTitle: "Whatever you're celebrating, host it beautifully.",
-    celebrateLead: "Local professionals, local currencies and local ways to pay, in cities on five continents.",
+    celebrateLead: "Local professionals, prices in shillings and M-Pesa at checkout, in towns and cities across Kenya.",
     marketEyebrow: "Marketplace",
     marketTitle: "A marketplace for every celebration.",
     marketLead: "Venues, photographers, caterers, planners and more. One enquiry reaches several, and the quotes come back side by side.",
@@ -196,7 +196,7 @@ export const en = {
     closing: "Because every celebration deserves to be unforgettable, wherever you are.",
   },
   footer: {
-    tagline: "The global platform to plan celebrations, hire event professionals and sell tickets.",
+    tagline: "Kenya's platform to plan celebrations, hire event professionals and sell tickets.",
     explore: "Explore",
     business: "For business",
     company: "Company",
@@ -316,7 +316,7 @@ export const en = {
   },
   locations: {
     title: "Cities",
-    lead: "Event professionals, venues and experiences in cities across five continents.",
+    lead: "Event professionals, venues and experiences in towns and cities across Kenya.",
     currency: "Currency",
     timezone: "Time zone",
     payments: "Ways to pay at checkout",

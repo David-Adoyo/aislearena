@@ -200,8 +200,8 @@ describe("notifications and messaging", () => {
 describe("planning assistant (grounded)", () => {
   const listings = [
     { id: "l1", name: "Venue A", category: "wedding-venues", city: "nairobi", serviceAreas: ["nairobi"], fromPrice: 30_000_000, currency: "KES", capacity: 300, verified: false, href: "/v/a" },
-    { id: "l2", name: "DJ B", category: "djs", city: "lagos", serviceAreas: ["lagos"], fromPrice: 100, currency: "NGN", capacity: null, verified: false, href: "/v/b" },
-    { id: "l3", name: "Big Venue Lisbon", category: "wedding-venues", city: "lisbon", serviceAreas: ["lisbon"], fromPrice: 900_000, currency: "EUR", capacity: 500, verified: false, href: "/v/c" },
+    { id: "l2", name: "DJ B", category: "djs", city: "mombasa", serviceAreas: ["mombasa"], fromPrice: 100, currency: "KES", capacity: null, verified: false, href: "/v/b" },
+    { id: "l3", name: "Big Venue Kisumu", category: "wedding-venues", city: "kisumu", serviceAreas: ["kisumu"], fromPrice: 900_000, currency: "KES", capacity: 500, verified: false, href: "/v/c" },
   ];
   it("parses a free-text brief", () => {
     const p = parsePrompt("Wedding in Nairobi, 250 guests, KSh 2.5 million", [{ slug: "nairobi", name: "Nairobi" }]);

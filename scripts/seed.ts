@@ -13,6 +13,7 @@
  */
 import { createHash } from "node:crypto";
 import { Client } from "pg";
+import { ManagementApiClient } from "./mgmt-client";
 import { getCity } from "@/config/markets";
 import { demoEvents, demoOrganisers } from "@/content/demo-events";
 import { demoVendors } from "@/content/demo-vendors";
@@ -34,7 +35,9 @@ const accounts = {
 
 async function main() {
   if (process.env.APP_ENVIRONMENT === "production") throw new Error("Refusing to seed demo data in production");
-  const db = new Client({ connectionString: process.env.DATABASE_URL ?? "postgres://postgres@127.0.0.1:54322/aisle_arena" });
+  // SUPABASE_PROJECT_REF=<ref> seeds through the Supabase Management API instead of a direct connection.
+  const ref = process.env.SUPABASE_PROJECT_REF;
+  const db = ref ? new ManagementApiClient(ref) : new Client({ connectionString: process.env.DATABASE_URL ?? "postgres://postgres@127.0.0.1:54322/aisle_arena" });
   await db.connect();
   await db.query("begin");
   const q = (sql: string, p: unknown[] = []) => db.query(sql, p);

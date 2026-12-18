@@ -2,7 +2,7 @@ import type { Dictionary } from "./en";
 
 export const sw: Dictionary = {
   meta: {
-    homeTitle: "Aisle & Arena — Panga matukio, ajiri wataalamu na nunua tiketi duniani kote",
+    homeTitle: "Aisle & Arena — Panga matukio, ajiri wataalamu na nunua tiketi Kenya",
     homeDescription: "Panga harusi, siku za kuzaliwa na matukio ya kampuni, linganisha nukuu za bei za wataalamu wa matukio na nunua tiketi za matamasha, tamasha na makongamano — katika mji wako, lugha yako na sarafu yako.",
   },
   nav: {
@@ -37,8 +37,8 @@ export const sw: Dictionary = {
     eventsTitle: "Matukio na uzoefu yajayo",
     eventsLead: "Matamasha, tamasha, makongamano na utamaduni — bei kamili ikionyeshwa tangu mwanzo.",
     nearYou: "Karibu nawe", allMarkets: "Kila mahali",
-    globalTitle: "Sherehe bila mipaka",
-    globalLead: "Wataalamu wa ndani, sarafu za ndani na njia za malipo za ndani — katika miji ya mabara matano.",
+    globalTitle: "Imetengenezwa kwa sherehe za Kenya",
+    globalLead: "Wataalamu wa ndani, bei kwa shilingi na M-Pesa wakati wa kulipa — Nairobi, Mombasa, Kisumu na kwingineko.",
     howTitle: "Jinsi inavyofanya kazi", trustTitle: "Uaminifu unaoonekana",
     guidesTitle: "Panga kwa busara", guidesLead: "Miongozo ya vitendo na ya kweli kutoka kwa watu wanaoendesha matukio kama kazi.",
     joinTitle: "Kuza biashara yako ya matukio",
@@ -101,7 +101,7 @@ export const sw: Dictionary = {
     h4: "Viti maalum na ramani za moja kwa moja.",
     h5: "Eneo la pamoja la orodha ya kazi, bajeti na wageni.",
     celebrateTitle: "Chochote unachosherehekea, kiandae kwa uzuri.",
-    celebrateLead: "Wataalamu wa ndani, sarafu za ndani na njia za malipo za ndani, katika miji ya mabara matano.",
+    celebrateLead: "Wataalamu wa ndani, bei kwa shilingi na M-Pesa, katika miji na miji midogo kote Kenya.",
     marketEyebrow: "Soko",
     marketTitle: "Soko la kila sherehe.",
     marketLead: "Kumbi, wapiga picha, wapishi, wapangaji na zaidi. Ombi moja linawafikia kadhaa na nukuu zinarudi bega kwa bega.",
@@ -134,7 +134,7 @@ export const sw: Dictionary = {
     closing: "Kwa sababu kila sherehe inastahili kukumbukwa, popote ulipo.",
   },
   footer: {
-    tagline: "Jukwaa la kimataifa la kupanga sherehe, kuajiri wataalamu wa matukio na kuuza tiketi.",
+    tagline: "Jukwaa la Kenya la kupanga sherehe, kuajiri wataalamu wa matukio na kuuza tiketi.",
     explore: "Gundua", business: "Kwa biashara", company: "Kampuni", cities: "Miji maarufu", legal: "Kisheria",
     rights: "Haki zote zimehifadhiwa.", howItWorks: "Jinsi inavyofanya kazi", trust: "Uaminifu na usalama", pricing: "Bei", help: "Kituo cha msaada",
     terms: "Masharti", privacy: "Faragha", cookies: "Vidakuzi", refunds: "Sera ya kurejesha pesa", inspiration: "Mawazo",
@@ -176,7 +176,7 @@ export const sw: Dictionary = {
     guidance: "Migawanyo hii ni mwanzo unaotokana na mazoea ya kawaida, si sheria. Ibadilishe kulingana na vipaumbele vyako.", saved: "Imehifadhiwa kwenye kifaa hiki",
   },
   locations: {
-    title: "Miji", lead: "Wataalamu wa matukio, kumbi na uzoefu katika miji ya mabara matano.", currency: "Sarafu", timezone: "Saa za eneo",
+    title: "Miji", lead: "Wataalamu wa matukio, kumbi na uzoefu katika miji ya Kenya.", currency: "Sarafu", timezone: "Saa za eneo",
     payments: "Njia za malipo", paymentsNote: "Upatikanaji huthibitishwa wakati wa kulipa.",
     servicesIn: "Huduma {city}", eventsIn: "Matukio {city}", venuesIn: "Kumbi {city}", knownFor: "Unajulikana kwa",
   },

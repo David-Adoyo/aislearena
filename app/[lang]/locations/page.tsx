@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { citiesInRegion, cityCountry, regions } from "@/config/markets";
+import { citiesInRegion, cityCountry, countries, regions } from "@/config/markets";
 import { JsonLd } from "@/components/json-ld";
 import { Breadcrumbs, Container, PageHero } from "@/components/ui";
 import { itemListLd, pageMetadata } from "@/lib/seo";
@@ -21,7 +21,7 @@ export default async function LocationsPage({ params }: PageProps<"/[lang]/locat
       <Container className="space-y-16 py-14">
         {regions.map((r) => (
           <section key={r.id} aria-labelledby={`r-${r.id}`}>
-            <h2 id={`r-${r.id}`} className="display border-b border-sand pb-4 text-3xl">{t.regions[r.id]}</h2>
+            <h2 id={`r-${r.id}`} className="display border-b border-sand pb-4 text-3xl">{countries.filter((c) => c.region === r.id).map((c) => c.name).join(", ")}</h2>
             <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {citiesInRegion(r.id).map((c) => (
                 <li key={c.slug}>

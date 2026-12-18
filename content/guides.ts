@@ -30,7 +30,7 @@ export const guides: Guide[] = [
   {
     slug: "wedding-planning-timeline",
     title: "The 12-month wedding planning timeline",
-    description: "A month-by-month wedding planning checklist that works in any country — from setting a budget to the final run-of-show.",
+    description: "A month-by-month wedding planning checklist for Kenyan couples — from setting a budget to the final run-of-show.",
     kicker: "Weddings",
     published: "2026-12-01",
     updated: "2026-12-17",
