@@ -82,10 +82,10 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
           <h1 className="display mt-2 text-[2.4rem] leading-tight sm:text-[3.2rem]">{v.name}</h1>
           <p className="mt-3 text-lg text-ink-2">{v.tagline}</p>
           <dl className="mt-6 grid gap-4 border-y border-sand py-6 text-sm sm:grid-cols-2">
-            <div className="flex gap-3"><MapPin className="h-4 w-4 text-ink-3" aria-hidden /><div><dt className="sr-only">{t.vendor.serviceAreas}</dt><dd>{city.name}, {country.name} · {v.serviceAreas.map((s) => getCity(s)?.name).join(", ")}</dd></div></div>
-            {v.responseTime && <div className="flex gap-3"><Clock className="h-4 w-4 text-ink-3" aria-hidden /><div><dt className="sr-only">{t.vendor.responseTime}</dt><dd>{v.responseTime}</dd></div></div>}
-            <div className="flex gap-3"><Globe2 className="h-4 w-4 text-ink-3" aria-hidden /><div><dt className="sr-only">{t.vendor.languages}</dt><dd>{v.languages.join(" · ")}</dd></div></div>
-            {v.venue && <div className="flex gap-3"><Users className="h-4 w-4 text-ink-3" aria-hidden /><div><dt className="sr-only">{t.vendor.capacity}</dt><dd>{v.venue.seated} {t.vendor.seated} · {v.venue.standing} {t.vendor.standing}</dd></div></div>}
+            <div><dt className="sr-only">{t.vendor.serviceAreas}</dt><dd className="relative ps-7"><MapPin className="absolute start-0 top-0.5 h-4 w-4 text-ink-3" aria-hidden />{city.name}, {country.name} · {v.serviceAreas.map((s) => getCity(s)?.name).join(", ")}</dd></div>
+            {v.responseTime && <div><dt className="sr-only">{t.vendor.responseTime}</dt><dd className="relative ps-7"><Clock className="absolute start-0 top-0.5 h-4 w-4 text-ink-3" aria-hidden />{v.responseTime}</dd></div>}
+            <div><dt className="sr-only">{t.vendor.languages}</dt><dd className="relative ps-7"><Globe2 className="absolute start-0 top-0.5 h-4 w-4 text-ink-3" aria-hidden />{v.languages.join(" · ")}</dd></div>
+            {v.venue && <div><dt className="sr-only">{t.vendor.capacity}</dt><dd className="relative ps-7"><Users className="absolute start-0 top-0.5 h-4 w-4 text-ink-3" aria-hidden />{v.venue.seated} {t.vendor.seated} · {v.venue.standing} {t.vendor.standing}</dd></div>}
           </dl>
 
           <section className="mt-10" aria-labelledby="about"><h2 id="about" className="display text-3xl">{t.vendor.about}</h2><p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-2">{v.about}</p>

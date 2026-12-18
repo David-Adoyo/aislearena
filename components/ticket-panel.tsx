@@ -57,7 +57,7 @@ export function TicketPanel({ tickets, currency, intlLocale, checkoutHref, label
           const q = qty[t.id] ?? 0;
           const out = t.state === "sold_out" || disabled;
           return (
-            <li key={t.id} className={cn("flex items-center gap-4 py-4", out && "opacity-60")}>
+            <li key={t.id} className={cn("flex items-center gap-4 py-4", out && "[&_p]:text-ink-2")}>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{t.name}</p>
                 {t.description && <p className="text-sm text-ink-3">{t.description}</p>}

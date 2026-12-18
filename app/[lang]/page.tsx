@@ -41,7 +41,7 @@ function SplitIntro({ id, title, accent, lead, link }: { id: string; title: stri
   return (
     <div className="grid gap-8 md:grid-cols-2 md:gap-16">
       <h2 id={id} className="display text-[2.4rem] text-navy sm:text-[3.4rem] lg:text-[4rem]">
-        {title}{accent && <> <em className="not-italic text-navy/45">{accent}</em></>}
+        {title}{accent && <> <em className="not-italic text-navy/60">{accent}</em></>}
       </h2>
       <div className="md:pt-3">
         <p className="max-w-lg text-[1.05rem] leading-relaxed text-ink-2 sm:text-lg">{lead}</p>

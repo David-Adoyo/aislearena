@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -25,10 +26,13 @@ const KEY = "aa_announce_v1";
 /** Small floating card in the corner, closable and remembered. */
 export function PromoCard({ text, cta, href, close }: { text: string; cta: string; href: string; close: string }) {
   const [hidden, setHidden] = useState(true);
+  const pathname = usePathname();
+  // Homepage only: on inner pages it would cover ticket and quote buttons.
+  const isHome = /^\/(?:[a-z]{2})?\/?$/.test(pathname ?? "");
   useEffect(() => {
     setHidden(localStorage.getItem(KEY) === "1");
   }, []);
-  if (hidden) return null;
+  if (hidden || !isHome) return null;
   const dismiss = () => { localStorage.setItem(KEY, "1"); setHidden(true); };
   return (
     <aside className="fixed bottom-4 start-4 sm:start-auto sm:end-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-[24px] bg-white p-5 text-navy shadow-[0_24px_70px_-10px_rgba(7,13,34,0.45)] ring-1 ring-navy/10">

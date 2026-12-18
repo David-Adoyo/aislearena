@@ -1,0 +1,55 @@
+# Launch checklist (Kenya)
+
+Status on 18 December 2026. "Owner" means it needs a decision, an account or a
+signature from the business; "Build" means it is code work.
+
+## 1. Accounts and keys (owner)
+
+| Item | Why it blocks launch | Where it goes |
+|---|---|---|
+| Domain (e.g. aisleandarena.com or .co.ke) | Canonical URLs, sitemap, email sending domain | Vercel project → Domains; `NEXT_PUBLIC_SITE_URL` |
+| Vercel Pro plan | Hobby is for non-commercial use only; ticket sales are commercial. Pro also allows the 5-minute sweep cron | Vercel billing; then set the cron in `vercel.json` to `*/5 * * * *` |
+| Supabase Pro plan | Free projects pause after a week without traffic and have no point-in-time backups | Supabase billing |
+| M-Pesa Daraja go-live | Real mobile-money payments | Safaricom shortcode + keys in Vercel env (`docs/env.md`) |
+| Card provider (Paystack or Pesapal) | Card payments only run in test mode | Account, then provider wiring (Build) |
+| Resend API key + verified sending domain | Sign-in codes are shown on screen instead of emailed | `RESEND_API_KEY`, `EMAIL_FROM`, `LEADS_INBOX` |
+| Africa's Talking account | Phone sign-in codes and SMS notices | `AT_USERNAME`, `AT_API_KEY` |
+| Google OAuth client | "Continue with Google" | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Contact inbox and real social profiles | Shown on the site and in search data | `config/site.ts` |
+
+## 2. Business and legal (owner)
+
+- Confirm fees: 12% commission, 6% ticket fee, founding vendors 8% for 6 months.
+- Lawyer review of Terms, Privacy (Kenya Data Protection Act 2019), Cookies and Refund policy.
+- Register with the Office of the Data Protection Commissioner if required.
+- Tax adviser: VAT registration, withholding, KRA eTIMS invoicing (tax rules are switched off until then).
+- Operational settings in `platform_settings`: hold times, payout holds, transfer cut-off, review window.
+- Onboard founding vendors and the first organisers, so the site has real listings.
+
+## 3. Content (owner + build)
+
+- Logo and favicon redesign (Canva allowance resets 1 January 2027; a vector version can be drawn now).
+- Remaining photos: scheduled with Figma for 19 December (list in `docs/design.md`).
+- Languages: for a Kenya launch, decide whether to keep French, Spanish, Portuguese and Arabic. English and Swahili cover the market; the signed-in screens, help, guides and legal pages are English-only today.
+
+## 4. Switch to production (build, once 1 and 2 are done)
+
+1. Set `NEXT_PUBLIC_DEMO_CONTENT=off` (sample listings disappear) and `APP_ENV=production`.
+2. Set `TICKET_SIGNING_PRIVATE_KEY` for production, rotate `SESSION_SECRET` and `CRON_SECRET`.
+3. Point payments at live Daraja and the card provider; run one real KSh 10 ticket purchase and refund.
+4. Delete the test order, booking and payout request left by the end-to-end run.
+5. Submit the sitemap in Google Search Console; add the verification variables.
+6. Remove `SUPABASE_DB_PASSWORD` and `SUPABASE_ACCESS_TOKEN` from the Claude Default environment.
+
+## 5. Checks done
+
+- Unit tests (64), database tests (25 when a database is available), two end-to-end journeys on the live site.
+- Accessibility: axe (WCAG 2.1 AA) on 18 public pages, no violations.
+- Security: database functions locked to the server role; CSP, HSTS and other headers set.
+
+## 6. Checks still to run
+
+- Load test of ticket checkout (k6) before the first big on-sale.
+- Backup restore drill on Supabase Pro.
+- Lighthouse performance budget on mobile.
+- Nonce-based CSP (today scripts are allowed inline; switching makes every page dynamic, so it is a trade-off).

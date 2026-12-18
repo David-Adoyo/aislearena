@@ -1,15 +1,16 @@
 # Backlog
 
-Done since the first release: database, auth, portals, payments sandbox and Daraja provider, ledger, ticketing, scanner, refunds, payouts, reconciliation, admin, planning assistant (see `docs/stage-report.md`).
+Built: database, auth (email, phone, Google, staff two-step), portals, payments sandbox and
+Daraja provider, ledger, ticketing, offline scanner, reserved seating, refunds, payouts,
+reconciliation, admin, plans and sponsored placements, media uploads, map, planning
+assistant, Supabase and Vercel deployment. See `docs/stage-report.md`.
 
-- Hosted Supabase project and Vercel Preview; scheduler for `/api/cron/sweep`.
-- Live Daraja test transactions; choose and integrate a card PSP; M-Pesa B2C for payouts.
-- Phone OTP and Google sign-in; MFA for staff.
-- Offline mode in the scanner (pack download, local verification, sync with conflict resolution); reserved seating.
-- Public catalogue from the database (vendors, venues, events) instead of sample content files.
-- Media uploads for listings and events; map view.
-- Free/Pro plans and billing; sponsored placements with labels.
-- Translate portal screens, help, guides and legal into all locales.
-- pgTAP role matrix; k6 load tests; axe accessibility checks in E2E; Lighthouse CI budgets.
+Launch blockers and owner decisions are in `docs/launch-checklist.md`.
+
+Still to build:
+- Card provider integration once one is chosen; M-Pesa B2C for payouts.
+- Translations of signed-in screens, help, guides and legal (or narrow to English and Swahili).
+- k6 load tests, Lighthouse CI budgets, pgTAP role matrix.
 - Nonce-based CSP (currently `'unsafe-inline'`).
-- Per-vendor and per-category OG images; RTL-capable OG fonts.
+- AI model behind the planning assistant (rules-based today).
+- Per-vendor and per-category share images; Arabic-capable share-image fonts.
