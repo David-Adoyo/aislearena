@@ -52,22 +52,15 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
       </a>
       <PromoCard text={t.nav.announce} cta={t.nav.announceCta} href={L("/become-a-vendor")} close={t.nav.close} />
       <HeaderShell>
-        <Container className="flex h-14 items-center gap-6">
-          <Link href={L("/")} className="shrink-0 lg:w-56" aria-label={`${site.name} — ${t.common.home}`}>
+        <Container className="flex h-[72px] items-center gap-6">
+          <Link href={L("/")} className="shrink-0" aria-label={`${site.name} — ${t.common.home}`}>
             <LogoBlock />
           </Link>
-          <nav aria-label="Primary" className="hidden flex-1 items-center justify-center gap-1 lg:flex">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} className="rounded-full px-3.5 py-1.5 text-[0.84rem] text-white/80 transition-colors hover:bg-white/10 hover:text-white">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="ms-auto flex items-center justify-end gap-1.5 lg:ms-0 lg:w-56">
-            <Link href={L("/discover")} className="hidden h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white md:inline-flex" aria-label={t.nav.search}>
+          <div className="ms-auto flex items-center justify-end gap-1.5">
+            <Link href={L("/discover")} className="hidden h-9 w-9 items-center justify-center rounded-full text-navy/80 hover:bg-mist hover:text-navy md:inline-flex" aria-label={t.nav.search}>
               <Search className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
             </Link>
-            <Link href="/account" className="hidden h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white md:inline-flex" aria-label="Sign in or open your account" prefetch={false}>
+            <Link href="/account" className="hidden h-9 w-9 items-center justify-center rounded-full text-navy/80 hover:bg-mist hover:text-navy md:inline-flex" aria-label="Sign in or open your account" prefetch={false}>
               <UserRound className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
             </Link>
             <div className="hidden sm:block">
@@ -76,7 +69,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             <Link href={L("/events")} className={buttonClass("gold", "sm")}>
               {t.nav.tickets}
             </Link>
-            <MobileMenu links={links} secondary={secondary} labels={prefs.labels}>
+            <MobileMenu links={links} secondary={secondary} labels={prefs.labels} brand={t.nav.menu}>
               <PreferencesButton {...prefs} />
             </MobileMenu>
           </div>
@@ -127,15 +120,16 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
     { href: L("/legal/refunds"), label: t.footer.refunds },
   ] }]);
   return (
-    <footer className="bg-apricot text-navy">
-      <Container className="max-w-[1120px] pb-12 pt-20 sm:pt-24">
+    <footer className="bg-white px-3 pb-3 text-navy sm:px-5 sm:pb-5">
+      <div className="rounded-[30px] bg-apricot sm:rounded-[40px]">
+      <Container className="pb-10 pt-16 sm:pt-20">
         <div className="grid gap-10 md:grid-cols-2">
           <Ampersand className="h-12 w-auto" />
-          <p className="display text-[1.7rem] leading-[1.2] sm:text-[2rem]">{t.footer.tagline}</p>
+          <p className="display text-[1.9rem] leading-[1.15] sm:text-[2.4rem]">{t.footer.tagline}</p>
         </div>
         <div className="mt-28 grid gap-12 lg:grid-cols-[1.3fr_2fr] sm:mt-40">
           <div>
-            <h2 className="text-sm font-semibold">{t.home.newsletterTitle}</h2>
+            <h2 className="eyebrow !text-navy">{t.home.newsletterTitle}</h2>
             <p className="mb-5 mt-2 max-w-xs text-sm leading-relaxed text-navy/75">{t.home.newsletterLead}</p>
             <div className="max-w-sm"><NewsletterForm labels={{ email: t.home.emailLabel, subscribe: t.home.subscribe, done: t.home.subscribed }} /></div>
             <div className="mt-8 grid max-w-sm grid-cols-3 gap-x-4 gap-y-2 text-sm">
@@ -147,7 +141,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
             {social.map((c) => (
               <div key={c.title}>
-                <h2 className="mb-4 text-sm font-semibold">{c.title}</h2>
+                <h2 className="eyebrow mb-4 !text-navy">{c.title}</h2>
                 <ul className="space-y-3 text-sm">
                   {c.links.map((l) => (
                     <li key={l.href}>
@@ -159,7 +153,8 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
             ))}
           </div>
         </div>
-        <div className="mt-16 flex flex-col gap-4 border-t border-navy/15 pt-8 text-xs text-navy/75 md:flex-row md:items-center md:justify-between">
+        <p aria-hidden className="display mt-20 select-none whitespace-nowrap text-[13vw] leading-[0.9] tracking-[-0.03em] sm:mt-28 xl:text-[11.5rem]">{site.name}</p>
+        <div className="mt-10 flex flex-col gap-4 border-t border-navy/15 pt-8 text-xs text-navy/75 md:flex-row md:items-center md:justify-between">
           <span>© {new Date().getUTCFullYear()} {site.name}. {t.footer.rights}</span>
           <nav aria-label={t.nav.language} className="flex flex-wrap gap-x-4 gap-y-1">
             {locales.map((l) => (
@@ -170,6 +165,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           </nav>
         </div>
       </Container>
+      </div>
     </footer>
   );
 }

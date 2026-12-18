@@ -5,7 +5,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-/** Thin, sticky midnight bar on every page (Umbrel-style): logo left, links centred, actions right. */
+/** Sticky white bar (Kümmerlein-style): logo left, a few actions and the menu pill right. */
 export function HeaderShell({ children }: { children: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -15,7 +15,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className={cn("on-dark sticky top-0 z-40 w-full border-b text-white backdrop-blur-xl transition-colors duration-300", scrolled ? "border-white/10 bg-night/85" : "border-transparent bg-night")}>
+    <header className={cn("sticky top-0 z-40 w-full border-b bg-white/90 text-navy backdrop-blur-xl transition-colors duration-300", scrolled ? "border-navy/10" : "border-transparent")}>
       {children}
     </header>
   );
@@ -31,7 +31,7 @@ export function PromoCard({ text, cta, href, close }: { text: string; cta: strin
   if (hidden) return null;
   const dismiss = () => { localStorage.setItem(KEY, "1"); setHidden(true); };
   return (
-    <aside className="fixed bottom-4 start-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-[24px] bg-white p-5 text-navy shadow-[0_24px_70px_-10px_rgba(7,13,34,0.45)] ring-1 ring-navy/10">
+    <aside className="fixed bottom-4 start-4 sm:start-auto sm:end-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-[24px] bg-white p-5 text-navy shadow-[0_24px_70px_-10px_rgba(7,13,34,0.45)] ring-1 ring-navy/10">
       <button type="button" onClick={dismiss} className="absolute end-3 top-3 rounded-full p-1.5 text-navy/50 hover:bg-navy/5 hover:text-navy" aria-label={close}>
         <X className="h-4 w-4" aria-hidden />
       </button>

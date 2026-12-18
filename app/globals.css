@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Aisle & Arena design tokens. Two colours on a near-white ground (#FFFEFD):
+ * Aisle & Arena design tokens. Bright white ground (#FFFFFF), editorial layout after the
+ * Kümmerlein reference: light serif headings, small monospace labels, soft grey panels.
+ * Two brand colours on white:
  * midnight navy (#0E1A3B) and apricot (#FECD8C), used interchangeably — navy bands with
  * apricot accents, apricot bands with navy text. Every tint below is derived from those two.
  * Legacy token names are kept so every page re-skins from here:
@@ -11,7 +13,9 @@
  * Success/warning/error stay as functional status colours (never decoration).
  */
 @theme {
-  --color-page: #fffefd;
+  --color-page: #ffffff;
+  --color-mist: #f3f3ef;
+  --color-mist-2: #e8e8e2;
   --color-apricot: #fecd8c;
   --color-apricot-2: #fdbd68;
   --color-ivory: #ffffff;
@@ -35,14 +39,15 @@
   --color-night: #070d22;
   --color-night-2: #0b1430;
 
-  --font-display: var(--font-heading), var(--font-rubik-ar), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-rubik-ar), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: var(--font-body), var(--font-rubik-ar), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-script: var(--font-script), Georgia, serif;
 
   --radius-sm: 6px;
   --radius-md: 12px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
+  --radius-lg: 30px;
+  --radius-xl: 40px;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -82,9 +87,10 @@
 @layer components {
   .display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
-    font-weight: 500;
+    letter-spacing: -0.012em;
+    font-weight: 400;
     font-style: normal;
+    line-height: 1.04;
   }
   html[lang="ar"] .display {
     letter-spacing: 0;
@@ -102,10 +108,38 @@
     font-style: normal;
   }
   .eyebrow {
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--color-ink-3);
   }
+  /* "● LINK TEXT" — small monospace uppercase link with a leading dot (Kümmerlein style). */
+  .dot-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .dot-link::before {
+    content: "";
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 999px;
+    background: currentColor;
+    flex: none;
+  }
+  html[lang="ar"] .dot-link, html[lang="ar"] .eyebrow { font-family: var(--font-sans); letter-spacing: 0; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee { animation: marquee 60s linear infinite; }
+  .marquee-rev { animation: marquee 70s linear infinite reverse; }
+  @media (prefers-reduced-motion: reduce) { .marquee, .marquee-rev { animation: none; } }
   .on-dark .eyebrow {
     color: rgb(255 255 255 / 0.6);
   }
@@ -127,8 +161,8 @@
   .prose-editorial h2 {
     font-family: var(--font-display);
     color: var(--color-charcoal);
-    font-size: 1.6rem;
-    font-weight: 500;
+    font-size: 1.9rem;
+    font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1.15;
     margin: 2.5rem 0 0.75rem;

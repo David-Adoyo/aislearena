@@ -1,36 +1,29 @@
-# Design system (v2, gallery style)
+# Design system (v4, Kümmerlein style)
 
-The layout and visual language follow the structure of the Frans Hals Museum site
-(https://franshalsmuseum.nl/en, captured with Firecrawl on 17 Dec 2026). Their logo,
-photography, copy and colours are **not** used. The palette is our own: midnight navy
-and burgundy, per the owner's direction.
+The layout and visual language follow the structure of kuemmerlein.de (captured with
+Firecrawl): a bright white page, light serif headlines, small mono uppercase labels,
+rounded panels and a "notched" corner with a dot. None of their logo, photos or text is
+used; their yellow accent is replaced by our apricot, and their black by midnight navy.
 
 ## What we took from the reference (structure, not assets)
-| Pattern | Reference (observed) | Ours |
-|---|---|---|
-| Announcement bar | Salmon full-width strip, dismiss ×, top of page | Burgundy `#850124`, dismissible (localStorage `aa_announce_v1`) |
-| Header | Transparent over the hero; white logo tile; uppercase bold nav; search; NL/EN outlined pill; filled "Order tickets"; MENU hamburger with label | Same layout. Transparent on homepages, solid navy elsewhere (`HeaderShell`) |
-| Hero | Full-bleed media with large rounded bottom corners | Full-bleed photo, `rounded-b-[3rem]`, uppercase H1 overlaid, search card overlapping the edge |
-| Intro | Photo left + dark card overlapping right, text + CTA | Planner photo + navy card |
-| Carousels | Tall rounded photo cards (~24px), dark gradient, outlined tag top-left, uppercase title bottom, arrow controls under the row | `Carousel` + `TileLink` / `VendorCard` / `EventCard` |
-| Coloured bands | Dark band with a wide feature photo card + "Learn more"; sage band with a second feature | Navy band (ticketing feature + trust), burgundy band (cities + join feature) |
-| Footer | Dark, three columns, uppercase bold links, newsletter in an outlined card, rule, legal row | Same structure, plus a language row |
-| Typography | Rubik; headings heavy uppercase | Rubik 400/500/700/800, self-hosted (Latin + Arabic subsets) |
-| Buttons | ~12px radius, uppercase bold, filled apricot or outlined | `buttonClass` variants `primary` (navy), `gold` (apricot), `secondary` / `light` (outlined) |
 
-Reference values extracted by Firecrawl branding (confidence about 0.6): Rubik; primary `#FECD8C`;
-text `#001317`; button radius 12px; card radius 24px; card padding 40px. Spacing in our
-build is approximated visually, not measured.
+| Element | Reference | Aisle & Arena |
+|---|---|---|
+| Page | Bright white | `#FFFFFF`, with mist `#F3F3EF` panels |
+| Headings | Light display serif | Instrument Serif 400 (Arabic falls back to Rubik) |
+| Labels and links | Mono uppercase, dot before links | IBM Plex Mono (`.eyebrow`, `.dot-link`) |
+| Hero | Inset rounded full-width photo, accent headline bottom-left, notch with a circle | Same, apricot headline on `home.hero` |
+| Cards | Light grey rounded cards, notched corner with a small dot | `components/notch.tsx` on mist cards |
+| Bands | Accent bar link, huge accent pill CTA, marquee panels | Apricot bar ("Sell tickets"), "Start planning" pill, professionals and features marquees |
+| Footer | Inset accent panel, columns, big wordmark | Apricot rounded panel with the "Aisle & Arena" wordmark |
+| Header | Logo left, mist "menu" pill right | Same, with search, account, language and Tickets |
 
 ## Tokens (`app/globals.css`)
-- `page #FAFCEE`: page ground
-- `apricot #FECD8C`: action colour (buttons, accents on dark)
-- `navy #0E1A3B` (alias `charcoal`): text, dark bands, header, footer
-- `burgundy #850124` (alias `gold-text`, `terracotta`): interchangeable dark band, accent text, announcement
-- `ivory #FFFFFF`: light cards and text on dark; `champagne #EEF1DA`: tinted surfaces; `sand #D6DBB8`: hairlines
-- Radii: `md 12px` (buttons, inputs), `lg 24px` (cards), `xl 32px`
-- `.display`: Rubik 800, uppercase (no case transform in Arabic)
-- `.photo-fade`: navy bottom gradient for text over photos
+
+- Colours: page white, `mist`/`mist-2`, apricot `#FECD8C`, navy `#0E1A3B`. Green, amber and red only for status messages.
+- Radii: cards 30px, panels 40px.
+- Fonts: `--font-display` Instrument Serif, `--font-mono` IBM Plex Mono, Inter for body text.
+- Motion: `.marquee` / `.marquee-rev`, stopped for reduced-motion users.
 
 ## Photography
 Generated with Figma AI (`gpt-image-2.5-flare`, prompts written like a camera JPEG: one close
@@ -48,9 +41,7 @@ their owners' uploads.
 Every file was checked at full size; anything that looked illustrated was discarded.
 
 ### Slots still waiting for a photo
-- Homepage: `home.tickets`, `home.highlight.compare`, `home.highlight.pay`,
-  `home.highlight.offline`, `home.highlight.seating`, `home.highlight.dashboard`,
-  `home.path.planners`, `home.path.professionals`, `home.path.organisers`.
+- Homepage: none (all six homepage slots have photos).
 - Occasions: traditional-ceremony, corporate, conference, baby-shower, graduation, private-dinner.
 - Events: sample-diani-beach-festival, sample-nairobi-climate-summit, sample-benga-night-kisumu,
   sample-mombasa-swahili-food-fest.

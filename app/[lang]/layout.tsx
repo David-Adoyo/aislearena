@@ -9,13 +9,18 @@ import { JsonLd } from "@/components/json-ld";
 import { organizationLd, websiteLd } from "@/lib/seo";
 import "../globals.css";
 
-const googleSans = localFont({
+const serif = localFont({
   variable: "--font-heading",
   display: "swap",
+  src: [{ path: "../fonts/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" }],
+});
+const mono = localFont({
+  variable: "--font-mono-face",
+  display: "swap",
+  preload: false,
   src: [
-    { path: "../fonts/google-sans-latin-400-normal.woff2", weight: "400" },
-    { path: "../fonts/google-sans-latin-500-normal.woff2", weight: "500" },
-    { path: "../fonts/google-sans-latin-700-normal.woff2", weight: "700" },
+    { path: "../fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500" },
   ],
 });
 const inter = localFont({
@@ -81,7 +86,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${googleSans.variable} ${inter.variable} ${script.variable} ${rubikArabic.variable}`}>
+    <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${serif.variable} ${mono.variable} ${inter.variable} ${script.variable} ${rubikArabic.variable}`}>
       <body className="min-h-dvh bg-page">
         <JsonLd data={[organizationLd(), websiteLd(lang)]} />
         <SiteHeader locale={lang} t={t} />

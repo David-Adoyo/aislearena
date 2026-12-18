@@ -66,7 +66,7 @@ export function PreferencesButton({ locale, countries, regions, labels, compact 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.82rem] text-white/80 transition-colors hover:bg-white/10 hover:text-white", compact && "px-2.5")}
+        className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.82rem] text-navy/80 transition-colors hover:bg-mist hover:text-navy", compact && "px-2.5")}
         aria-haspopup="dialog"
       >
         <Globe className="h-4 w-4" aria-hidden />
@@ -115,33 +115,34 @@ export function PreferencesButton({ locale, countries, regions, labels, compact 
   );
 }
 
-export function MobileMenu({ links, secondary, labels, children }: { links: { href: string; label: string }[]; secondary: { href: string; label: string }[]; labels: Labels; children?: React.ReactNode }) {
+export function MobileMenu({ links, secondary, labels, brand, children }: { links: { href: string; label: string }[]; secondary: { href: string; label: string }[]; labels: Labels; brand?: string; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const ref = useDialog(open, () => setOpen(false));
   useEffect(() => setOpen(false), [pathname]);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:bg-white/10 hover:text-white" aria-label={labels.menu} aria-haspopup="dialog">
-        <Menu className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 items-center gap-4 rounded-[10px] bg-mist px-3.5 text-navy transition-colors hover:bg-mist-2" aria-label={labels.menu} aria-haspopup="dialog">
+        {brand && <span className="hidden font-[family-name:var(--font-mono)] text-[0.74rem] uppercase tracking-[0.06em] sm:inline">{brand}</span>}
+        <Menu className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />
       </button>
-      <dialog ref={ref} aria-label={labels.menu} className="on-dark m-0 ms-auto h-dvh max-h-dvh w-[min(92vw,460px)] rounded-s-[var(--radius-xl)] bg-night p-0 text-white backdrop:bg-night/60">
+      <dialog ref={ref} aria-label={labels.menu} className="m-0 ms-auto h-dvh max-h-dvh w-[min(92vw,480px)] rounded-s-[30px] bg-white p-0 text-navy backdrop:bg-navy/40">
         <div className="flex h-full flex-col p-6">
           <div className="flex justify-end">
-            <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-white/10" aria-label={labels.close}>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-mist" aria-label={labels.close}>
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
           <nav className="mt-4 flex flex-col">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="display border-b border-white/15 py-4 text-2xl hover:text-apricot">
+              <Link key={l.href} href={l.href} className="display border-b border-navy/10 py-4 text-[2rem] hover:text-navy/60">
                 {l.label}
               </Link>
             ))}
           </nav>
           <div className="mt-6 flex flex-col gap-3">
             {secondary.map((l) => (
-              <Link key={l.href} href={l.href} className="text-sm font-medium text-apricot hover:underline">
+              <Link key={l.href} href={l.href} className="dot-link !no-underline hover:!underline before:!h-2 before:!w-2">
                 {l.label}
               </Link>
             ))}

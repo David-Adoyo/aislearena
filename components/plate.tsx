@@ -31,7 +31,7 @@ export function Plate({
   photo?: string;
   sizes?: string;
   priority?: boolean;
-  motif: Motif;
+  motif?: Motif;
   tone?: Tone;
   seed?: string;
   className?: string;

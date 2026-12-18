@@ -22,12 +22,12 @@ export function Wordmark({ className, tone = "dark" }: { className?: string; ton
   );
 }
 
-/** Header logo: apricot monogram tile and the wordmark in the heading face. */
+/** Header logo: apricot monogram disc and the wordmark in the serif heading face. */
 export function LogoBlock({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5 whitespace-nowrap font-[family-name:var(--font-display)] text-[1.02rem] font-medium tracking-[-0.01em] text-white", className)} dir="ltr">
-      <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-apricot text-navy">
-        <Ampersand className="h-[18px] w-auto" />
+    <span className={cn("inline-flex items-center gap-2.5 whitespace-nowrap font-[family-name:var(--font-display)] text-[1.45rem] tracking-[-0.01em] text-navy", className)} dir="ltr">
+      <span className="grid h-10 w-10 place-items-center rounded-full bg-apricot text-navy">
+        <Ampersand className="h-[20px] w-auto" />
       </span>
       <span aria-hidden>Aisle &amp; Arena</span>
       <span className="sr-only">Aisle &amp; Arena</span>
