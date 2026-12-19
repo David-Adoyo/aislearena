@@ -52,6 +52,31 @@ export const slotPhotos: Record<string, Photo> = {
   "event.sample-worship-night-eldoret": p("e-worship-night", "A gospel choir in purple robes singing with raised hands"),
   "event.sample-stand-up-saturday-nairobi": p("e-stand-up", "A comedian with a microphone in front of a brick wall"),
   "event.sample-kisumu-lake-arts": p("e-lake-arts", "Traditional dancers performing by the lake"),
+  "event.sample-diani-beach-festival": p("e-diani-festival", "A woman in a colourful wrap dancing on the beach at a sunset festival"),
+  "event.sample-nairobi-climate-summit": p("e-climate-summit", "A climate scientist speaking into a microphone on a conference panel"),
+  "event.sample-mombasa-swahili-food-fest": p("e-swahili-food", "A food vendor handing over grilled skewers at an evening food festival"),
+  "event.sample-benga-night-kisumu": p("e-benga-night", "A guitarist playing with his eyes closed under red stage light"),
+
+  // Occasions
+  "occasion.traditional-ceremony": p("occ-ruracio", "A bride in a beaded collar and kitenge dress at a traditional ceremony"),
+  "occasion.corporate": p("occ-corporate", "Two colleagues raising a toast at an evening company celebration"),
+  "occasion.conference": p("occ-conference", "A delegate with a lanyard taking notes during a conference talk"),
+  "occasion.baby-shower": p("occ-baby-shower", "A pregnant woman opening a card at her garden baby shower"),
+  "occasion.graduation": p("occ-graduation", "A graduate holding her diploma beside her smiling mother"),
+  "occasion.private-dinner": p("occ-private-dinner", "A couple at a candlelit dinner on a deck overlooking a lake at dusk"),
+
+  // Category pages (category.<slug>)
+  "category.event-planners": p("c-event-planners", "An event planner briefing her crew over a floor plan in an event hall"),
+  "category.wedding-venues": p("c-wedding-venues", "An outdoor wedding venue with white chairs and a floral arch under jacaranda trees"),
+  "category.conference-venues": p("c-conference-venues", "A hotel conference room set theatre-style facing a stage and screen"),
+  "category.party-venues": p("c-party-venues", "A loft party venue with lounge sofas, candles and city windows at dusk"),
+  "category.wedding-planners": p("c-wedding-planners", "A wedding planner with an earpiece checking the timeline on her clipboard"),
+  "category.corporate-event-planners": p("c-corporate-planners", "A corporate events manager shaking a guest's hand at a hotel gala"),
+  "category.event-photographers": p("c-event-photographers", "An event photographer checking a shot on her camera at an evening party"),
+  "category.wedding-photographers": p("c-wedding-photographers", "A wedding photographer smiling with his camera in a garden of bougainvillea"),
+  "category.videographers": p("c-videographers", "A videographer filming a wedding reception with a camera on a gimbal"),
+  "category.caterers": p("c-caterers", "A caterer in a chef's jacket serving grilled meat and pilau at an outdoor buffet"),
+  "category.wedding-caterers": p("c-wedding-caterers", "A waitress carrying canapés and champagne at a wedding reception"),
 };
 
 /** The photo for a slot, if it has one yet. */

@@ -187,6 +187,27 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </Container>
       </section>
 
+      {/* 5b — Occasions, each with its own photograph */}
+      <section className="pb-24 sm:pb-36" aria-labelledby="celebrate">
+        <Container>
+          <SplitIntro id="celebrate" title={x.celebrateTitle} lead={x.celebrateLead} link={{ href: L("/plan"), label: t.home.ctaPlan }} />
+          <ul className="mt-14 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {occasions.map((o) => (
+              <li key={o.slug}>
+                <Link href={L(`/plan?occasion=${o.slug}`)} className="group relative block aspect-[3/4] overflow-hidden rounded-[24px] sm:rounded-[30px]">
+                  <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04]">
+                    <SlotImage slot={`occasion.${o.slug}`} sizes="(min-width: 1024px) 25vw, 50vw" />
+                  </div>
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(7,13,34,0.75))]" aria-hidden />
+                  <h3 className="display absolute bottom-0 start-0 p-5 pe-16 text-[1.35rem] leading-[1.1] text-white sm:p-6 sm:pe-20 sm:text-[1.7rem]">{o.name[locale]}</h3>
+                  <Notch size={52} radius={18} dot="h-3 w-3 transition-transform group-hover:scale-125" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
       {/* 6 — Huge apricot pill call to action */}
       <Container>
         <Link href={L("/plan")} className="flex items-center justify-center gap-4 rounded-full bg-apricot px-8 py-10 transition-colors hover:bg-apricot-2 sm:py-14">

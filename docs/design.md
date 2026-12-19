@@ -41,12 +41,13 @@ their owners' uploads.
 Every file was checked at full size; anything that looked illustrated was discarded.
 
 ### Slots still waiting for a photo
-- Homepage: none (all six homepage slots have photos).
-- Occasions: traditional-ceremony, corporate, conference, baby-shower, graduation, private-dinner.
-- Events: sample-diani-beach-festival, sample-nairobi-climate-summit, sample-benga-night-kisumu,
-  sample-mombasa-swahili-food-fest.
-- Categories (all 25): wedding-planners, event-planners, corporate-event-planners, wedding-venues, conference-venues, party-venues, wedding-photographers, event-photographers, videographers, photo-booths, caterers, wedding-caterers, private-chefs, decorators, florists, lighting-designers, djs, mcs, live-bands, sound-and-lighting, tent-and-furniture-hire, cake-designers, makeup-artists, event-security, guest-transport.
+- Homepage, occasions and events: none.
+- Categories (14): photo-booths, private-chefs, decorators, florists, lighting-designers, djs, mcs, live-bands, sound-and-lighting, tent-and-furniture-hire, cake-designers, makeup-artists, event-security, guest-transport.
 - Guides (4), towns (nairobi, mombasa, kisumu, nakuru, naivasha, eldoret, diani, nanyuki),
   organisers (sample-nairobi-sound-society, sample-coast-live, sample-summit-collective,
   sample-lakeside-arts), `how.planners`, `how.vendors`, `how.organisers`, `apply.vendor`,
   `apply.organiser`.
+
+Generation notes: Figma `gpt-image-2.5-flare` with the camera-JPEG prompt works best for close
+face-led shots; people seen from behind, hands in close-up and "documentary"/"RAW" wording often
+come out drawn and must be checked at full size.
