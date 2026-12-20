@@ -24,17 +24,6 @@ const poppins = localFont({
     { path: "../fonts/poppins-latin-700-normal.woff2", weight: "700" },
   ],
 });
-const rubikArabic = localFont({
-  variable: "--font-rubik-ar",
-  display: "swap",
-  preload: false,
-  src: [
-    { path: "../fonts/rubik-arabic-400-normal.woff2", weight: "400" },
-    { path: "../fonts/rubik-arabic-500-normal.woff2", weight: "500" },
-    { path: "../fonts/rubik-arabic-700-normal.woff2", weight: "700" },
-    { path: "../fonts/rubik-arabic-800-normal.woff2", weight: "800" },
-  ],
-});
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -72,7 +61,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${display.variable} ${poppins.variable} ${rubikArabic.variable}`}>
+    <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${display.variable} ${poppins.variable}`}>
       <body className="min-h-dvh bg-page">
         <JsonLd data={[organizationLd(), websiteLd(lang)]} />
         <SiteHeader locale={lang} t={t} />

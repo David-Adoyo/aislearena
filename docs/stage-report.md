@@ -32,7 +32,7 @@ Preview URL: none yet. Vercel deploys are blocked (team over fair-use limits). R
 - Free/Pro plans, billing and sponsored placements (schema only).
 - Media upload pipeline (listings use the existing artwork), map view.
 - pgTAP suite (covered instead by the Vitest integration tests against real Postgres); k6 load tests; axe accessibility checks.
-- Translation of portal screens (English only); public pages remain in six languages.
+- Translation of portal screens (English only); public pages are in English and Kiswahili (ADR 0005).
 - Public catalogue pages still read the sample content files; events created in the organiser portal get their own database-backed pages.
 
 ## Placeholders still open

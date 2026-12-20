@@ -30,7 +30,7 @@ signature from the business; "Build" means it is code work.
 
 - Logo and favicon redesign (Canva allowance resets 1 January 2027; a vector version can be drawn now).
 - Remaining photos: scheduled with Figma for 19 December (list in `docs/design.md`).
-- Languages: for a Kenya launch, decide whether to keep French, Spanish, Portuguese and Arabic. English and Swahili cover the market; the signed-in screens, help, guides and legal pages are English-only today.
+- Languages: decided — English and Kiswahili only (ADR 0005). The signed-in screens, help, guides and legal pages are still English-only; translating them into Kiswahili is the remaining language work.
 
 ## 4. Switch to production (build, once 1 and 2 are done)
 

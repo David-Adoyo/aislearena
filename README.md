@@ -18,7 +18,7 @@ npm run build
 - **Ticketing**: event pages with all-in prices, ticket selection, a sandbox checkout (hold timer, local payment methods, QR preview), add-to-calendar and share.
 - **Planning**: a budget and checklist planner for 8 occasions (saved in the browser).
 - **Content**: guides, inspiration, how it works, trust and safety, pricing, help, legal shells.
-- **Six languages**: English, French, Spanish, Portuguese, Arabic (right-to-left) and Swahili. English URLs have no prefix; the others are `/fr`, `/es`, `/pt`, `/ar` and `/sw`.
+- **Two languages**: English and Kiswahili. English URLs have no prefix; Kiswahili is under `/sw`. Old `/fr`, `/es`, `/pt` and `/ar` links redirect to English (see `docs/adr/0005-english-and-kiswahili-only.md`).
 - **SEO**: hreflang and canonicals, sitemap with alternates, robots, structured data (Organization, WebSite and SearchAction, Event, Article, FAQPage, BreadcrumbList, ItemList, City), Open Graph images, a noindex rule for thin pages.
 
 - **Platform** (needs `DATABASE_URL`): sign-in by email code; customer account (event workspace, enquiries, bookings, tickets and transfers); vendor portal; organiser portal; gate scanner (`/scan`); pay pages; admin and finance back office (`/admin`); grounded planning assistant (`/plan/assistant`).

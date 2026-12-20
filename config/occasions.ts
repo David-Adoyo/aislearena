@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { Motif } from "./categories";
 
 type L = Record<Locale, string>;
-const T = (en: string, fr: string, es: string, pt: string, ar: string, sw: string): L => ({ en, fr, es, pt, ar, sw });
+const T = (en: string, sw: string): L => ({ en, sw });
 
 /** Private occasions — the "Aisle" half. */
 export type Occasion = {
@@ -21,7 +21,7 @@ export const occasions: Occasion[] = [
   {
     slug: "wedding",
     motif: "ring",
-    name: T("Weddings", "Mariages", "Bodas", "Casamentos", "حفلات الزفاف", "Harusi"),
+    name: T("Weddings", "Harusi"),
     suggested: ["wedding-venues", "wedding-planners", "wedding-photographers", "wedding-caterers", "decorators", "djs", "makeup-artists", "cake-designers"],
     budgetSplit: [
       { key: "venue_catering", label: "Venue & catering", pct: 45 },
@@ -50,7 +50,7 @@ export const occasions: Occasion[] = [
   {
     slug: "traditional-ceremony",
     motif: "sun",
-    name: T("Traditional ceremonies", "Cérémonies traditionnelles", "Ceremonias tradicionales", "Cerimónias tradicionais", "المراسم التقليدية", "Sherehe za jadi"),
+    name: T("Traditional ceremonies", "Sherehe za jadi"),
     suggested: ["event-planners", "caterers", "decorators", "mcs", "tent-and-furniture-hire", "event-photographers"],
     budgetSplit: [
       { key: "catering", label: "Food & drinks", pct: 35 },
@@ -73,7 +73,7 @@ export const occasions: Occasion[] = [
   {
     slug: "birthday",
     motif: "cake",
-    name: T("Birthdays", "Anniversaires", "Cumpleaños", "Aniversários", "أعياد الميلاد", "Siku za kuzaliwa"),
+    name: T("Birthdays", "Siku za kuzaliwa"),
     suggested: ["party-venues", "event-planners", "caterers", "cake-designers", "djs", "photo-booths", "decorators"],
     budgetSplit: [
       { key: "venue_catering", label: "Venue, food & drinks", pct: 50 },
@@ -94,7 +94,7 @@ export const occasions: Occasion[] = [
   {
     slug: "corporate",
     motif: "table",
-    name: T("Corporate events", "Événements d'entreprise", "Eventos corporativos", "Eventos corporativos", "فعاليات الشركات", "Matukio ya kampuni"),
+    name: T("Corporate events", "Matukio ya kampuni"),
     suggested: ["corporate-event-planners", "conference-venues", "caterers", "sound-and-lighting", "event-photographers", "mcs"],
     budgetSplit: [
       { key: "venue", label: "Venue & AV", pct: 35 },
@@ -117,7 +117,7 @@ export const occasions: Occasion[] = [
   {
     slug: "conference",
     motif: "star",
-    name: T("Conferences", "Conférences", "Conferencias", "Conferências", "المؤتمرات", "Makongamano"),
+    name: T("Conferences", "Makongamano"),
     suggested: ["conference-venues", "corporate-event-planners", "sound-and-lighting", "caterers", "event-photographers", "event-security"],
     budgetSplit: [
       { key: "venue", label: "Venue & AV", pct: 38 },
@@ -139,7 +139,7 @@ export const occasions: Occasion[] = [
   {
     slug: "baby-shower",
     motif: "bloom",
-    name: T("Baby showers", "Baby showers", "Baby showers", "Chás de bebé", "حفلات استقبال المولود", "Sherehe za mtoto"),
+    name: T("Baby showers", "Sherehe za mtoto"),
     suggested: ["party-venues", "decorators", "cake-designers", "caterers", "event-photographers"],
     budgetSplit: [
       { key: "venue_food", label: "Venue, food & drinks", pct: 50 },
@@ -157,7 +157,7 @@ export const occasions: Occasion[] = [
   {
     slug: "graduation",
     motif: "spark",
-    name: T("Graduations", "Remises de diplômes", "Graduaciones", "Formaturas", "حفلات التخرج", "Mahafali"),
+    name: T("Graduations", "Mahafali"),
     suggested: ["party-venues", "caterers", "event-photographers", "djs", "tent-and-furniture-hire"],
     budgetSplit: [
       { key: "venue_food", label: "Venue, food & drinks", pct: 55 },
@@ -175,7 +175,7 @@ export const occasions: Occasion[] = [
   {
     slug: "private-dinner",
     motif: "wave",
-    name: T("Private dinners", "Dîners privés", "Cenas privadas", "Jantares privados", "العشاءات الخاصة", "Chakula cha jioni binafsi"),
+    name: T("Private dinners", "Chakula cha jioni binafsi"),
     suggested: ["private-chefs", "party-venues", "florists", "live-bands"],
     budgetSplit: [
       { key: "chef", label: "Chef & menu", pct: 55 },
@@ -194,15 +194,15 @@ export const occasions: Occasion[] = [
 
 /** Public event types — the "Arena" half. Used for /events/[facet]. */
 export const eventTypes: { slug: string; name: L; motif: Motif }[] = [
-  { slug: "music", motif: "note", name: T("Concerts & music", "Concerts & musique", "Conciertos y música", "Concertos e música", "الحفلات الموسيقية", "Matamasha na muziki") },
-  { slug: "festivals", motif: "sun", name: T("Festivals", "Festivals", "Festivales", "Festivais", "المهرجانات", "Matamasha makubwa") },
-  { slug: "conferences", motif: "star", name: T("Conferences & summits", "Conférences & sommets", "Conferencias y cumbres", "Conferências e cimeiras", "المؤتمرات والقمم", "Makongamano") },
-  { slug: "comedy", motif: "spark", name: T("Comedy", "Humour", "Comedia", "Comédia", "الكوميديا", "Vichekesho") },
-  { slug: "faith", motif: "arch", name: T("Gospel & faith", "Gospel & foi", "Góspel y fe", "Gospel e fé", "الفعاليات الدينية", "Injili na imani") },
-  { slug: "food-and-drink", motif: "table", name: T("Food & drink", "Gastronomie", "Gastronomía", "Gastronomia", "الطعام والشراب", "Vyakula na vinywaji") },
-  { slug: "arts-and-culture", motif: "bloom", name: T("Arts & culture", "Arts & culture", "Arte y cultura", "Arte e cultura", "الفنون والثقافة", "Sanaa na utamaduni") },
-  { slug: "sports", motif: "ring", name: T("Sports", "Sports", "Deportes", "Desporto", "الرياضة", "Michezo") },
-  { slug: "networking", motif: "wave", name: T("Networking & business", "Networking & business", "Networking y negocios", "Networking e negócios", "التواصل والأعمال", "Mitandao na biashara") },
+  { slug: "music", motif: "note", name: T("Concerts & music", "Matamasha na muziki") },
+  { slug: "festivals", motif: "sun", name: T("Festivals", "Matamasha makubwa") },
+  { slug: "conferences", motif: "star", name: T("Conferences & summits", "Makongamano") },
+  { slug: "comedy", motif: "spark", name: T("Comedy", "Vichekesho") },
+  { slug: "faith", motif: "arch", name: T("Gospel & faith", "Injili na imani") },
+  { slug: "food-and-drink", motif: "table", name: T("Food & drink", "Vyakula na vinywaji") },
+  { slug: "arts-and-culture", motif: "bloom", name: T("Arts & culture", "Sanaa na utamaduni") },
+  { slug: "sports", motif: "ring", name: T("Sports", "Michezo") },
+  { slug: "networking", motif: "wave", name: T("Networking & business", "Mitandao na biashara") },
 ];
 
 export function getOccasion(slug: string | undefined) {

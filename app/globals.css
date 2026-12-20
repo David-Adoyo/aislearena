@@ -41,9 +41,9 @@
   --color-night-2: #0b1430;
 
   /* Festival-poster type (after alltogethernow.ie): a chunky geometric display face, Poppins for everything else. */
-  --font-display: var(--font-heading), var(--font-rubik-ar), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-body), var(--font-rubik-ar), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-body), var(--font-rubik-ar), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Square, printed edges: blocks and photos have no rounding; only buttons and chips are pills. */
   --radius-sm: 0px;
@@ -101,19 +101,11 @@
     text-transform: uppercase;
     letter-spacing: 0.01em;
   }
-  html[lang="ar"] .display {
-    letter-spacing: 0;
-    font-weight: 700;
-  }
   /* Accent word inside a headline: same display face, set apart by colour only. */
   .script {
     font-family: var(--font-display);
     font-style: normal;
     font-weight: 400;
-  }
-  html[lang="ar"] .script {
-    font-family: var(--font-display);
-    font-style: normal;
   }
   .eyebrow {
     font-family: var(--font-sans);
@@ -136,16 +128,12 @@
     text-decoration-thickness: 2px;
     text-underline-offset: 6px;
   }
-  html[lang="ar"] .dot-link, html[lang="ar"] .eyebrow { font-family: var(--font-sans); letter-spacing: 0; }
   @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   .marquee { animation: marquee 60s linear infinite; }
   .marquee-rev { animation: marquee 70s linear infinite reverse; }
   @media (prefers-reduced-motion: reduce) { .marquee, .marquee-rev { animation: none; } }
   .on-dark .eyebrow {
     color: rgb(255 255 255 / 0.6);
-  }
-  html[lang="ar"] .eyebrow {
-    letter-spacing: 0;
   }
   .tabular {
     font-variant-numeric: tabular-nums;

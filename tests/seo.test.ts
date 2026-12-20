@@ -10,19 +10,25 @@ import { isoWithOffset } from "@/lib/dates";
 describe("locale paths", () => {
   it("English is unprefixed, others are prefixed", () => {
     expect(localePath("en", "/events")).toBe("/events");
-    expect(localePath("fr", "/events")).toBe("/fr/events");
-    expect(localePath("ar", "/")).toBe("/ar");
+    expect(localePath("sw", "/events")).toBe("/sw/events");
+    expect(localePath("sw", "/")).toBe("/sw");
     expect(stripLocale("/sw/plan")).toMatchObject({ locale: "sw", path: "/plan" });
   });
   it("hreflang alternates cover every locale plus x-default", () => {
-    const alt = alternates("/plan", "fr");
-    expect(alt?.canonical).toMatch(/\/fr\/plan$/);
+    const alt = alternates("/plan", "sw");
+    expect(alt?.canonical).toMatch(/\/sw\/plan$/);
     expect(Object.keys(alt?.languages ?? {})).toHaveLength(locales.length + 1);
   });
   it("untranslated content canonicalises to English with no alternates", () => {
-    const alt = alternates("/guides", "fr", false);
-    expect(alt?.canonical).not.toMatch(/\/fr\//);
+    const alt = alternates("/guides", "sw", false);
+    expect(alt?.canonical).not.toMatch(/\/sw\//);
     expect(alt?.languages).toBeUndefined();
+  });
+});
+
+describe("languages", () => {
+  it("offers English and Kiswahili only", () => {
+    expect([...locales]).toEqual(["en", "sw"]);
   });
 });
 

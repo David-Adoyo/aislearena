@@ -12,7 +12,7 @@ const faqs = [
   { q: "What happens if an event is cancelled?", a: "If an organiser cancels, refunds are processed automatically to your original payment method. If an event is postponed, you'll be told the new date and given a refund window." },
   { q: "Can I transfer my ticket?", a: "If the organiser allows transfers, you can send a ticket to someone else up to the cut-off shown on the event page. The old QR code stops working immediately." },
   { q: "How do I list my business?", a: "Apply on the “List your business” page. We review each application and help you set up your storefront." },
-  { q: "Which languages is Aisle & Arena available in?", a: "English, French, Spanish, Portuguese, Arabic and Swahili, with more on the way. Change language from the globe icon in the header." },
+  { q: "Which languages is Aisle & Arena available in?", a: "English and Kiswahili. Switch between them from the globe icon in the header." },
 ];
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/help">): Promise<Metadata> {

@@ -39,13 +39,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "planning",
     motif: "ring",
-    name: { en: "Event planning & management", fr: "Organisation d'événements", es: "Planificación de eventos", pt: "Planeamento de eventos", ar: "تخطيط وإدارة الفعاليات", sw: "Upangaji na usimamizi wa matukio" },
+    name: { en: "Event planning & management", sw: "Upangaji na usimamizi wa matukio" },
     description: {
       en: "Planners and coordinators who turn a vision into a schedule, a budget and a day that runs itself.",
-      fr: "Des organisateurs qui transforment une vision en calendrier, en budget et en journée parfaitement orchestrée.",
-      es: "Planificadores que convierten una idea en un calendario, un presupuesto y un día que fluye solo.",
-      pt: "Organizadores que transformam uma visão num cronograma, num orçamento e num dia que corre sozinho.",
-      ar: "مخططون ومنسقون يحولون رؤيتك إلى جدول زمني وميزانية ويوم يسير بسلاسة.",
       sw: "Wapangaji wanaogeuza ndoto yako kuwa ratiba, bajeti na siku inayoenda shwari.",
     },
     lookFor: [
@@ -68,13 +64,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "venues",
     motif: "arch",
-    name: { en: "Venues & locations", fr: "Lieux & salles", es: "Lugares y espacios", pt: "Espaços e locais", ar: "القاعات والأماكن", sw: "Kumbi na maeneo" },
+    name: { en: "Venues & locations", sw: "Kumbi na maeneo" },
     description: {
       en: "Gardens, ballrooms, rooftops, beaches and conference halls — compared by capacity, rules and what's included.",
-      fr: "Jardins, salles de bal, rooftops, plages et centres de congrès — comparés par capacité, règles et prestations incluses.",
-      es: "Jardines, salones, azoteas, playas y centros de convenciones, comparados por aforo, normas y servicios incluidos.",
-      pt: "Jardins, salões, rooftops, praias e centros de conferências — comparados por capacidade, regras e o que está incluído.",
-      ar: "حدائق وقاعات احتفالات وأسطح وشواطئ وقاعات مؤتمرات — مقارنة حسب السعة والقواعد وما هو مشمول.",
       sw: "Bustani, kumbi, paa, fukwe na kumbi za mikutano — zikilinganishwa kwa uwezo, kanuni na kinachojumuishwa.",
     },
     lookFor: [
@@ -97,13 +89,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "photo-video",
     motif: "lens",
-    name: { en: "Photography & videography", fr: "Photo & vidéo", es: "Fotografía y vídeo", pt: "Fotografia e vídeo", ar: "التصوير الفوتوغرافي والفيديو", sw: "Upigaji picha na video" },
+    name: { en: "Photography & videography", sw: "Upigaji picha na video" },
     description: {
       en: "Photographers, filmmakers, drone operators and photo booths — compared by coverage, deliverables and turnaround.",
-      fr: "Photographes, vidéastes, pilotes de drone et photobooths — comparés par couverture, livrables et délais.",
-      es: "Fotógrafos, videógrafos, drones y fotomatones, comparados por cobertura, entregables y plazos.",
-      pt: "Fotógrafos, videógrafos, drones e cabines de fotos — comparados por cobertura, entregas e prazos.",
-      ar: "مصورون وصناع أفلام ومشغلو درون وأكشاك تصوير — مقارنة حسب التغطية والتسليمات ومدة التسليم.",
       sw: "Wapiga picha, watengenezaji video, droni na vibanda vya picha — vikilinganishwa kwa muda, matokeo na muda wa kukabidhi.",
     },
     lookFor: [
@@ -126,13 +114,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "catering",
     motif: "table",
-    name: { en: "Catering & food", fr: "Traiteur & restauration", es: "Catering y gastronomía", pt: "Catering e comida", ar: "خدمات الطعام والضيافة", sw: "Upishi na vyakula" },
+    name: { en: "Catering & food", sw: "Upishi na vyakula" },
     description: {
       en: "Caterers, private chefs, live stations and beverage services — priced per person with menus and dietary options up front.",
-      fr: "Traiteurs, chefs privés, stands et boissons — prix par personne, menus et options alimentaires affichés.",
-      es: "Caterings, chefs privados, estaciones en vivo y bebidas, con precio por persona, menús y opciones dietéticas claras.",
-      pt: "Catering, chefs privados, estações ao vivo e bebidas — preço por pessoa, menus e opções alimentares à vista.",
-      ar: "متعهدو طعام وطهاة خاصون ومحطات حية ومشروبات — بأسعار للفرد وقوائم وخيارات غذائية واضحة.",
       sw: "Wapishi, wapishi binafsi, vituo vya moja kwa moja na vinywaji — bei kwa kila mtu, menyu na chaguo za lishe.",
     },
     lookFor: [
@@ -155,13 +139,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "decor",
     motif: "bloom",
-    name: { en: "Décor & styling", fr: "Décoration & scénographie", es: "Decoración y estilismo", pt: "Decoração e styling", ar: "الديكور والتنسيق", sw: "Mapambo na mitindo" },
+    name: { en: "Décor & styling", sw: "Mapambo na mitindo" },
     description: {
       en: "Stylists, florists, lighting designers and traditional ceremony set-ups that give your event its look and feel.",
-      fr: "Stylistes, fleuristes, éclairagistes et décors de cérémonies traditionnelles qui donnent son âme à l'événement.",
-      es: "Estilistas, floristas, iluminadores y montajes de ceremonias tradicionales que dan carácter a tu evento.",
-      pt: "Stylists, floristas, iluminação e montagens de cerimónias tradicionais que dão alma ao evento.",
-      ar: "منسقون وبائعو زهور ومصممو إضاءة وتجهيزات المراسم التقليدية التي تمنح حدثك طابعه.",
       sw: "Wanamitindo, wauzaji maua, wabunifu wa mwanga na mipangilio ya sherehe za jadi zinazoipa hafla yako mvuto.",
     },
     lookFor: [
@@ -184,13 +164,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "entertainment",
     motif: "note",
-    name: { en: "Entertainment & music", fr: "Animation & musique", es: "Entretenimiento y música", pt: "Entretenimento e música", ar: "الترفيه والموسيقى", sw: "Burudani na muziki" },
+    name: { en: "Entertainment & music", sw: "Burudani na muziki" },
     description: {
       en: "DJs, MCs, live bands, cultural performers and production crews that set the energy of the room.",
-      fr: "DJ, maîtres de cérémonie, groupes live, artistes culturels et équipes techniques qui donnent le ton.",
-      es: "DJs, presentadores, bandas en vivo, artistas culturales y equipos de producción que marcan el ritmo.",
-      pt: "DJs, apresentadores, bandas ao vivo, artistas culturais e equipas de produção que dão energia à sala.",
-      ar: "منسقو أغانٍ ومقدمو حفلات وفرق حية وفنانون ثقافيون وطواقم إنتاج يصنعون أجواء القاعة.",
       sw: "Ma-DJ, ma-MC, bendi za moja kwa moja, wasanii wa kitamaduni na timu za uzalishaji zinazoleta nguvu ukumbini.",
     },
     lookFor: [
@@ -213,13 +189,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "rentals",
     motif: "tent",
-    name: { en: "Equipment & rentals", fr: "Location de matériel", es: "Alquiler de equipos", pt: "Aluguer de equipamento", ar: "تأجير المعدات", sw: "Ukodishaji wa vifaa" },
+    name: { en: "Equipment & rentals", sw: "Ukodishaji wa vifaa" },
     description: {
       en: "Tents, furniture, staging, sound, lighting, generators and screens — booked by quantity and rental period.",
-      fr: "Tentes, mobilier, scènes, son, lumière, groupes électrogènes et écrans — réservés à la quantité et à la durée.",
-      es: "Carpas, mobiliario, escenarios, sonido, iluminación, generadores y pantallas, por cantidad y periodo.",
-      pt: "Tendas, mobiliário, palcos, som, iluminação, geradores e ecrãs — por quantidade e período.",
-      ar: "خيام وأثاث ومسارح وصوت وإضاءة ومولدات وشاشات — تُحجز بالكمية ومدة الإيجار.",
       sw: "Mahema, samani, majukwaa, sauti, taa, jenereta na skrini — zikikodishwa kwa idadi na muda.",
     },
     lookFor: [
@@ -242,13 +214,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "specialty",
     motif: "cake",
-    name: { en: "Cakes, florists & specialty", fr: "Gâteaux, fleurs & spécialités", es: "Tartas, flores y especialidades", pt: "Bolos, flores e especialidades", ar: "الكعك والزهور والمتخصصون", sw: "Keki, maua na maalum" },
+    name: { en: "Cakes, florists & specialty", sw: "Keki, maua na maalum" },
     description: {
       en: "Cake designers, dessert tables, stationery, favours and gifts — the details guests remember.",
-      fr: "Pâtissiers, tables de desserts, papeterie, cadeaux d'invités — les détails dont on se souvient.",
-      es: "Tartas de diseño, mesas dulces, papelería, recuerdos y regalos: los detalles que se recuerdan.",
-      pt: "Bolos de design, mesas de doces, papelaria, lembranças e presentes — os detalhes que ficam.",
-      ar: "مصممو الكعك وطاولات الحلويات والقرطاسية والهدايا — التفاصيل التي يتذكرها الضيوف.",
       sw: "Wabunifu wa keki, meza za vitindamlo, kadi, zawadi — mambo madogo yanayokumbukwa.",
     },
     lookFor: [
@@ -271,13 +239,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "beauty",
     motif: "spark",
-    name: { en: "Beauty & preparation", fr: "Beauté & préparation", es: "Belleza y preparación", pt: "Beleza e preparação", ar: "التجميل والتحضير", sw: "Urembo na maandalizi" },
+    name: { en: "Beauty & preparation", sw: "Urembo na maandalizi" },
     description: {
       en: "Make-up artists, hair stylists, grooming and attire — so everyone looks and feels their best.",
-      fr: "Maquilleurs, coiffeurs, soins et tenues — pour que chacun se sente au mieux.",
-      es: "Maquilladores, peluqueros, cuidado personal y vestuario para que todos luzcan y se sientan bien.",
-      pt: "Maquilhadores, cabeleireiros, cuidados e trajes — para todos se sentirem no seu melhor.",
-      ar: "خبراء مكياج ومصففو شعر وعناية وأزياء — ليبدو الجميع ويشعروا بأفضل حال.",
       sw: "Wasanii wa vipodozi, wasusi, utunzaji na mavazi — ili kila mtu apendeze.",
     },
     lookFor: [
@@ -300,13 +264,9 @@ export const groups: CategoryGroup[] = [
   {
     id: "additional",
     motif: "star",
-    name: { en: "Transport, security & staffing", fr: "Transport, sécurité & personnel", es: "Transporte, seguridad y personal", pt: "Transporte, segurança e pessoal", ar: "النقل والأمن والطاقم", sw: "Usafiri, ulinzi na wafanyakazi" },
+    name: { en: "Transport, security & staffing", sw: "Usafiri, ulinzi na wafanyakazi" },
     description: {
       en: "Guest transport, luxury cars, security teams, ushers and hosts — the people who make the day run safely.",
-      fr: "Transport des invités, voitures de prestige, sécurité, hôtes et hôtesses — pour une journée sereine.",
-      es: "Transporte de invitados, coches de lujo, seguridad, azafatos y anfitriones para un día seguro y fluido.",
-      pt: "Transporte de convidados, carros de luxo, segurança, hospedeiros — para um dia seguro e fluido.",
-      ar: "نقل الضيوف وسيارات فاخرة وفرق أمن ومضيفون — الأشخاص الذين يجعلون اليوم آمنًا ومنظمًا.",
       sw: "Usafiri wa wageni, magari ya kifahari, walinzi na wakaribishaji — watu wanaofanya siku iende salama.",
     },
     lookFor: [
@@ -328,34 +288,34 @@ export const groups: CategoryGroup[] = [
   },
 ];
 
-const T = (en: string, fr: string, es: string, pt: string, ar: string, sw: string): L => ({ en, fr, es, pt, ar, sw });
+const T = (en: string, sw: string): L => ({ en, sw });
 
 export const categories: Category[] = [
-  { slug: "wedding-planners", group: "planning", pricing: "quote", attributes: ["services", "team_size", "max_event_size"], name: T("Wedding planners", "Wedding planners", "Wedding planners", "Wedding planners", "منظمو حفلات الزفاف", "Wapangaji wa harusi"), intro: "Full planning, partial planning and on-the-day coordination from planners who have run weddings like yours." },
-  { slug: "event-planners", group: "planning", pricing: "quote", attributes: ["event_types", "team_size", "max_event_size"], name: T("Event planners", "Organisateurs d'événements", "Organizadores de eventos", "Organizadores de eventos", "منظمو الفعاليات", "Wapangaji wa matukio"), intro: "Birthdays, launches, private parties and milestone celebrations, planned end to end by experienced coordinators." },
-  { slug: "corporate-event-planners", group: "planning", pricing: "quote", attributes: ["event_types", "team_size", "max_event_size"], name: T("Corporate event planners", "Organisateurs d'événements d'entreprise", "Organizadores de eventos corporativos", "Organizadores de eventos corporativos", "منظمو فعاليات الشركات", "Wapangaji wa matukio ya kampuni"), intro: "Conferences, offsites, product launches and staff parties delivered with procurement-ready quotations." },
-  { slug: "wedding-venues", group: "venues", pricing: "quote", attributes: ["capacity_seated", "capacity_standing", "indoor_outdoor", "catering_rules"], name: T("Wedding venues", "Lieux de mariage", "Lugares para bodas", "Espaços para casamentos", "قاعات الأعراس", "Kumbi za harusi"), intro: "Gardens, ballrooms, beaches and estates compared by capacity, catering rules and exclusivity." },
-  { slug: "conference-venues", group: "venues", pricing: "quote", attributes: ["capacity_seated", "breakout_rooms", "av_included"], name: T("Conference venues", "Lieux de conférence", "Salas de conferencias", "Espaços para conferências", "قاعات المؤتمرات", "Kumbi za mikutano"), intro: "Plenary halls, breakout rooms and AV-ready spaces for conferences, seminars and summits." },
-  { slug: "party-venues", group: "venues", pricing: "quote", attributes: ["capacity_standing", "indoor_outdoor", "curfew"], name: T("Party venues", "Lieux de fête", "Lugares para fiestas", "Espaços para festas", "قاعات الحفلات", "Kumbi za sherehe"), intro: "Rooftops, private dining rooms, lounges and gardens for birthdays and celebrations of every size." },
-  { slug: "wedding-photographers", group: "photo-video", pricing: "package", attributes: ["coverage_hours", "deliverables", "turnaround_days", "team_size"], name: T("Wedding photographers", "Photographes de mariage", "Fotógrafos de bodas", "Fotógrafos de casamento", "مصورو حفلات الزفاف", "Wapiga picha za harusi"), intro: "Documentary, editorial and fine-art wedding photographers with full galleries you can judge before you book." },
-  { slug: "event-photographers", group: "photo-video", pricing: "per_hour", attributes: ["coverage_hours", "turnaround_days"], name: T("Event photographers", "Photographes d'événements", "Fotógrafos de eventos", "Fotógrafos de eventos", "مصورو الفعاليات", "Wapiga picha za matukio"), intro: "Corporate, birthday, concert and conference photographers with fast, reliable delivery." },
-  { slug: "videographers", group: "photo-video", pricing: "package", attributes: ["coverage_hours", "film_length", "drone", "turnaround_days"], name: T("Videographers", "Vidéastes", "Videógrafos", "Videógrafos", "مصورو الفيديو", "Wapiga video"), intro: "Cinematic films, same-day edits, live streaming and drone coverage for weddings and events." },
-  { slug: "photo-booths", group: "photo-video", pricing: "package", attributes: ["booth_type", "prints", "hours"], name: T("Photo booths", "Photobooths", "Fotomatones", "Cabines de fotos", "أكشاك التصوير", "Vibanda vya picha"), intro: "Open-air booths, 360° video booths and instant prints that keep guests entertained." },
-  { slug: "caterers", group: "catering", pricing: "per_person", attributes: ["per_person", "min_guests", "cuisines", "dietary"], name: T("Caterers", "Traiteurs", "Catering", "Catering", "متعهدو الطعام", "Wapishi wa hafla"), intro: "Buffets, plated dinners, live stations and traditional feasts, priced per person with menus up front." },
-  { slug: "wedding-caterers", group: "catering", pricing: "per_person", attributes: ["per_person", "min_guests", "cuisines", "dietary"], name: T("Wedding caterers", "Traiteurs de mariage", "Catering para bodas", "Catering para casamentos", "متعهدو طعام الأعراس", "Wapishi wa harusi"), intro: "Wedding menus from intimate dinners to feasts for hundreds, with tastings and dietary options." },
-  { slug: "private-chefs", group: "catering", pricing: "per_person", attributes: ["per_person", "cuisines", "max_guests"], name: T("Private chefs", "Chefs privés", "Chefs privados", "Chefs privados", "طهاة خاصون", "Wapishi binafsi"), intro: "Chef's-table dinners, tasting menus and private dining experiences at home or at your venue." },
-  { slug: "decorators", group: "decor", pricing: "quote", attributes: ["styles", "setup_hours"], name: T("Decorators & stylists", "Décorateurs", "Decoradores", "Decoradores", "منسقو الديكور", "Wapambaji"), intro: "Event stylists and décor teams who design, build and dismantle the look of your celebration." },
-  { slug: "florists", group: "decor", pricing: "quote", attributes: ["styles", "installations"], name: T("Florists", "Fleuristes", "Floristas", "Floristas", "منسقو الزهور", "Wauzaji maua"), intro: "Bouquets, centrepieces and large floral installations designed around your palette and season." },
-  { slug: "lighting-designers", group: "decor", pricing: "quote", attributes: ["fixtures", "power"], name: T("Lighting designers", "Éclairagistes", "Diseñadores de iluminación", "Designers de iluminação", "مصممو الإضاءة", "Wabunifu wa mwanga"), intro: "Ambient, architectural and stage lighting that transforms a room after dark." },
-  { slug: "djs", group: "entertainment", pricing: "package", attributes: ["set_length", "equipment", "genres"], name: T("DJs", "DJ", "DJs", "DJs", "منسقو الأغاني (DJ)", "Ma-DJ"), intro: "Wedding, club and corporate DJs who read the room and keep the dance floor full." },
-  { slug: "mcs", group: "entertainment", pricing: "package", attributes: ["languages", "event_types"], name: T("MCs & hosts", "Maîtres de cérémonie", "Presentadores", "Mestres de cerimónias", "مقدمو الحفلات", "Ma-MC"), intro: "Bilingual and multilingual MCs who hold the programme together and the room's attention." },
-  { slug: "live-bands", group: "entertainment", pricing: "package", attributes: ["set_length", "line_up", "genres"], name: T("Live bands", "Groupes live", "Bandas en vivo", "Bandas ao vivo", "فرق موسيقية حية", "Bendi za moja kwa moja"), intro: "Jazz trios, cultural troupes, string quartets and full party bands for ceremonies and receptions." },
-  { slug: "sound-and-lighting", group: "rentals", pricing: "per_day", attributes: ["stock", "power", "crew"], name: T("Sound & lighting hire", "Location son & lumière", "Alquiler de sonido e iluminación", "Aluguer de som e luz", "تأجير الصوت والإضاءة", "Ukodishaji wa sauti na taa"), intro: "PA systems, staging, screens and lighting rigs, delivered, installed and operated by a crew." },
-  { slug: "tent-and-furniture-hire", group: "rentals", pricing: "per_unit", attributes: ["stock", "delivery", "deposit"], name: T("Tent & furniture hire", "Location de tentes & mobilier", "Alquiler de carpas y mobiliario", "Aluguer de tendas e mobiliário", "تأجير الخيام والأثاث", "Ukodishaji wa mahema na samani"), intro: "Marquees, chairs, tables, dance floors and lounge furniture reserved by quantity for your dates." },
-  { slug: "cake-designers", group: "specialty", pricing: "package", attributes: ["servings", "lead_time_days"], name: T("Cake designers", "Pâtissiers", "Diseñadores de tartas", "Designers de bolos", "مصممو الكعك", "Wabunifu wa keki"), intro: "Wedding and celebration cakes, dessert tables and sweet treats designed around your theme." },
-  { slug: "makeup-artists", group: "beauty", pricing: "per_person", attributes: ["per_person", "trial", "travel"], name: T("Make-up artists", "Maquilleurs", "Maquilladores", "Maquilhadores", "خبراء المكياج", "Wasanii wa vipodozi"), intro: "Bridal and event make-up artists experienced with every skin tone, with trials and on-site touch-ups." },
-  { slug: "event-security", group: "additional", pricing: "quote", attributes: ["staff_numbers", "licences"], name: T("Event security & ushers", "Sécurité & hôtes", "Seguridad y azafatos", "Segurança e hospedeiros", "أمن الفعاليات والمضيفون", "Ulinzi na wakaribishaji"), intro: "Licensed security teams, ushers and hosts for private celebrations and public ticketed events." },
-  { slug: "guest-transport", group: "additional", pricing: "quote", attributes: ["vehicle_types", "capacity"], name: T("Guest transport & cars", "Transport & voitures", "Transporte y coches", "Transporte e carros", "نقل الضيوف والسيارات", "Usafiri wa wageni na magari"), intro: "Wedding cars, shuttle coaches and chauffeured transfers for guests, couples and VIPs." },
+  { slug: "wedding-planners", group: "planning", pricing: "quote", attributes: ["services", "team_size", "max_event_size"], name: T("Wedding planners", "Wapangaji wa harusi"), intro: "Full planning, partial planning and on-the-day coordination from planners who have run weddings like yours." },
+  { slug: "event-planners", group: "planning", pricing: "quote", attributes: ["event_types", "team_size", "max_event_size"], name: T("Event planners", "Wapangaji wa matukio"), intro: "Birthdays, launches, private parties and milestone celebrations, planned end to end by experienced coordinators." },
+  { slug: "corporate-event-planners", group: "planning", pricing: "quote", attributes: ["event_types", "team_size", "max_event_size"], name: T("Corporate event planners", "Wapangaji wa matukio ya kampuni"), intro: "Conferences, offsites, product launches and staff parties delivered with procurement-ready quotations." },
+  { slug: "wedding-venues", group: "venues", pricing: "quote", attributes: ["capacity_seated", "capacity_standing", "indoor_outdoor", "catering_rules"], name: T("Wedding venues", "Kumbi za harusi"), intro: "Gardens, ballrooms, beaches and estates compared by capacity, catering rules and exclusivity." },
+  { slug: "conference-venues", group: "venues", pricing: "quote", attributes: ["capacity_seated", "breakout_rooms", "av_included"], name: T("Conference venues", "Kumbi za mikutano"), intro: "Plenary halls, breakout rooms and AV-ready spaces for conferences, seminars and summits." },
+  { slug: "party-venues", group: "venues", pricing: "quote", attributes: ["capacity_standing", "indoor_outdoor", "curfew"], name: T("Party venues", "Kumbi za sherehe"), intro: "Rooftops, private dining rooms, lounges and gardens for birthdays and celebrations of every size." },
+  { slug: "wedding-photographers", group: "photo-video", pricing: "package", attributes: ["coverage_hours", "deliverables", "turnaround_days", "team_size"], name: T("Wedding photographers", "Wapiga picha za harusi"), intro: "Documentary, editorial and fine-art wedding photographers with full galleries you can judge before you book." },
+  { slug: "event-photographers", group: "photo-video", pricing: "per_hour", attributes: ["coverage_hours", "turnaround_days"], name: T("Event photographers", "Wapiga picha za matukio"), intro: "Corporate, birthday, concert and conference photographers with fast, reliable delivery." },
+  { slug: "videographers", group: "photo-video", pricing: "package", attributes: ["coverage_hours", "film_length", "drone", "turnaround_days"], name: T("Videographers", "Wapiga video"), intro: "Cinematic films, same-day edits, live streaming and drone coverage for weddings and events." },
+  { slug: "photo-booths", group: "photo-video", pricing: "package", attributes: ["booth_type", "prints", "hours"], name: T("Photo booths", "Vibanda vya picha"), intro: "Open-air booths, 360° video booths and instant prints that keep guests entertained." },
+  { slug: "caterers", group: "catering", pricing: "per_person", attributes: ["per_person", "min_guests", "cuisines", "dietary"], name: T("Caterers", "Wapishi wa hafla"), intro: "Buffets, plated dinners, live stations and traditional feasts, priced per person with menus up front." },
+  { slug: "wedding-caterers", group: "catering", pricing: "per_person", attributes: ["per_person", "min_guests", "cuisines", "dietary"], name: T("Wedding caterers", "Wapishi wa harusi"), intro: "Wedding menus from intimate dinners to feasts for hundreds, with tastings and dietary options." },
+  { slug: "private-chefs", group: "catering", pricing: "per_person", attributes: ["per_person", "cuisines", "max_guests"], name: T("Private chefs", "Wapishi binafsi"), intro: "Chef's-table dinners, tasting menus and private dining experiences at home or at your venue." },
+  { slug: "decorators", group: "decor", pricing: "quote", attributes: ["styles", "setup_hours"], name: T("Decorators & stylists", "Wapambaji"), intro: "Event stylists and décor teams who design, build and dismantle the look of your celebration." },
+  { slug: "florists", group: "decor", pricing: "quote", attributes: ["styles", "installations"], name: T("Florists", "Wauzaji maua"), intro: "Bouquets, centrepieces and large floral installations designed around your palette and season." },
+  { slug: "lighting-designers", group: "decor", pricing: "quote", attributes: ["fixtures", "power"], name: T("Lighting designers", "Wabunifu wa mwanga"), intro: "Ambient, architectural and stage lighting that transforms a room after dark." },
+  { slug: "djs", group: "entertainment", pricing: "package", attributes: ["set_length", "equipment", "genres"], name: T("DJs", "Ma-DJ"), intro: "Wedding, club and corporate DJs who read the room and keep the dance floor full." },
+  { slug: "mcs", group: "entertainment", pricing: "package", attributes: ["languages", "event_types"], name: T("MCs & hosts", "Ma-MC"), intro: "Bilingual and multilingual MCs who hold the programme together and the room's attention." },
+  { slug: "live-bands", group: "entertainment", pricing: "package", attributes: ["set_length", "line_up", "genres"], name: T("Live bands", "Bendi za moja kwa moja"), intro: "Jazz trios, cultural troupes, string quartets and full party bands for ceremonies and receptions." },
+  { slug: "sound-and-lighting", group: "rentals", pricing: "per_day", attributes: ["stock", "power", "crew"], name: T("Sound & lighting hire", "Ukodishaji wa sauti na taa"), intro: "PA systems, staging, screens and lighting rigs, delivered, installed and operated by a crew." },
+  { slug: "tent-and-furniture-hire", group: "rentals", pricing: "per_unit", attributes: ["stock", "delivery", "deposit"], name: T("Tent & furniture hire", "Ukodishaji wa mahema na samani"), intro: "Marquees, chairs, tables, dance floors and lounge furniture reserved by quantity for your dates." },
+  { slug: "cake-designers", group: "specialty", pricing: "package", attributes: ["servings", "lead_time_days"], name: T("Cake designers", "Wabunifu wa keki"), intro: "Wedding and celebration cakes, dessert tables and sweet treats designed around your theme." },
+  { slug: "makeup-artists", group: "beauty", pricing: "per_person", attributes: ["per_person", "trial", "travel"], name: T("Make-up artists", "Wasanii wa vipodozi"), intro: "Bridal and event make-up artists experienced with every skin tone, with trials and on-site touch-ups." },
+  { slug: "event-security", group: "additional", pricing: "quote", attributes: ["staff_numbers", "licences"], name: T("Event security & ushers", "Ulinzi na wakaribishaji"), intro: "Licensed security teams, ushers and hosts for private celebrations and public ticketed events." },
+  { slug: "guest-transport", group: "additional", pricing: "quote", attributes: ["vehicle_types", "capacity"], name: T("Guest transport & cars", "Usafiri wa wageni na magari"), intro: "Wedding cars, shuttle coaches and chauffeured transfers for guests, couples and VIPs." },
 ];
 
 const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));

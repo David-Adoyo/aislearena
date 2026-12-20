@@ -9,7 +9,7 @@ Nanyuki). Every sample business and event is Kenyan and priced in KES. Copy that
 promised "five continents" now speaks to Kenya.
 
 ## What stays
-- The six interface languages (English, Kiswahili, French, Spanish, Portuguese, Arabic).
+- The six interface languages (English, Kiswahili, French, Spanish, Portuguese, Arabic). Superseded by ADR 0005: English and Kiswahili only.
 - The multi-country data shape (`config/markets.ts`, currency columns, locale
   routing), so another market can be added by adding a country and its cities.
 - Database tables still accept other currencies; plan prices seeded in other

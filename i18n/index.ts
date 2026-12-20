@@ -1,12 +1,8 @@
 import type { Locale } from "./config";
-import { ar } from "./dictionaries/ar";
 import { en, type Dictionary } from "./dictionaries/en";
-import { es } from "./dictionaries/es";
-import { fr } from "./dictionaries/fr";
-import { pt } from "./dictionaries/pt";
 import { sw } from "./dictionaries/sw";
 
-const dictionaries: Record<Locale, Dictionary> = { en, fr, es, pt, ar, sw };
+const dictionaries: Record<Locale, Dictionary> = { en, sw };
 
 export function getDictionary(locale: Locale): Dictionary {
   return dictionaries[locale];

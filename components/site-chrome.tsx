@@ -12,10 +12,6 @@ import { NewsletterForm } from "./forms";
 
 const suggestMessages: Record<Locale, { prompt: string; yes: string; no: string }> = {
   en: { prompt: "View Aisle & Arena in English?", yes: "English", no: "No thanks" },
-  fr: { prompt: "Voir Aisle & Arena en français ?", yes: "Français", no: "Non merci" },
-  es: { prompt: "¿Ver Aisle & Arena en español?", yes: "Español", no: "No, gracias" },
-  pt: { prompt: "Ver o Aisle & Arena em português?", yes: "Português", no: "Não, obrigado" },
-  ar: { prompt: "عرض Aisle & Arena باللغة العربية؟", yes: "العربية", no: "لا، شكرًا" },
   sw: { prompt: "Tazama Aisle & Arena kwa Kiswahili?", yes: "Kiswahili", no: "Hapana, asante" },
 };
 

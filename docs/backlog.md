@@ -13,4 +13,4 @@ Still to build:
 - k6 load tests, Lighthouse CI budgets, pgTAP role matrix.
 - Nonce-based CSP (currently `'unsafe-inline'`).
 - AI model behind the planning assistant (rules-based today).
-- Per-vendor and per-category share images; Arabic-capable share-image fonts.
+- Per-vendor and per-category share images.

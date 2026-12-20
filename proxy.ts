@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { defaultLocale, isLocale } from "@/i18n/config";
+import { defaultLocale, isLocale, retiredLocales } from "@/i18n/config";
 
 /**
  * Locale routing + market detection.
@@ -14,6 +14,13 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const first = pathname.split("/")[1];
   let response: NextResponse;
+
+  // French, Spanish, Portuguese and Arabic were retired for the Kenya launch: send old links to English.
+  if (first && (retiredLocales as readonly string[]).includes(first)) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(first.length + 1) || "/";
+    return NextResponse.redirect(url, 301);
+  }
 
   if (first === defaultLocale && !/(opengraph|twitter)-image/.test(pathname)) {
     const url = request.nextUrl.clone();
