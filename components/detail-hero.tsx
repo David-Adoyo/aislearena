@@ -32,7 +32,7 @@ export function DetailHero({
     <section className={cn("relative px-3 pt-2 sm:px-5", className)}>
       <div className="relative flex min-h-[460px] flex-col justify-end overflow-hidden rounded-[30px] bg-navy sm:min-h-[540px] sm:rounded-[40px] lg:min-h-[600px]">
         {media}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,34,0.35)_0%,transparent_30%,rgba(7,13,34,0.9)_75%)]" aria-hidden />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(42,6,54,0.35)_0%,transparent_30%,rgba(42,6,54,0.9)_75%)]" aria-hidden />
         {stub && <div className="absolute start-5 top-5 sm:start-8 sm:top-8">{stub}</div>}
         <div className={cn("relative p-6 sm:p-10 lg:p-14", stub ? "pt-48 sm:pt-52" : "pt-40")}>
           {eyebrow && <div className="flex flex-wrap items-center gap-2">{eyebrow}</div>}
@@ -53,7 +53,7 @@ export function DetailHero({
 /** Saffron ticket-stub badge: small mono label over a big serif value. */
 export function Stub({ top, big, bottom, compact }: { top: string; big: string; bottom?: string; compact?: boolean }) {
   return (
-    <div className="grid min-w-[92px] place-items-center rounded-[22px] bg-apricot px-4 py-3 text-center text-navy shadow-[0_18px_40px_-14px_rgba(7,13,34,0.55)]">
+    <div className="grid min-w-[92px] place-items-center rounded-[22px] bg-apricot px-4 py-3 text-center text-navy shadow-[0_18px_40px_-14px_rgba(42,6,54,0.55)]">
       <span className="font-mono text-[0.68rem] uppercase tracking-[0.14em]">{top}</span>
       <span className={cn("display leading-none", compact ? "my-1 text-[1.7rem]" : "text-[2.6rem]")}>{big}</span>
       {bottom && <span className="font-mono text-[0.68rem] uppercase tracking-[0.14em]">{bottom}</span>}

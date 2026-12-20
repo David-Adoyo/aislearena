@@ -20,7 +20,7 @@ used; their yellow accent is replaced by our apricot, and their black by midnigh
 
 ## Tokens (`app/globals.css`)
 
-- Colours: page white, `mist`/`mist-2`, saffron gold `#F6B72F` (the Tailwind token is still named `apricot`; it replaced apricot #FECD8C on 20 Dec 2026), deep text shade `#8A5E00`, navy `#0E1A3B`. Green, amber and red only for status messages.
+- Colours: page white, `mist`/`mist-2`, saffron gold `#F6B72F` (the Tailwind token is still named `apricot`; it replaced apricot #FECD8C on 20 Dec 2026), deep text shade `#8A5E00`, deep plum `#4D0C61` (the token is still named `navy`; it replaced midnight navy #0E1A3B on 20 Dec 2026). Green, amber and red only for status messages.
 - Radii: cards 30px, panels 40px.
 - Fonts: `--font-display` Instrument Serif, `--font-mono` IBM Plex Mono, Inter for body text.
 - Motion: `.marquee` / `.marquee-rev`, stopped for reduced-motion users.
@@ -61,5 +61,5 @@ drawn with a matching stroke (`LOGO_STROKE`) for the heavier monoline weight, so
 - Header: saffron wordmark on a plum pill (`LogoBlock`).
 - Footer: large plum wordmark on the saffron footer; plum tile with the script "A" (`MonogramBadge`).
 - Favicon (`app/icon.svg`), home-screen icon (`app/apple-icon.tsx`) and share images (`lib/og.tsx`): plum with the saffron script.
-- Plum is used only for the logo; the site palette stays navy and saffron.
+- Plum replaced midnight navy across the whole site on 20 Dec 2026 (Tailwind token still named `navy`); the palette is now plum and saffron.
 - Email headers still use the text name; an image logo there is future work.

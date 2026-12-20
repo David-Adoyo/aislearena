@@ -35,7 +35,7 @@ export function PromoCard({ text, cta, href, close }: { text: string; cta: strin
   if (hidden || !isHome) return null;
   const dismiss = () => { localStorage.setItem(KEY, "1"); setHidden(true); };
   return (
-    <aside className="fixed bottom-4 start-4 sm:start-auto sm:end-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-[24px] bg-white p-5 text-navy shadow-[0_24px_70px_-10px_rgba(7,13,34,0.45)] ring-1 ring-navy/10">
+    <aside className="fixed bottom-4 start-4 sm:start-auto sm:end-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-[24px] bg-white p-5 text-navy shadow-[0_24px_70px_-10px_rgba(42,6,54,0.45)] ring-1 ring-navy/10">
       <button type="button" onClick={dismiss} className="absolute end-3 top-3 rounded-full p-1.5 text-navy/50 hover:bg-navy/5 hover:text-navy" aria-label={close}>
         <X className="h-4 w-4" aria-hidden />
       </button>

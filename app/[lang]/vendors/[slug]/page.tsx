@@ -140,7 +140,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
           </section>
         </div>
 
-        <aside id="enquire" className="h-fit overflow-hidden rounded-[30px] bg-white p-6 shadow-[0_24px_60px_-30px_rgba(7,13,34,0.45)] ring-2 ring-apricot lg:sticky lg:top-24">
+        <aside id="enquire" className="h-fit overflow-hidden rounded-[30px] bg-white p-6 shadow-[0_24px_60px_-30px_rgba(42,6,54,0.45)] ring-2 ring-apricot lg:sticky lg:top-24">
           <h2 className="display text-2xl">{t.enquiry.title}</h2>
           <p className="mb-6 mt-2 text-sm text-ink-2">{t.enquiry.lead}</p>
           {dbConfigured ? (
