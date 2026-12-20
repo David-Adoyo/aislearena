@@ -171,9 +171,9 @@ export function LanguageSuggest({ locale, messages }: { locale: Locale; messages
     setSuggest(null);
   };
   return (
-    <div role="region" aria-label={m.prompt} lang={suggest} dir={localeMeta[suggest].dir} className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-lg flex-wrap items-center gap-3 rounded-[var(--radius-lg)] bg-charcoal px-4 py-3 text-sm text-ivory shadow-xl sm:inset-x-auto sm:end-4">
+    <div role="region" aria-label={m.prompt} lang={suggest} dir={localeMeta[suggest].dir} className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-[min(32rem,calc(100vw-1.5rem))] flex-wrap items-center gap-3 rounded-[var(--radius-lg)] bg-charcoal px-4 py-3 text-sm text-ivory shadow-xl sm:inset-x-auto sm:end-4">
       <Globe className="h-4 w-4 text-gold" aria-hidden />
-      <span className="flex-1">{m.prompt}</span>
+      <span className="min-w-0 flex-1 basis-[12rem]">{m.prompt}</span>
       <Link href={localePath(suggest, stripLocale(pathname).path)} onClick={dismiss} className="rounded-full bg-gold px-3 py-1.5 font-semibold text-charcoal">
         {m.yes}
       </Link>

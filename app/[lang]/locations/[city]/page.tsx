@@ -59,7 +59,7 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
           <div className={photo ? "" : "mx-auto max-w-3xl text-center"}>
             <p className="eyebrow !text-apricot">{country.name} · {t.regions[country.region]}</p>
             <p className="display caps mt-6 text-2xl text-apricot" lang="sw">Karibu</p>
-            <h1 id="city-title" className="display caps mt-1 text-[3.6rem] leading-[0.95] sm:text-[6rem] lg:text-[7.5rem]">{city.name}</h1>
+            <h1 id="city-title" className="display caps mt-1 text-[2.8rem] leading-[0.95] min-[400px]:text-[3.6rem] sm:text-[6rem] lg:text-[7.5rem]">{city.name}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/85" lang="en">{city.blurb}</p>
             <dl className={`mt-8 grid max-w-2xl grid-cols-1 border-t border-white/40 pt-5 text-sm sm:grid-cols-3 ${photo ? "" : "mx-auto"}`}>
               <div className="py-2"><dt className="eyebrow !text-white/60">{t.locations.currency}</dt><dd className="mt-1 font-semibold">{country.currency}</dd></div>

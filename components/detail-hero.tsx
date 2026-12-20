@@ -33,7 +33,7 @@ export function DetailHero({
         {stub && <div className="absolute start-5 top-5 sm:start-8 sm:top-8">{stub}</div>}
         <div className={cn("relative p-6 sm:p-10 lg:p-14", stub ? "pt-48 sm:pt-52" : "pt-40")}>
           {eyebrow && <div className="flex flex-wrap items-center gap-2">{eyebrow}</div>}
-          <h1 className="display caps mt-4 max-w-4xl text-[2.6rem] leading-[1.02] text-white sm:text-[4rem] lg:text-[5rem]">{title}</h1>
+          <h1 className="display caps mt-4 max-w-4xl text-[2rem] leading-[1.02] text-white min-[400px]:text-[2.6rem] sm:text-[4rem] lg:text-[5rem]">{title}</h1>
           {summary && <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{summary}</p>}
           {children}
         </div>
@@ -55,7 +55,7 @@ export function Stub({ top, big, bottom, compact }: { top: string; big: string; 
 
 /** Section heading in display caps. `n` is kept for callers but no longer shown. */
 export function SectionTitle({ id, children, dark }: { n?: string; id?: string; children: ReactNode; dark?: boolean }) {
-  return <h2 id={id} className={cn("display caps text-[2rem] leading-none sm:text-[2.4rem]", dark && "text-white")}>{children}</h2>;
+  return <h2 id={id} className={cn("display caps text-[1.6rem] leading-none min-[400px]:text-[2rem] sm:text-[2.4rem]", dark && "text-white")}>{children}</h2>;
 }
 
 /** Thumbnails for the remaining uploaded photos once the first is used as the hero. */

@@ -52,7 +52,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
       </a>
       <TopRibbon text={t.nav.announce} cta={t.nav.announceCta} href={L("/become-a-vendor")} />
       <HeaderShell>
-        <Container className="flex h-[72px] items-center gap-6">
+        <Container className="flex h-[72px] items-center gap-3 sm:gap-6">
           <Link href={L("/")} className="shrink-0" aria-label={`${site.name} — ${t.common.home}`}>
             <LogoBlock />
           </Link>
@@ -69,9 +69,11 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             <div className="hidden sm:block">
               <PreferencesButton {...prefs} />
             </div>
-            <Link href={L("/events")} className={buttonClass("gold", "sm")}>
-              {t.nav.tickets}
-            </Link>
+            <span className="hidden min-[360px]:block">
+              <Link href={L("/events")} className={buttonClass("gold", "sm")}>
+                {t.nav.tickets}
+              </Link>
+            </span>
             <MobileMenu links={links} secondary={secondary} labels={prefs.labels} brand={t.nav.menu}>
               <PreferencesButton {...prefs} />
             </MobileMenu>
@@ -152,7 +154,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           ))}
         </div>
         <div className="mt-14 flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
-          <Wordmark className="h-14 w-auto text-apricot sm:h-20" />
+          <Wordmark className="h-auto w-full max-w-[460px] text-apricot" />
           <p className="max-w-sm text-sm text-white/75 md:text-end">{t.footer.tagline}</p>
         </div>
         <div className="mt-10 flex flex-col gap-4 border-t border-white/15 pt-8 text-xs text-white/70 md:flex-row md:items-center md:justify-between">

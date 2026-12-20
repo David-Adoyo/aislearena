@@ -67,7 +67,7 @@ export function HeroSearch({ actions, occasions, categories, eventTypes, cities,
 
   return (
     <div className="w-full">
-      <div role="tablist" aria-label={labels.search} className="mb-3 inline-flex rounded-xl bg-champagne p-1">
+      <div role="tablist" aria-label={labels.search} className="mb-3 flex max-w-full flex-wrap rounded-xl bg-champagne p-1 sm:inline-flex">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -77,7 +77,7 @@ export function HeroSearch({ actions, occasions, categories, eventTypes, cities,
             aria-selected={tab === t.key}
             aria-controls={`${id}-panel`}
             onClick={() => setTab(t.key)}
-            className={cn("rounded-xl px-4 py-2 text-sm font-semibold transition-colors", tab === t.key ? "bg-charcoal text-ivory" : "text-ink-2 hover:text-charcoal")}
+            className={cn("rounded-xl px-3 py-2 text-sm font-semibold transition-colors sm:px-4", tab === t.key ? "bg-charcoal text-ivory" : "text-ink-2 hover:text-charcoal")}
           >
             {t.label}
           </button>

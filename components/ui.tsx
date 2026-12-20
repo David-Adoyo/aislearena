@@ -133,7 +133,7 @@ export function PageHero({ eyebrow, title, lead, children, crumbs }: { eyebrow?:
         <div className="on-dark [&_a]:text-white/80">{crumbs}</div>
         <div className="mx-auto mt-10 max-w-3xl text-center">
           {eyebrow && <p className="eyebrow mb-4 !text-apricot">{eyebrow}</p>}
-          <h1 className="display caps text-[2.4rem] leading-[1] sm:text-[4rem]">{title}</h1>
+          <h1 className="display caps text-[1.9rem] leading-[1] min-[400px]:text-[2.4rem] sm:text-[4rem]">{title}</h1>
           {lead && <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/85">{lead}</p>}
           {children}
         </div>

@@ -93,6 +93,8 @@
     font-weight: 400;
     font-style: normal;
     line-height: 1.02;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   /* Poster capitals for big headings. */
   .caps {

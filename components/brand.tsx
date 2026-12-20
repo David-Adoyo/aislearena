@@ -37,8 +37,8 @@ export function MonogramBadge({ className }: { className?: string }) {
 /** Header logo: the saffron script wordmark on a navy pill, in the style of the reference logo. */
 export function LogoBlock({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex h-11 items-center rounded-full bg-navy px-5 text-apricot", className)} dir="ltr">
-      <Wordmark className="h-[24px] sm:h-[26px]" />
+    <span className={cn("inline-flex h-10 items-center rounded-full bg-navy px-4 text-apricot sm:h-11 sm:px-5", className)} dir="ltr">
+      <Wordmark className="h-[19px] min-[360px]:h-[21px] sm:h-[26px]" />
       <span className="sr-only">Aisle &amp; Arena</span>
     </span>
   );

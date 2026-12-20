@@ -77,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section aria-labelledby="intro" className="py-20 sm:py-28">
         <Container className="max-w-4xl text-center">
           <h2 id="intro" className="sr-only">{x.introTitle}</h2>
-          <Wordmark className="mx-auto h-16 w-auto text-navy sm:h-24" />
+          <Wordmark className="mx-auto h-auto w-full max-w-[600px] text-navy" />
           <p className="mx-auto mt-10 max-w-2xl text-lg leading-relaxed text-ink-2 sm:text-xl">{x.introLead1}</p>
           <p className="mx-auto mt-5 max-w-2xl leading-relaxed text-ink-2">{x.introLead2}</p>
         </Container>
@@ -103,9 +103,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="relative flex min-h-[560px] items-center justify-center sm:min-h-[680px]">
           <SlotImage slot="home.sell" sizes="100vw" />
           <div className="absolute inset-0 bg-navy/55" aria-hidden />
-          <div className="relative px-6 text-center text-white">
+          <div className="relative w-full px-5 text-center text-white">
             <p className="eyebrow !text-apricot">{x.marketEyebrow}</p>
-            <h2 id="market" className="display caps mx-auto mt-4 max-w-4xl text-[2.6rem] leading-none sm:text-[4.6rem]">{x.marketTitle}</h2>
+            <h2 id="market" className="display caps mx-auto mt-4 max-w-4xl text-[2.1rem] leading-none [overflow-wrap:anywhere] min-[400px]:text-[2.6rem] sm:text-[4.6rem]">{x.marketTitle}</h2>
             <p className="mx-auto mt-5 max-w-xl leading-relaxed text-white/85">{x.marketLead}</p>
             <Pill href={L("/discover?type=services")} className="mt-8">{x.marketCta}</Pill>
           </div>
@@ -124,7 +124,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 return (
                   <li key={e.slug}>
                     <Link href={L(`/event/${e.slug}`)} className="group block">
-                      <span className="display caps block text-[1.9rem] leading-[1.02] transition-colors group-hover:text-apricot sm:text-[2.6rem]">{e.title}</span>
+                      <span className="display caps block text-[1.6rem] leading-[1.02] transition-colors group-hover:text-apricot min-[400px]:text-[1.9rem] sm:text-[2.6rem]">{e.title}</span>
                       <span className="mt-2 block text-sm text-white/70">
                         {formatEventDate(e.start, city.timezone)} · {city.name}{e.isDemo && <> · {t.common.sample}</>}
                       </span>
@@ -141,7 +141,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* 5 — Occasions as square photo tiles on saffron */}
       <section aria-labelledby="celebrate" className="paper bg-apricot py-24 sm:py-32">
         <Container>
-          <h2 id="celebrate" className="display caps mx-auto max-w-3xl text-center text-[2.4rem] leading-none sm:text-[3.8rem]">{x.celebrateTitle}</h2>
+          <h2 id="celebrate" className="display caps mx-auto max-w-3xl text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.8rem]">{x.celebrateTitle}</h2>
           <p className="mx-auto mt-5 max-w-xl text-center leading-relaxed text-navy/80">{x.celebrateLead}</p>
           <ul className="mt-14 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {occasions.map((o) => (
@@ -152,7 +152,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                       <SlotImage slot={`occasion.${o.slug}`} sizes="(min-width: 1024px) 25vw, 50vw" />
                     </div>
                   </div>
-                  <h3 className="display caps mt-4 text-center text-lg leading-tight sm:text-xl">{o.name[locale]}</h3>
+                  <h3 className="display caps mt-4 text-center text-base leading-tight min-[400px]:text-lg sm:text-xl">{o.name[locale]}</h3>
                 </Link>
               </li>
             ))}
@@ -163,7 +163,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* 6 — Plan and venues, two plain photo panels */}
       <section aria-labelledby="plan" className="py-24 sm:py-32">
         <Container>
-          <h2 id="plan" className="display caps text-center text-[2.4rem] leading-none sm:text-[3.6rem]">{x.introTitle}</h2>
+          <h2 id="plan" className="display caps text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.6rem]">{x.introTitle}</h2>
           <div className="mt-14 grid gap-6 md:grid-cols-2">
             {[
               { slot: "home.plan", title: t.home.ctaPlan, body: x.planBody, href: L("/plan") },
@@ -187,7 +187,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {vendors.length > 0 && (
         <section aria-labelledby="pros" className="bg-mist py-24 sm:py-32">
           <Container>
-            <h2 id="pros" className="display caps text-center text-[2.4rem] leading-none sm:text-[3.6rem]">{x.hireSub}</h2>
+            <h2 id="pros" className="display caps text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.6rem]">{x.hireSub}</h2>
             <p className="mx-auto mt-5 max-w-xl text-center leading-relaxed text-ink-2">{x.hireBody}</p>
             <ul className="mt-14 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
               {vendors.map((v) => {
@@ -218,8 +218,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="relative flex min-h-[520px] items-center justify-center sm:min-h-[620px]">
           <SlotImage slot="home.pocket" sizes="100vw" className="object-[50%_30%]" />
           <div className="absolute inset-0 bg-navy/55" aria-hidden />
-          <div className="relative px-6 text-center text-white">
-            <h2 id="pocket" className="display caps mx-auto max-w-3xl text-[2.6rem] leading-none sm:text-[4.4rem]">{x.pocketTitle}</h2>
+          <div className="relative w-full px-5 text-center text-white">
+            <h2 id="pocket" className="display caps mx-auto max-w-3xl text-[2.1rem] leading-none min-[400px]:text-[2.6rem] sm:text-[4.4rem]">{x.pocketTitle}</h2>
             <p className="mx-auto mt-5 max-w-lg leading-relaxed text-white/85">{x.pocketBody}</p>
             <Pill href={L("/events")} className="mt-8">{t.home.ctaEvents}</Pill>
           </div>
@@ -229,7 +229,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* 9 — Guides as a plain text list */}
       <section aria-labelledby="guides" className="py-24 sm:py-32">
         <Container className="max-w-4xl">
-          <h2 id="guides" className="display caps text-center text-[2.4rem] leading-none sm:text-[3.4rem]">{x.guidesTitle}</h2>
+          <h2 id="guides" className="display caps text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.4rem]">{x.guidesTitle}</h2>
           <ul className="mt-12 border-t-2 border-navy">
             {guides.slice(0, 5).map((g) => (
               <li key={g.slug} className="border-b border-navy/20">
@@ -248,7 +248,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section aria-labelledby="methali" className="paper bg-apricot py-20 text-center sm:py-28">
         <Container className="max-w-4xl">
           <p className="eyebrow !text-navy">{x.methaliLabel}</p>
-          <h2 id="methali" lang="sw" className="display caps mt-6 text-[2.4rem] leading-[1.02] sm:text-[4.2rem]">Mgeni njoo, mwenyeji apone.</h2>
+          <h2 id="methali" lang="sw" className="display caps mt-6 text-[1.9rem] leading-[1.02] min-[400px]:text-[2.4rem] sm:text-[4.2rem]">Mgeni njoo, mwenyeji apone.</h2>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-navy/80">{x.methaliMeaning}</p>
         </Container>
       </section>
@@ -262,7 +262,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
             <div>
               <p className="eyebrow">{t.how.vendors}</p>
-              <h2 id="join" className="display caps mt-4 text-[2.2rem] leading-none sm:text-[3.2rem]">{t.nav.listBusiness}</h2>
+              <h2 id="join" className="display caps mt-4 text-[1.8rem] leading-none min-[400px]:text-[2.2rem] sm:text-[3.2rem]">{t.nav.listBusiness}</h2>
               <p className="mt-5 max-w-md leading-relaxed text-ink-2">{x.joinBody}</p>
               <p className="mt-4 max-w-md leading-relaxed text-ink-2">{x.ticketsBody}</p>
               <div className="mt-8 flex flex-wrap gap-3">
