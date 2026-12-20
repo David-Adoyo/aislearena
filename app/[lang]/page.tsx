@@ -62,7 +62,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <p className="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
             {occasions.slice(0, 6).map((o) => o.name[locale]).join(" • ")}
           </p>
-          <dl className="mt-12 grid w-full max-w-3xl grid-cols-1 border-t border-white/40 pt-6 text-center sm:grid-cols-3">
+          <dl className="relative z-10 mt-12 grid w-full max-w-3xl grid-cols-1 border-t border-white/40 bg-navy pb-2 pt-6 text-center sm:grid-cols-3">
             {[[x.infoWhereLabel, x.infoWhere], [x.infoWhatLabel, x.infoWhat], [x.infoPayLabel, x.infoPay]].map(([k, v]) => (
               <div key={k} className="py-2">
                 <dt className="eyebrow !text-white/60">{k}</dt>

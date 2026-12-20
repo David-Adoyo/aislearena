@@ -130,7 +130,7 @@ export function PageHero({ eyebrow, title, lead, children, crumbs }: { eyebrow?:
     <header className="paper relative overflow-hidden bg-navy text-white">
       <Collage variant="slim" />
       <Container className="relative pb-16 pt-8 sm:pb-20 sm:pt-10">
-        <div className="on-dark [&_a]:text-white/80">{crumbs}</div>
+        <div className="on-dark [&_a]:text-white/80 [&_li]:text-white/80 [&_span]:text-white/80">{crumbs}</div>
         <div className="mx-auto mt-10 max-w-3xl text-center">
           {eyebrow && <p className="eyebrow mb-4 !text-apricot">{eyebrow}</p>}
           <h1 className="display caps text-[1.9rem] leading-[1] min-[400px]:text-[2.4rem] sm:text-[4rem]">{title}</h1>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aisle & Arena — professionals ad</title>
+<style>
+@font-face{font-family:Disp;src:url(../../../app/fonts/righteous-latin-400-normal.woff2)}
+@font-face{font-family:Body;src:url(../../../app/fonts/poppins-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Body;src:url(../../../app/fonts/poppins-latin-400-normal.woff2);font-weight:400}
+:root{--navy:#0E1A3B;--saf:#F6B72F;--cream:#FFF6E0}
+*{margin:0;box-sizing:border-box}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--navy)}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
+.caps{font-family:Disp;text-transform:uppercase;line-height:.95}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.photo{position:absolute;inset:0;background-size:cover;background-position:center 30%}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,59,.55) 0%,transparent 28%,transparent 55%,rgba(14,26,59,.85) 100%)}
+.topband{position:absolute;left:0;right:0;top:calc(var(--H)*.05);text-align:center;font-family:Body;font-weight:600;letter-spacing:.14em;color:#fff;font-size:calc(var(--W)*.028)}
+.topband b{color:var(--saf)}
+.trade{position:absolute;left:50%;bottom:calc(var(--H)*.11);transform:translateX(-50%);background:var(--saf);color:var(--navy);padding:.12em .4em .08em;font-size:calc(var(--W)*.105);white-space:nowrap}
+.tick{position:absolute;left:0;right:0;bottom:calc(var(--H)*.05);display:flex;gap:10px;justify-content:center}
+.tick i{display:block;width:calc(var(--W)*.05);height:6px;background:rgba(255,255,255,.35)}
+.tick i.on{background:var(--saf)}
+.line{display:block;will-change:transform,opacity}
+.pill{display:inline-block;background:var(--saf);color:var(--navy);font-family:Body;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:.9em 1.6em;font-size:calc(var(--W)*.036)}
+.url{font-family:Body;color:rgba(255,255,255,.85);font-size:calc(var(--W)*.03);margin-top:1.1em}
+.small{font-family:Body;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:calc(var(--W)*.03)}
+svg.deco{position:absolute;pointer-events:none}
+.paper::after{content:"";position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+</style></head>
+<body>
+<!-- Scene A: quick cuts of real professionals -->
+<div id="A" class="scene">
+  <div class="photo" id="ph"></div><div class="shade"></div>
+  <div class="topband">CALLING EVENT PROS IN <b>KENYA</b></div>
+  <div class="trade caps" id="trade"></div>
+  <div class="tick" id="tick"></div>
+</div>
+<!-- Scene B: the hook line -->
+<div id="B" class="scene center paper" style="background:var(--navy);color:#fff">
+  <svg class="deco" id="sunB" viewBox="-100 -100 200 200" style="width:calc(var(--H)*.3);right:calc(var(--H)*-.09);top:calc(var(--H)*-.07)"></svg>
+  <svg class="deco" id="leafB" viewBox="0 0 200 200" style="width:calc(var(--H)*.2);left:calc(var(--H)*-.05);bottom:calc(var(--H)*-.03)"></svg>
+  <div style="position:relative;padding:0 6%">
+    <span class="line caps" id="b1" style="font-size:calc(var(--W)*.125)">Your next</span>
+    <span class="line caps" id="b2" style="font-size:calc(var(--W)*.125)">booking</span>
+    <span class="line caps" id="b3" style="font-size:calc(var(--W)*.125);color:var(--saf)">is planning</span>
+    <span class="line caps" id="b4" style="font-size:calc(var(--W)*.125);color:var(--saf)">right now.</span>
+  </div>
+</div>
+<!-- Scene C: the three reasons -->
+<div id="C" class="scene center paper" style="background:var(--saf);color:var(--navy)">
+  <div style="position:relative;padding:0 7%">
+    <span class="line caps" id="c1" style="font-size:calc(var(--W)*.105)">Free to list.</span>
+    <span class="line" style="height:calc(var(--W)*.05)"></span>
+    <span class="line caps" id="c2" style="font-size:calc(var(--W)*.105)">Quote line<br>by line.</span>
+    <span class="line" style="height:calc(var(--W)*.05)"></span>
+    <span class="line caps" id="c3" style="font-size:calc(var(--W)*.105)">Get paid<br>by M-Pesa.</span>
+  </div>
+</div>
+<!-- Scene D: the founding offer -->
+<div id="D" class="scene center paper" style="background:var(--navy);color:#fff">
+  <svg class="deco" id="sunD" viewBox="-100 -100 200 200" style="width:calc(var(--W)*1.2);opacity:.12"></svg>
+  <span class="line small" id="d1" style="color:var(--saf)">Founding professionals pay</span>
+  <span class="line caps" id="d2" style="font-size:calc(var(--W)*.42);color:var(--saf);margin:.04em 0">8%</span>
+  <span class="line caps" id="d3" style="font-size:calc(var(--W)*.075)">commission<br>for 6 months</span>
+</div>
+<!-- Scene E: end card -->
+<div id="E" class="scene center paper" style="background:var(--navy);color:#fff">
+  <svg class="deco" id="sunE" viewBox="-100 -100 200 200" style="width:calc(var(--H)*.24);left:calc(var(--H)*-.08);top:calc(var(--H)*-.08)"></svg>
+  <svg class="deco" id="leafE" viewBox="0 0 200 200" style="width:calc(var(--H)*.18);right:calc(var(--H)*-.04);bottom:calc(var(--H)*-.04);transform:scaleX(-1)"></svg>
+  <svg id="wm" style="width:78%;height:auto;color:var(--saf);overflow:visible"></svg>
+  <span class="line caps" id="e1" style="font-size:calc(var(--W)*.075);margin-top:.9em">List your business</span>
+  <span class="line" id="e2" style="margin-top:1.1em"><span class="pill">Free to join · Apply in 2 min</span></span>
+  <span class="line url" id="e3"></span>
+</div>
+<script>
+const W=window.ADW||1080, H=window.ADH||1920;
+document.documentElement.style.setProperty('--W',W+'px');document.documentElement.style.setProperty('--H',H+'px');
+const clamp=(x)=>Math.max(0,Math.min(1,x));
+const out=(x)=>1-Math.pow(1-clamp(x),3);
+const back=(x)=>{x=clamp(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// sun with rays and a leaf spray, as flat cut-paper shapes
+function sun(el,col){let d='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,w=.12;d+=`M${Math.cos(a-w)*62} ${Math.sin(a-w)*62}L${Math.cos(a)*96} ${Math.sin(a)*96}L${Math.cos(a+w)*62} ${Math.sin(a+w)*62}Z`}
+ el.innerHTML=`<g fill="${col}"><path d="${d}"/><circle r="56"/></g><circle r="30" fill="#0E1A3B"/>`}
+function leaf(el,col){let s='<path d="M20 190 C70 140 110 90 170 20" stroke="'+col+'" stroke-width="6" fill="none"/>';for(let i=0;i<6;i++){const t=.15+i*.14,x=20+150*t,y=190-170*t;s+=`<ellipse cx="${x-18}" cy="${y-6}" rx="26" ry="11" transform="rotate(-35 ${x-18} ${y-6})" fill="${col}"/><ellipse cx="${x+12}" cy="${y+14}" rx="26" ry="11" transform="rotate(25 ${x+12} ${y+14})" fill="${col}"/>`}el.innerHTML=s}
+sun(sunB,'#F6B72F');leaf(leafB,'#8FA2D4');sun(sunD,'#F6B72F');sun(sunE,'#F6B72F');leaf(leafE,'#2B3F7A');
+const cuts=window.CUTS||[];
+tick.innerHTML=cuts.map(()=>'<i></i>').join('');
+wm.setAttribute('viewBox',window.WM.viewBox);wm.innerHTML=`<path d="${window.WM.d}" fill="none" stroke="currentColor" stroke-width="${window.WM.stroke}" stroke-linecap="round" stroke-linejoin="round"/>`;
+e3.textContent=window.URLTEXT||'';
+const CUT=.8, A_END=cuts.length*CUT, B_END=A_END+3.0, C_END=B_END+3.0, D_END=C_END+1.9, E_END=D_END+2.2;
+window.DURATION=E_END;
+const show=(id)=>{for(const s of ['A','B','C','D','E'])document.getElementById(s).style.display=s===id?'flex':'none';if(id==='A')A.style.display='block'};
+const pop=(el,t0,t)=>{const p=back((t-t0)/.35),o=clamp((t-t0)/.15);el.style.opacity=o;el.style.transform=`translateY(${(1-p)*W*.08}px) scale(${.9+.1*p})`};
+window.render=(t)=>{
+  if(t<A_END){show('A');const i=Math.min(cuts.length-1,Math.floor(t/CUT)),lt=t-i*CUT;const c=cuts[i];
+    ph.style.backgroundImage=`url(${c.src})`;ph.style.backgroundPosition=c.pos||'center 30%';ph.style.transform=`scale(${1.12-.1*out(lt/CUT)})`;
+    trade.textContent=c.label;trade.style.fontSize=(W*.105)+'px';trade.style.transform='translateX(-50%)';const fit=W*.9/trade.offsetWidth;if(fit<1)trade.style.fontSize=(W*.105*fit)+'px';const p=back(lt/.28);trade.style.transform=`translateX(-50%) scale(${.6+.4*p}) rotate(${(1-p)*-6}deg)`;
+    [...tick.children].forEach((e,k)=>e.className=k<=i?'on':'');return}
+  if(t<B_END){show('B');const l=t-A_END;[b1,b2,b3,b4].forEach((e,k)=>pop(e,.05+k*.32,l));sunB.style.transform=`rotate(${l*12}deg)`;return}
+  if(t<C_END){show('C');const l=t-B_END;[c1,c2,c3].forEach((e,k)=>pop(e,.05+k*.8,l));return}
+  if(t<D_END){show('D');const l=t-C_END;pop(d1,0,l);const p=back((l-.2)/.45);d2.style.opacity=clamp((l-.2)/.1);d2.style.transform=`scale(${.4+.6*p})`;pop(d3,.55,l);sunD.style.transform=`rotate(${l*20}deg)`;return}
+  show('E');const l=t-D_END;wm.style.opacity=clamp(l/.3);wm.style.transform=`scale(${.92+.08*out(l/.5)})`;[e1,e2,e3].forEach((e,k)=>pop(e,.25+k*.22,l));sunE.style.transform=`rotate(${l*15}deg)`;
+};
+</script>
+</body></html>

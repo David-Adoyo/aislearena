@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aisle & Arena — professionals still ad</title>
+<style>
+@font-face{font-family:Disp;src:url(../../../app/fonts/righteous-latin-400-normal.woff2)}
+@font-face{font-family:Body;src:url(../../../app/fonts/poppins-latin-600-normal.woff2);font-weight:600}
+:root{--navy:#0E1A3B;--saf:#F6B72F}
+*{margin:0;box-sizing:border-box}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--navy);color:#fff}
+.caps{font-family:Disp;text-transform:uppercase;line-height:.95}
+.body{font-family:Body;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:var(--ph)}
+.grid div{background-size:cover;background-position:center 30%}
+.panel{position:relative;padding:calc(var(--W)*.06) calc(var(--W)*.07);display:flex;flex-direction:column;justify-content:center;height:calc(var(--H) - var(--ph))}
+.badge{position:absolute;right:calc(var(--W)*.05);top:calc(var(--ph) - var(--W)*.13);width:calc(var(--W)*.26);aspect-ratio:1;border-radius:50%;background:var(--saf);color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(-8deg);z-index:2}
+.wide .badge{top:auto;bottom:calc(var(--H)*.06);right:auto;left:calc(var(--W)*.44 - var(--H)*.38 - 24px);width:calc(var(--H)*.38)}
+ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5em 1.4em;margin-top:1em}
+li::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--saf);margin-right:.5em}
+.pill{display:inline-block;background:var(--saf);color:var(--navy);border-radius:999px;padding:.8em 1.5em;letter-spacing:.06em;text-transform:uppercase}
+/* link-preview size: photos left, text right */
+.wide{display:grid;grid-template-columns:44% 56%}
+.wide .grid{height:var(--H);grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+.wide .panel{height:var(--H);padding:calc(var(--H)*.08) calc(var(--H)*.09)}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const {ADW:W,ADH:H,PH,WM,URLTEXT}=window;
+document.documentElement.style.setProperty('--W',W+'px');document.documentElement.style.setProperty('--H',H+'px');
+const wide=W/H>1.5; const tall=H/W>1.6; const u=wide?H*1.9:(tall?W*1.18:W); // type scale unit
+document.documentElement.style.setProperty('--ph',(wide?0:Math.round(H*(H/W>1.6?.42:.36)))+'px');
+root.className=wide?'wide':'';
+root.innerHTML=`
+<div class="grid">${PH.map(p=>`<div style="background-image:url(${p})"></div>`).join('')}</div>
+<div class="badge"><span class="body" style="font-size:${u*.019}px;letter-spacing:.08em;line-height:1.15">FOUNDING<br>PROS PAY</span><span class="caps" style="font-size:${u*.085}px;margin:.04em 0">8%</span><span class="body" style="font-size:${u*.018}px;line-height:1.15">for the first<br>6 months</span></div>
+<div class="panel">
+  <svg viewBox="${WM.viewBox}" style="width:${wide?46:44}%;height:auto;color:var(--saf);overflow:visible"><path d="${WM.d}" fill="none" stroke="currentColor" stroke-width="${WM.stroke}" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1 class="caps" style="font-size:${u*(wide?.062:.098)}px;margin-top:.45em">Your next booking<br><span style="color:var(--saf)">is planning right now.</span></h1>
+  <ul class="body" style="font-size:${u*(wide?.021:.031)}px"><li>Free to list</li><li>Quote line by line</li><li>Paid by M-Pesa</li></ul>
+  <div style="margin-top:${u*.04}px"><span class="pill body" style="font-size:${u*(wide?.02:.03)}px">List your business</span></div>
+  <p class="body" style="font-size:${u*(wide?.016:.024)}px;margin-top:1em;color:rgba(255,255,255,.75)">${URLTEXT}</p>
+</div>`;
+</script></body></html>
