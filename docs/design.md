@@ -2,7 +2,7 @@
 
 The layout and visual language follow the structure of kuemmerlein.de (captured with
 Firecrawl): a bright white page, light serif headlines, small mono uppercase labels,
-rounded panels and a "notched" corner with a dot. None of their logo, photos or text is
+rounded panels. None of their logo, photos or text is
 used; their yellow accent is replaced by our apricot, and their black by midnight navy.
 
 ## What we took from the reference (structure, not assets)
@@ -12,8 +12,8 @@ used; their yellow accent is replaced by our apricot, and their black by midnigh
 | Page | Bright white | `#FFFFFF`, with mist `#F3F3EF` panels |
 | Headings | Light display serif | Instrument Serif 400 (Arabic falls back to Rubik) |
 | Labels and links | Mono uppercase, dot before links | IBM Plex Mono (`.eyebrow`, `.dot-link`) |
-| Hero | Inset rounded full-width photo, accent headline bottom-left, notch with a circle | Same, apricot headline on `home.hero` |
-| Cards | Light grey rounded cards, notched corner with a small dot | `components/notch.tsx` on mist cards |
+| Hero | Inset rounded full-width photo, accent headline bottom-left | Same, apricot headline on `home.hero`, full rounded rectangle (no notch) |
+| Cards | Light grey rounded cards, notched corner with a small dot | Full rounded rectangles; the notch was removed at the owner's request |
 | Bands | Accent bar link, huge accent pill CTA, marquee panels | Apricot bar ("Sell tickets"), "Start planning" pill, professionals and features marquees |
 | Footer | Inset accent panel, columns, big wordmark | Apricot rounded panel with the "Aisle & Arena" wordmark |
 | Header | Logo left, mist "menu" pill right | Same, with search, account, language and Tickets |

@@ -8,7 +8,6 @@ import { cities, cityCountry } from "@/config/markets";
 import { eventTypes, occasions } from "@/config/occasions";
 import { guides } from "@/content/guides";
 import { HeroSearch } from "@/components/hero-search";
-import { Notch } from "@/components/notch";
 import { KangaBorder, Sticker, Star, WordRibbon } from "@/components/flair";
 import { RotatingWord } from "@/components/chrome-client";
 import { Plate } from "@/components/plate";
@@ -89,7 +88,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <p className="reveal reveal-3 mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">{t.home.subtitle}</p>
             </div>
           </div>
-          <Notch size={112} radius={36} dot="h-12 w-12 sm:h-14 sm:w-14 animate-pulse" />
         </div>
         <Sticker text="Karibu · Celebrate · Sherehe · Karibu · Celebrate · Sherehe · " className="wiggle absolute end-8 top-8 hidden w-36 md:grid lg:end-14 lg:top-12 lg:w-44">
           <Star className="h-10 w-10 text-navy" />
@@ -116,7 +114,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* Ribbon of everything people celebrate */}
       <WordRibbon words={[...occasions.map((o) => o.name[locale]), ...eventTypes.slice(0, 6).map((e) => e.name[locale])]} className="mt-20 sm:mt-28" />
 
-      {/* 2 — Platform statement, then two notched photo cards */}
+      {/* 2 — Platform statement, then two photo cards */}
       <section className="py-24 sm:py-32" aria-labelledby="platform">
         <Container>
           <SplitIntro id="platform" title={x.platformTitle} accent={x.platformScript} lead={x.platformLead} link={{ href: L("/how-it-works"), label: t.home.howTitle }} />
@@ -134,7 +132,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                     <h3 className="display text-[2rem] sm:text-[2.6rem]">{c.title}</h3>
                     <p className="mt-3 max-w-md text-sm leading-relaxed opacity-80">{c.sub}</p>
                   </div>
-                  <Notch size={76} radius={26} dot="h-5 w-5 transition-transform group-hover:scale-150" />
                 </Link>
               </li>
             ))}
@@ -213,7 +210,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   </div>
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(7,13,34,0.75))]" aria-hidden />
                   <h3 className="display absolute bottom-0 start-0 p-5 pe-16 text-[1.35rem] leading-[1.1] text-white sm:p-6 sm:pe-20 sm:text-[1.7rem]">{o.name[locale]}</h3>
-                  <Notch size={52} radius={18} dot="h-3 w-3 transition-transform group-hover:scale-125" />
                 </Link>
               </li>
             ))}
@@ -285,7 +281,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </section>
       )}
 
-      {/* 8 — Upcoming events as notched news cards */}
+      {/* 8 — Upcoming events as news cards */}
       {events.length > 0 && (
         <section className="bg-navy py-24 text-white sm:py-32" aria-labelledby="events">
           <Container>
@@ -310,7 +306,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                         <h3 className="display mt-3 text-[1.6rem] leading-[1.1]">{e.title}</h3>
                         <p className="mt-2 text-sm text-ink-3">{e.venueName}, {city.name}</p>
                       </div>
-                      <Notch size={64} radius={22} bg="bg-navy" bgHex="#0e1a3b" dot="h-3.5 w-3.5" />
                     </Link>
                   </li>
                 );
@@ -335,7 +330,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                     <span className="font-mono text-[0.72rem] uppercase tracking-wide text-ink-3">{g.kicker} · {g.readMinutes} min</span>
                     <h3 className="display mt-3 text-[1.35rem] leading-[1.15]">{g.title}</h3>
                   </div>
-                  <Notch size={56} radius={20} dot="h-3 w-3" />
                 </Link>
               </li>
             ))}
@@ -391,7 +385,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[30px] sm:rounded-[40px]">
               <SlotImage slot="home.hire" sizes="(min-width: 768px) 50vw, 100vw" />
-              <Notch size={88} radius={30} dot="h-6 w-6" />
             </div>
             <div>
               <p className="eyebrow">{t.how.vendors}</p>

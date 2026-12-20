@@ -10,3 +10,7 @@ coverage
 test-results
 playwright-report
 e2e-shots/
+
+# local screenshots
+/u-*.png
+/i-*.png
