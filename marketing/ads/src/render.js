@@ -21,6 +21,9 @@ const CUTS = [
 ];
 const URLTEXT = process.env.AD_URL_TEXT || 'aislearena.vercel.app/become-a-vendor';
 const FPS = 30;
+// Original soundtrack (music.py), levelled to -14 LUFS when it's added to each video.
+const SOUND = process.env.AD_NO_MUSIC ? null : path.join(tmp, 'soundtrack.wav');
+if (SOUND) execFileSync('python3', [path.join(__dirname, 'music.py'), SOUND], { stdio: 'ignore' });
 
 (async () => {
   if (process.env.AD_SKIP_VIDEO) return;
@@ -41,10 +44,11 @@ const FPS = 30;
       await p.evaluate((t) => window.render(t), f / FPS);
       await p.screenshot({ path: path.join(dir, `f${String(f).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 92 });
     }
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%04d.jpg'),
+    const audio = SOUND ? ['-i', SOUND, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest'] : [];
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%04d.jpg'), ...audio,
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, `aisle-arena-pros-${name}.mp4`)]);
     // a still of each scene, for the review sheet
-    for (const [label, t] of [['cut', 0.5], ['hook', 7.2], ['reasons', 11.2], ['offer', 13.2], ['end', dur - 0.05]]) {
+    for (const [label, t] of [['cut', 0.5], ['hook', 7.5], ['reasons', 10.9], ['offer', 12.9], ['end', dur - 0.05]]) {
       await p.evaluate((t) => window.render(t), t);
       await p.screenshot({ path: path.join(tmp, `${name}-${label}.png`) });
     }

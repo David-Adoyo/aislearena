@@ -85,7 +85,8 @@ const cuts=window.CUTS||[];
 tick.innerHTML=cuts.map(()=>'<i></i>').join('');
 wm.setAttribute('viewBox',window.WM.viewBox);wm.innerHTML=`<path d="${window.WM.d}" fill="none" stroke="currentColor" stroke-width="${window.WM.stroke}" stroke-linecap="round" stroke-linejoin="round"/>`;
 e3.textContent=window.URLTEXT||'';
-const CUT=.8, A_END=cuts.length*CUT, B_END=A_END+3.0, C_END=B_END+3.0, D_END=C_END+1.9, E_END=D_END+2.2;
+// Timed to the 120 BPM soundtrack (music.py): a cut every 1.5 beats, scenes on the beat.
+const CUT=.75, A_END=cuts.length*CUT, B_END=A_END+3.0, C_END=B_END+3.0, D_END=C_END+2.0, E_END=D_END+2.5;
 window.DURATION=E_END;
 const show=(id)=>{for(const s of ['A','B','C','D','E'])document.getElementById(s).style.display=s===id?'flex':'none';if(id==='A')A.style.display='block'};
 const pop=(el,t0,t)=>{const p=back((t-t0)/.35),o=clamp((t-t0)/.15);el.style.opacity=o;el.style.transform=`translateY(${(1-p)*W*.08}px) scale(${.9+.1*p})`};

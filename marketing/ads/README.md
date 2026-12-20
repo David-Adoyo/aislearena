@@ -14,10 +14,13 @@ M-Pesa or card deposits. Change those numbers there first, then re-render.
 | `aisle-arena-pros-still-story-1080x1920.png` | Story or Status image, printed flyer, WhatsApp broadcast |
 | `aisle-arena-pros-still-link-1200x628.png` | Link-preview and Google display ads |
 
-The videos are 15.7 seconds and silent, because most social video plays muted. Add a licensed track in the
-platform's own editor (Meta and TikTok both offer free commercial music) if you want sound.
+The videos are 15.75 seconds with an original soundtrack: a 120 BPM amapiano / afro-house groove (log-drum bass,
+shakers, claps, chord stabs) written in code in `src/music.py`, with no samples or third-party music, so there
+is nothing to license. Every photo cut lands every 1.5 beats, and each scene change and the 8% reveal sits on a
+hit. The audio is levelled to −14 LUFS, the loudness Meta, TikTok and YouTube normalise to. The words are all on
+screen, so the ad still works with the sound off.
 
-Scenes: real Kenyan professionals cut every 0.8 s (photographers, caterers, DJs and sound, make-up artists,
+Scenes: real Kenyan professionals cut every 0.75 s (photographers, caterers, DJs and sound, make-up artists,
 décor, live bands, venues) → "Your next booking is planning right now." → "Free to list. Quote line by line.
 Get paid by M-Pesa." → "Founding professionals pay 8% commission for 6 months" → logo and "List your business".
 
@@ -66,5 +69,6 @@ make-up artistry, event venues; also people who manage a Facebook or Instagram b
 node marketing/ads/src/render.js marketing/ads/out
 ```
 
-Needs Playwright with Chromium and ffmpeg. `AD_SKIP_VIDEO=1` renders only the stills; `AD_SKIP_STILLS=1` only
-the videos. The photos come from `public/photos/`.
+Needs Playwright with Chromium, ffmpeg, and Python 3 with numpy (for the soundtrack). `AD_SKIP_VIDEO=1` renders
+only the stills; `AD_SKIP_STILLS=1` only the videos; `AD_NO_MUSIC=1` leaves the videos silent. The photos come
+from `public/photos/`. If you change scene timings in `src/ad.html`, move the matching hits in `src/music.py`.
