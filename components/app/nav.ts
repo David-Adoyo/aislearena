@@ -53,6 +53,10 @@ export function organiserNav(slug: string, active: string): NavItem[] {
 export function adminNav(active: string, role: string | null): NavItem[] {
   const all: (NavItem & { roles?: string[] })[] = [
     { href: "/admin", label: "Overview" },
+    { href: "/admin/accounts", label: "All accounts", roles: ["operations", "support"] },
+    { href: "/admin/organisations", label: "Organisers & businesses", roles: ["operations", "support"] },
+    { href: "/admin/bookings", label: "All bookings", roles: ["operations", "support"] },
+    { href: "/admin/orders", label: "All ticket orders", roles: ["operations", "support"] },
     { href: "/admin/verification", label: "Verification", roles: ["trust_safety", "operations"] },
     { href: "/admin/events", label: "Event review", roles: ["trust_safety", "operations"] },
     { href: "/admin/disputes", label: "Disputes", roles: ["trust_safety", "operations", "support"] },

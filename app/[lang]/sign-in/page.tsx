@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requestCode, verifyCode } from "@/lib/actions/auth";
+import { showCodesOnScreen } from "@/lib/server/auth";
 import { Field, Flash, Input, Notice, PlatformUnavailable } from "@/components/app/ui";
 import { Submit } from "@/components/app/client";
 import { Container } from "@/components/ui";
@@ -61,6 +62,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/si
         ) : (
           <form action={verifyCode} className="space-y-4">
             <input type="hidden" name="next" value={next} />
+            {!devCode && showCodesOnScreen(byPhone ? { phone: "" } : { email: "" }) && <Notice>Codes for platform staff accounts are only sent by {byPhone ? "text message" : "email"}, never shown on screen.</Notice>}
             {devCode && <Notice tone="warning">Development only — no {byPhone ? "SMS" : "email"} provider is configured, so your code is shown here: <strong className="tabular-nums">{devCode}</strong></Notice>}
             <Field label="6-digit code"><Input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} className="text-center text-2xl tracking-[0.4em]" /></Field>
             <Submit className="w-full">Sign in</Submit>

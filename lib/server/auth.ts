@@ -59,7 +59,13 @@ export async function requestSignInCode(target: CodeTarget | string): Promise<{ 
   if ((recent?.n ?? 0) >= 5) return { ok: false, message: "Too many codes requested. Try again in 15 minutes." };
   await asService((c) => c.query(`insert into private.sign_in_codes (${col(t)}, code_hash, expires_at) values ($1, $2, now() + interval '10 minutes')`, [val(t), hashCode(val(t), code)]));
   await sendNotification({ to: val(t), templateKey: "email" in t ? "sign_in_code.email" : "sign_in_code.sms", vars: { code } });
-  return { ok: true, devCode: showCodesOnScreen(t) ? code : undefined };
+  // Never show a platform staff member's code on screen: staff codes only travel by email or SMS,
+  // so knowing a staff address is never enough to get in (tests and local runs may opt in).
+  const staff = showCodesOnScreen(t) && process.env.ALLOW_STAFF_SCREEN_CODES !== "1"
+    ? await asService((c) => one<{ ok: boolean }>(c, `select exists (select 1 from public.platform_staff s join auth.users u on u.id = s.user_id left join public.profiles p on p.id = s.user_id
+        where lower(coalesce(p.${col(t)}, u.${col(t)})::text) = lower($1)) as ok`, [val(t)])).then((r) => !!r?.ok)
+    : false;
+  return { ok: true, devCode: showCodesOnScreen(t) && !staff ? code : undefined };
 }
 
 /** Verify a code; creates the account on first sign-in. Returns the user id. */

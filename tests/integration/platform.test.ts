@@ -466,4 +466,32 @@ describe.skipIf(!enabled)("platform integration", () => {
     const anon = await db.asUser(null, (c) => db.many<{ alt: string }>(c, "select alt from public.media_assets where event_id = $1 and gallery = 'recap'", [past]));
     expect(anon.map((r) => r.alt)).toEqual(["Band on stage"]);
   });
+
+  it("staff sign-in codes are never shown on screen; customers' are when no email provider is set", async () => {
+    const auth = await import("@/lib/server/auth");
+    const prev = process.env.ALLOW_STAFF_SCREEN_CODES; delete process.env.ALLOW_STAFF_SCREEN_CODES;
+    try {
+      const staff = await auth.requestSignInCode("ops@demo.aisleandarena.test");
+      expect(staff.ok && staff.devCode).toBeFalsy();
+      const cust = await auth.requestSignInCode("customer@demo.aisleandarena.test");
+      expect(cust.ok && cust.devCode).toMatch(/^\d{6}$/);
+    } finally { if (prev !== undefined) process.env.ALLOW_STAFF_SCREEN_CODES = prev; }
+  });
+
+  it("staff directory lists every account, organisation, booking and ticket order", async () => {
+    const d = await import("@/lib/server/admin-directory");
+    const accounts = await d.listAccounts();
+    expect(accounts.map((a) => a.email)).toEqual(expect.arrayContaining(["customer@demo.aisleandarena.test", "vendor@demo.aisleandarena.test", "organiser@demo.aisleandarena.test"]));
+    expect((await d.listAccounts("customer@demo"))).toHaveLength(1);
+    const orgs = await d.listOrganisations(undefined, "organiser");
+    expect(orgs.every((o) => o.capabilities.includes("organiser"))).toBe(true);
+    const bookings = await d.listBookings();
+    expect(bookings.length).toBeGreaterThan(0);
+    expect((await d.listBookings(undefined, { customerId: U.customer })).every((b) => b.customer_id === U.customer)).toBe(true);
+    const orders = await d.listTicketOrders("Last Fifty");
+    expect(orders.length).toBeGreaterThan(0);
+    const acc = await d.getAccount(U.vendor);
+    expect((await d.accountMemberships(acc!.id)).map((m) => m.slug)).toContain("sample-lens-and-light-studio");
+    expect(await d.getAccount("not-a-uuid")).toBeNull();
+  });
 });

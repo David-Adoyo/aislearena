@@ -77,4 +77,4 @@ footer with an underline-only subscribe field. None of that site's logo, art, ph
   kanga borders and numbered "01" section labels.
 - Homepage: poster hero → wordmark intro and search → marketplace photo band → "On sale now" line-up
   → occasion tiles on saffron → plan and venues → professionals → tickets photo band → guides list →
-  proverb → join.
+  welcome line → join.

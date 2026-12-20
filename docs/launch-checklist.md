@@ -55,6 +55,9 @@ signature from the business; "Build" means it is code work.
   on every paid ticket in all three fee models and the report is tested against the ledger.
 - Paystack card adapter: hosted checkout, verify-before-paid, signed webhooks, refunds; unit-tested with a mocked API
   (not yet run against Paystack itself, which needs a test key).
+- Staff directory (super admin, operations, support): all accounts, organisers and businesses, bookings and ticket
+  orders at `/admin/accounts`, `/admin/organisations`, `/admin/bookings`, `/admin/orders`. Staff sign-in codes are
+  never shown on screen, so staff accounts need email (Resend) or SMS working before anyone can sign in to them.
 - Post-event photos: organisers add up to 60 photos under "After the event" once the event has started; they show in a
   "From the event" gallery on the public event page.
 - Accessibility: axe (WCAG 2.1 AA) on 18 public pages, no violations.

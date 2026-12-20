@@ -244,12 +244,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </Container>
       </section>
 
-      {/* 10 — The proverb, on saffron */}
-      <section aria-labelledby="methali" className="paper bg-apricot py-20 text-center sm:py-28">
+      {/* 10 — Welcome line, on saffron */}
+      <section aria-labelledby="welcome" className="paper bg-apricot py-20 text-center sm:py-28">
         <Container className="max-w-4xl">
-          <p className="eyebrow !text-navy">{x.methaliLabel}</p>
-          <h2 id="methali" lang="sw" className="display caps mt-6 text-[1.9rem] leading-[1.02] min-[400px]:text-[2.4rem] sm:text-[4.2rem]">Mgeni njoo, mwenyeji apone.</h2>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-navy/80">{x.methaliMeaning}</p>
+          <h2 id="welcome" className="display caps text-[1.7rem] leading-[1.05] min-[400px]:text-[2.1rem] sm:text-[3.4rem]">{x.welcomeLine}</h2>
         </Container>
       </section>
 
