@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ import { slotPhoto } from "@/config/photos";
 import { DetailHero, SectionTitle, Stub, Thumbs } from "@/components/detail-hero";
 import { TicketPanel } from "@/components/ticket-panel";
 import { Badge, Breadcrumbs, Container } from "@/components/ui";
-import { availability, eventCity, eventPhotos, getEvent, getOrganiser, isPast, listEvents } from "@/lib/data";
+import { availability, eventCity, eventPhotos, eventRecapPhotos, getEvent, getOrganiser, isPast, listEvents } from "@/lib/data";
 import { formatDateParts, formatEventDate, formatEventTime, isoWithOffset } from "@/lib/dates";
 import { ticketPrice } from "@/lib/fees";
 import { absoluteUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
@@ -59,7 +60,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
   }
   const { city, country } = eventCity(e);
   const organiser = (await getOrganiser(e.organiser));
-  const photos = await eventPhotos(e.slug);
+  const [photos, recap] = await Promise.all([eventPhotos(e.slug), eventRecapPhotos(e.slug)]);
   const il = intlLocale(locale, country.code);
   const ended = isPast(e);
   const dp = formatDateParts(e.start, city.timezone, il);
@@ -139,6 +140,19 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
             <ShareButton title={e.title} label={t.event.share} copied={t.event.copied} />
           </div>
 
+          {ended && recap.length > 0 && (
+            <section className="mt-16" aria-labelledby="recap">
+              <SectionTitle n="00" id="recap">{t.event.fromTheEvent}</SectionTitle>
+              <p className="mt-2 text-sm text-ink-2">{t.event.fromTheEventNote}</p>
+              <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {recap.map((p, i) => (
+                  <li key={p.src} className={i === 0 ? "relative col-span-2 row-span-2 aspect-square overflow-hidden bg-navy" : "relative aspect-square overflow-hidden bg-navy"}>
+                    <a href={p.src} target="_blank" rel="noopener"><Image src={p.src} alt={p.alt} fill sizes={i === 0 ? "(min-width: 1024px) 480px, 100vw" : "(min-width: 1024px) 240px, 50vw"} className="object-cover transition duration-300 hover:scale-[1.03]" /></a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="mt-16" aria-labelledby="about"><SectionTitle n="01" id="about">{t.event.about}</SectionTitle>
             <div className="prose-editorial mt-4">{e.description.map((p) => <p key={p}>{p}</p>)}</div>
           </section>

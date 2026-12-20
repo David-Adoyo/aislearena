@@ -26,6 +26,8 @@ const catalogue = (): Promise<Catalogue> => {
   if (!memo || Date.now() - memo.at > 30_000) memo = { at: Date.now(), p: loadCatalogue() };
   return memo.p;
 };
+/** Drop the shared copy after an edit, so the next page render reads fresh data. */
+export function invalidateCatalogue() { memo = null; }
 const loadCatalogue = cache(async (): Promise<Catalogue> => {
   const base: Catalogue = { vendors: DEMO_ENABLED ? demoVendors : [], events: DEMO_ENABLED ? demoEvents : [], organisers: DEMO_ENABLED ? demoOrganisers : [], photos: new Map() };
   if (typeof window !== "undefined") return base;
@@ -81,6 +83,11 @@ export async function vendorPhotos(slug: string) {
 }
 export async function eventPhotos(slug: string) {
   return (await catalogue()).photos.get(`event-slug:${slug}`) ?? [];
+}
+
+/** Photos the organiser added after the event (the recap gallery). */
+export async function eventRecapPhotos(slug: string) {
+  return (await catalogue()).photos.get(`recap-slug:${slug}`) ?? [];
 }
 
 export async function listVendors(filter: { category?: string; group?: string; city?: string; country?: string; venuesOnly?: boolean; q?: string } = {}) {

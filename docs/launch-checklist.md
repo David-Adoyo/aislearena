@@ -11,7 +11,7 @@ signature from the business; "Build" means it is code work.
 | Vercel Pro plan | Hobby is for non-commercial use only; ticket sales are commercial. Pro also allows the 5-minute sweep cron | Vercel billing; then set the cron in `vercel.json` to `*/5 * * * *` |
 | Supabase Pro plan | Free projects pause after a week without traffic and have no point-in-time backups | Supabase billing |
 | M-Pesa Daraja go-live | Real mobile-money payments | Safaricom shortcode + keys in Vercel env (`docs/env.md`) |
-| Card provider (Paystack or Pesapal) | Card payments only run in test mode | Account, then provider wiring (Build) |
+| Paystack account (cards) | Wired in; needs the business activated by Paystack | `PAYSTACK_SECRET_KEY` in Vercel (test key first, then live) and the webhook URL in the Paystack dashboard (`docs/env.md`) |
 | Resend API key + verified sending domain | Sign-in codes are shown on screen instead of emailed | `RESEND_API_KEY`, `EMAIL_FROM`, `LEADS_INBOX` |
 | Africa's Talking account | Phone sign-in codes and SMS notices | `AT_USERNAME`, `AT_API_KEY` |
 | Google OAuth client | "Continue with Google" | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
@@ -41,7 +41,7 @@ signature from the business; "Build" means it is code work.
 
 1. Set `NEXT_PUBLIC_DEMO_CONTENT=off` (sample listings disappear) and `APP_ENV=production`.
 2. Set `TICKET_SIGNING_PRIVATE_KEY` for production, rotate `SESSION_SECRET` and `CRON_SECRET`.
-3. Point payments at live Daraja and the card provider; run one real KSh 10 ticket purchase and refund.
+3. Point payments at live Daraja and the live Paystack key; run one real KSh 10 ticket purchase and refund on each.
 4. Delete the test order, booking and payout request left by the end-to-end run.
 5. Submit the sitemap in Google Search Console; add the verification variables.
 6. Remove `SUPABASE_DB_PASSWORD` and `SUPABASE_ACCESS_TOKEN` from the Claude Default environment.
@@ -53,6 +53,10 @@ signature from the business; "Build" means it is code work.
 - Ticketing for service providers: a business turns on ticket sales in its own account (`/business/<org>/tickets`), prices
   tickets with the costing calculator, and sees buyers paid, platform commission and its share per event. Commission is booked
   on every paid ticket in all three fee models and the report is tested against the ledger.
+- Paystack card adapter: hosted checkout, verify-before-paid, signed webhooks, refunds; unit-tested with a mocked API
+  (not yet run against Paystack itself, which needs a test key).
+- Post-event photos: organisers add up to 60 photos under "After the event" once the event has started; they show in a
+  "From the event" gallery on the public event page.
 - Accessibility: axe (WCAG 2.1 AA) on 18 public pages, no violations.
 - Security: database functions locked to the server role; CSP, HSTS and other headers set.
 

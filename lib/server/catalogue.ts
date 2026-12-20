@@ -32,7 +32,7 @@ type EventRow = {
   fee_model: string; org_slug: string; summary: string; description: string; refund_policy: string; status: string; is_demo: boolean;
 };
 type TypeRow = { id: string; event_id: string; name: string; description: string; price: number; capacity: number; sold: number; held: number; max_per_order: number; sales_end: Date | null };
-type MediaRow = { id: string; listing_id: string | null; event_id: string | null; alt: string };
+type MediaRow = { id: string; listing_id: string | null; event_id: string | null; alt: string; gallery: string };
 
 export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue | null> {
   if (!dbConfigured) return null;
@@ -54,13 +54,13 @@ export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue
             join public.public_events e on e.id = t.event_id where e.status in ('published', 'postponed', 'cancelled', 'ended') and t.visibility = 'public' order by t.position, t.price`),
         many<{ slug: string; name: string; city: string; about: string; is_demo: boolean }>(c, `select o.slug, o.name, coalesce(o.city, '') as city, o.about, o.is_demo from public.organisations o
             where o.status = 'active' and exists (select 1 from public.public_events e where e.organisation_id = o.id and e.status in ('published', 'postponed', 'ended')) and ($1 or not o.is_demo)`, [includeDemo]),
-        many<MediaRow>(c, `select m.id, m.listing_id, m.event_id, m.alt from public.media_assets m
+        many<MediaRow>(c, `select m.id, m.listing_id, m.event_id, m.alt, m.gallery from public.media_assets m
             left join public.listings l on l.id = m.listing_id left join public.public_events e on e.id = m.event_id
            where (l.status = 'live' or e.status in ('published', 'postponed', 'ended')) order by m.position, m.created_at`),
       ]);
       const photos = new Map<string, Photo[]>();
       for (const m of media) {
-        const key = m.listing_id ? `listing:${m.listing_id}` : `event:${m.event_id}`;
+        const key = m.listing_id ? `listing:${m.listing_id}` : m.gallery === "recap" ? `recap:${m.event_id}` : `event:${m.event_id}`;
         photos.set(key, [...(photos.get(key) ?? []), { src: `/media/${m.id}`, alt: m.alt }]);
       }
       const vendors: Vendor[] = listings.map((l) => {
@@ -81,6 +81,8 @@ export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue
       const mappedEvents: PublicEvent[] = events.map((e) => {
         const evPhotos = photos.get(`event:${e.id}`);
         if (evPhotos) photos.set(`event-slug:${e.slug}`, evPhotos);
+        const recap = photos.get(`recap:${e.id}`);
+        if (recap) photos.set(`recap-slug:${e.slug}`, recap);
         return {
           slug: e.slug, title: e.title, type: e.type, city: e.city, venueName: e.venue_name, address: e.address, start: e.starts_at.toISOString(), end: e.ends_at.toISOString(),
           currency: e.currency, feeModel: e.fee_model as FeeModel, organiser: e.org_slug, summary: e.summary, description: e.description.split(/\n{2,}/).filter(Boolean),

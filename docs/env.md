@@ -37,7 +37,20 @@ All five must be set, otherwise M-Pesa falls back to the sandbox outside product
 | `MPESA_CALLBACK_SECRET` | Random path segment in the callback URL `/api/payments/webhook/mpesa/<secret>` |
 | `MPESA_BASE_URL` | `https://sandbox.safaricom.co.ke` (default) or `https://api.safaricom.co.ke` |
 
-Card payments have no provider yet ({{CARD_PSP}}); they run only through the sandbox outside production.
+### Cards — Paystack
+
+Without `PAYSTACK_SECRET_KEY`, card payments fall back to the sandbox outside production and are unavailable in production.
+
+| Variable | Purpose |
+|---|---|
+| `PAYSTACK_SECRET_KEY` | `sk_test_…` for testing (no real money), `sk_live_…` once Paystack activates the business. Also used to check webhook signatures |
+| `PAYSTACK_CHANNELS` | Optional. Payment channels on the Paystack page, comma-separated; default `card`. `card,mobile_money` also offers M-Pesa through Paystack |
+| `PAYSTACK_BASE_URL` | Optional; default `https://api.paystack.co` |
+
+In the Paystack dashboard (Settings → API Keys & Webhooks) set the webhook URL to
+`https://<your domain>/api/payments/webhook/paystack/events`. The callback URL is set per payment by the site.
+A payment is marked paid only after `transaction/verify` confirms it; the webhook just triggers that check.
+Card processing fees are booked to `psp_fees_expense` (the platform carries them). Refunds go back to the card through Paystack's refund API.
 
 ## Email
 

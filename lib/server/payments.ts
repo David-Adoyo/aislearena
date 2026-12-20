@@ -4,6 +4,7 @@ import type { PoolClient } from "pg";
 import { computeFee } from "@/modules/fees/engine";
 import * as J from "@/modules/ledger/postings";
 import { DarajaProvider, darajaConfigFromEnv } from "@/modules/payments/providers/mpesa";
+import { PaystackProvider, paystackConfigFromEnv } from "@/modules/payments/providers/paystack";
 import { SandboxProvider, type SandboxOutcome, type SandboxStore } from "@/modules/payments/providers/sandbox";
 import type { PaymentProvider, ProviderStatus, RawWebhook } from "@/modules/payments/types";
 import { activeRule, vatOnFee, type TaxRule } from "@/modules/tax/engine";
@@ -28,7 +29,10 @@ export function providerFor(method: "mpesa" | "card"): PaymentProvider | null {
     const cfg = darajaConfigFromEnv();
     if (cfg) return new DarajaProvider(cfg);
   }
-  // {{CARD_PSP}} not chosen yet: card payments are sandbox-only.
+  if (method === "card") {
+    const cfg = paystackConfigFromEnv();
+    if (cfg) return new PaystackProvider(cfg);
+  }
   return sandboxAllowed() ? new SandboxProvider("sandbox", sandboxStore, appUrl()) : null;
 }
 
@@ -36,6 +40,10 @@ export function providerById(id: string): PaymentProvider | null {
   if (id === "mpesa") {
     const cfg = darajaConfigFromEnv();
     return cfg ? new DarajaProvider(cfg) : null;
+  }
+  if (id === "paystack") {
+    const cfg = paystackConfigFromEnv();
+    return cfg ? new PaystackProvider(cfg) : null;
   }
   if (id === "sandbox" && sandboxAllowed()) return new SandboxProvider("sandbox", sandboxStore, appUrl());
   return null;
@@ -56,15 +64,17 @@ export async function startPayment(p: { uid: string | null; target: Target; meth
 
   const intent = await asService(async (c) => {
     const existing = await one<{ id: string; status: string; provider_reference: string | null }>(c, "select id, status, provider_reference from public.payment_intents where idempotency_key = $1", [p.idempotencyKey]);
-    if (existing) return { ...existing, amount: 0, currency: "", reference: "", reused: true };
+    if (existing) return { ...existing, amount: 0, currency: "", reference: "", email: undefined as string | undefined, reused: true };
     let amount: number, currency: string, reference: string;
+    let email = p.email || undefined;
     if ("ticketOrderId" in p.target) {
-      const o = await one<{ total: number; currency: string; status: string; reference: string; hold_expires_at: Date }>(
-        c, "select total, currency, status, reference, hold_expires_at from public.ticket_orders where id = $1 for update", [p.target.ticketOrderId]);
+      const o = await one<{ total: number; currency: string; status: string; reference: string; hold_expires_at: Date; buyer_email: string }>(
+        c, "select total, currency, status, reference, hold_expires_at, buyer_email from public.ticket_orders where id = $1 for update", [p.target.ticketOrderId]);
       if (!o) throw new Error("Order not found");
       if (o.status !== "awaiting_payment") throw new Error(o.status === "fulfilled" ? "This order is already paid." : "This order can no longer be paid. Start again.");
       if (o.hold_expires_at.getTime() < Date.now()) throw new Error("Your tickets were released because time ran out. Start again.");
       ({ total: amount, currency, reference } = o);
+      email = email ?? o.buyer_email;
     } else if ("subscriptionInvoiceId" in p.target || "promotionOrderId" in p.target) {
       const sub = "subscriptionInvoiceId" in p.target;
       const inv = await one<{ amount: number; currency: string; status: string; org: string }>(c,
@@ -100,7 +110,7 @@ export async function startPayment(p: { uid: string | null; target: Target; meth
         "promotionOrderId" in p.target ? p.target.promotionOrderId : null,
       ],
     );
-    return { id: row!.id, status: "created", provider_reference: null as string | null, amount, currency, reference, reused: false };
+    return { id: row!.id, status: "created", provider_reference: null as string | null, amount, currency, reference, email, reused: false };
   }).catch((e: Error) => ({ error: e.message }));
 
   if ("error" in intent) return { ok: false, message: intent.error };
@@ -109,9 +119,9 @@ export async function startPayment(p: { uid: string | null; target: Target; meth
   }
   try {
     const handle = await provider.createCharge({
-      intentId: intent.id, amount: intent.amount, currency: intent.currency, method: p.method, phone: p.phone, email: p.email,
+      intentId: intent.id, amount: intent.amount, currency: intent.currency, method: p.method, phone: p.phone, email: intent.email,
       accountReference: intent.reference, description: site.handle,
-      callbackUrl: `${appUrl()}/api/payments/webhook/${provider.id}/${process.env.MPESA_CALLBACK_SECRET ?? "sandbox"}`,
+      callbackUrl: `${appUrl()}/api/payments/webhook/${provider.id}/${provider.id === "mpesa" ? process.env.MPESA_CALLBACK_SECRET : provider.id === "paystack" ? "events" : "sandbox"}`,
       returnUrl: `${appUrl()}${p.returnPath}`,
     });
     await asService((c) => c.query("update public.payment_intents set status = 'pending', provider_reference = $2 where id = $1", [intent.id, handle.providerReference]));

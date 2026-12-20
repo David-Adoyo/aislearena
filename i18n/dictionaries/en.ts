@@ -229,6 +229,8 @@ export const en = {
     inspiration: "Inspiration",
   },
   event: {
+    fromTheEvent: "From the event",
+    fromTheEventNote: "Photos shared by the organiser after the event.",
     when: "When",
     where: "Where",
     organiser: "Organiser",

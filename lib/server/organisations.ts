@@ -169,26 +169,32 @@ export function replyToReview(uid: string, reviewId: string, body: string) {
 // Photos (listings and events) -------------------------------------------------
 export type PhotoRow = { id: string; alt: string; position: number; width: number | null; height: number | null };
 const MAX_PHOTOS = 12;
+/** Post-event (recap) gallery size per event. */
+export const MAX_RECAP_PHOTOS = 60;
+export type Gallery = "promo" | "recap";
 
 /** Upload a photo for a listing or an event the viewer manages (owner, admin or staff). */
-export async function addPhoto(uid: string, orgId: string, target: { listingId?: string; eventId?: string }, file: File, alt: string) {
+export async function addPhoto(uid: string, orgId: string, target: { listingId?: string; eventId?: string }, file: File, alt: string, gallery: Gallery = "promo") {
   const { prepareImage, putImage, newMediaId } = await import("./storage");
   try {
     const img = await prepareImage(file);
     return await attempt(() => asService(async (c) => {
       const member = await one<{ ok: boolean }>(c, "select exists (select 1 from public.memberships where organisation_id = $1 and user_id = $2 and role in ('owner', 'admin', 'staff')) as ok", [orgId, uid]);
       if (!member?.ok) throw new Error("not authorised");
+      if (gallery === "recap" && !target.eventId) throw new Error("not found");
       const owned = target.listingId
-        ? await one<{ ok: boolean }>(c, "select exists (select 1 from public.listings where id = $1 and organisation_id = $2) as ok", [target.listingId, orgId])
-        : await one<{ ok: boolean }>(c, "select exists (select 1 from public.public_events where id = $1 and organisation_id = $2) as ok", [target.eventId, orgId]);
+        ? await one<{ ok: boolean; started: boolean; status: string }>(c, "select true as ok, true as started, 'live' as status from public.listings where id = $1 and organisation_id = $2", [target.listingId, orgId])
+        : await one<{ ok: boolean; started: boolean; status: string }>(c, "select true as ok, starts_at <= now() as started, status::text as status from public.public_events where id = $1 and organisation_id = $2", [target.eventId, orgId]);
       if (!owned?.ok) throw new Error("not found");
-      const n = await one<{ n: number }>(c, "select count(*)::int as n from public.media_assets where listing_id = $1 or event_id = $2", [target.listingId ?? null, target.eventId ?? null]);
-      if ((n?.n ?? 0) >= MAX_PHOTOS) throw new Error(`You can add up to ${MAX_PHOTOS} photos.`);
+      if (gallery === "recap" && (!owned.started || ["draft", "in_review", "cancelled"].includes(owned.status))) throw new Error("Post-event photos can be added once the event has started.");
+      const n = await one<{ n: number }>(c, "select count(*)::int as n from public.media_assets where (listing_id = $1 or event_id = $2) and gallery = $3", [target.listingId ?? null, target.eventId ?? null, gallery]);
+      const max = gallery === "recap" ? MAX_RECAP_PHOTOS : MAX_PHOTOS;
+      if ((n?.n ?? 0) >= max) throw new Error(`You can add up to ${max} photos.`);
       const id = newMediaId();
       // Insert the row first (FK target for the blob), then the bytes, in one transaction.
-      await c.query(`insert into public.media_assets (id, organisation_id, listing_id, event_id, storage_path, alt, position, content_type, byte_size, width, height, uploaded_by)
-        values ($1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9, $10, $11)`,
-        [id, orgId, target.listingId ?? null, target.eventId ?? null, alt.slice(0, 200), n?.n ?? 0, img.type, img.data.length, img.width, img.height, uid]);
+      await c.query(`insert into public.media_assets (id, organisation_id, listing_id, event_id, storage_path, alt, position, content_type, byte_size, width, height, uploaded_by, gallery)
+        values ($1, $2, $3, $4, 'pending', $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [id, orgId, target.listingId ?? null, target.eventId ?? null, alt.slice(0, 200), n?.n ?? 0, img.type, img.data.length, img.width, img.height, uid, gallery]);
       const path = await putImage(c, id, img.data, img.type);
       await c.query("update public.media_assets set storage_path = $2 where id = $1", [id, path]);
       return id;
@@ -209,16 +215,16 @@ export async function removePhoto(uid: string, orgId: string, mediaId: string) {
 
 export async function makeCoverPhoto(uid: string, orgId: string, mediaId: string) {
   return attempt(() => asUser(uid, async (c) => {
-    const row = await one<{ listing_id: string | null; event_id: string | null }>(c, "select listing_id, event_id from public.media_assets where id = $1 and organisation_id = $2", [mediaId, orgId]);
+    const row = await one<{ listing_id: string | null; event_id: string | null; gallery: string }>(c, "select listing_id, event_id, gallery from public.media_assets where id = $1 and organisation_id = $2", [mediaId, orgId]);
     if (!row) throw new Error("Photo not found.");
-    await c.query("update public.media_assets set position = position + 1 where (listing_id = $1 or event_id = $2) and id <> $3", [row.listing_id, row.event_id, mediaId]);
+    await c.query("update public.media_assets set position = position + 1 where (listing_id = $1 or event_id = $2) and gallery = $4 and id <> $3", [row.listing_id, row.event_id, mediaId, row.gallery]);
     await c.query("update public.media_assets set position = 0 where id = $1", [mediaId]);
   }));
 }
 
-export const photosFor = (uid: string, target: { listingId?: string; eventId?: string }) =>
-  asUser(uid, (c) => many<PhotoRow>(c, "select id, alt, position, width, height from public.media_assets where (listing_id = $1 or event_id = $2) order by position, created_at",
-    [target.listingId ?? null, target.eventId ?? null]));
+export const photosFor = (uid: string, target: { listingId?: string; eventId?: string }, gallery: Gallery = "promo") =>
+  asUser(uid, (c) => many<PhotoRow>(c, "select id, alt, position, width, height from public.media_assets where (listing_id = $1 or event_id = $2) and gallery = $3 order by position, created_at",
+    [target.listingId ?? null, target.eventId ?? null, gallery]));
 
 export function saveVendorProfile(uid: string, orgId: string, p: { about: string; policy: string; deposit: number; responseHours: number | null; languages: string[] }) {
   return attempt(() => asUser(uid, async (c) => {
@@ -280,3 +286,6 @@ export async function ticketPricingFor(orgId: string, currency: string, country:
     return { feeBps, vatBps: vat?.rate_bps ?? 0 };
   });
 }
+
+export const eventSlug = (orgId: string, eventId: string) =>
+  asService((c) => one<{ slug: string }>(c, "select slug from public.public_events where id = $1 and organisation_id = $2", [eventId, orgId])).then((r) => r?.slug ?? null);

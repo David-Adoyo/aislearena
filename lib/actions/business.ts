@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { invalidateCatalogue } from "@/lib/data";
 import { currencyExponent } from "@/lib/money";
 import * as B from "@/lib/server/bookings";
 import * as O from "@/lib/server/organisations";
@@ -219,7 +221,8 @@ export async function photoAction(form: FormData) {
   const { v, org, base } = await guard(form, portal);
   const listingId = str(form, "listing") ? uuid(str(form, "listing")) : undefined;
   const eventId = str(form, "event") ? uuid(str(form, "event")) : undefined;
-  const path = dest(form, portal === "organiser" ? `${base}/events/${eventId}?tab=photos` : `${base}/listings?edit=${listingId}`);
+  const gallery = str(form, "gallery") === "recap" && eventId ? "recap" : "promo";
+  const path = dest(form, portal === "organiser" ? `${base}/events/${eventId}?tab=${gallery === "recap" ? "after" : "photos"}` : `${base}/listings?edit=${listingId}`);
   const op = str(form, "op");
   let r: { ok: boolean; message?: string };
   if (op === "remove") r = await O.removePhoto(v.id, org.id, uuid(str(form, "media")));
@@ -229,7 +232,12 @@ export async function photoAction(form: FormData) {
     if (!(file instanceof File)) back(path, "error", "Choose a photo to upload.");
     const alt = str(form, "alt");
     if (alt.length < 3) back(path, "error", "Describe the photo in a few words — it helps people using screen readers and search.");
-    r = await O.addPhoto(v.id, org.id, { listingId, eventId }, file as File, alt);
+    r = await O.addPhoto(v.id, org.id, { listingId, eventId }, file as File, alt, gallery);
+  }
+  if (r.ok && eventId) {
+    const slug = await O.eventSlug(org.id, eventId);
+    invalidateCatalogue();
+    if (slug) for (const lang of ["en", "sw"]) revalidatePath(`/${lang}/event/${slug}`);
   }
   back(path, r.ok ? "ok" : "error", r.ok ? (op === "remove" ? "Photo removed." : op === "cover" ? "Cover photo set." : "Photo added.") : r.message ?? "Something went wrong.");
 }

@@ -445,4 +445,25 @@ describe.skipIf(!enabled)("platform integration", () => {
     expect(ev.commission).toBe(Number(ledger!.fees));
     expect(ev.sellerGets).toBe(Number(ledger!.payable));
   });
+
+  it("post-event photos: only once the event has started, kept apart from promo photos, shown publicly", async () => {
+    const sharp = (await import("sharp")).default;
+    const png = await sharp({ create: { width: 40, height: 30, channels: 3, background: "#f6b72f" } }).png().toBuffer();
+    const file = () => new File([new Uint8Array(png)], "p.png", { type: "image/png" });
+    const orgId = id("org:sample-nairobi-sound-society");
+    // The shared test event starts in 10 days: recap uploads are refused.
+    const early = await org.addPhoto(U.organiser, orgId, { eventId }, file(), "Crowd at the front", "recap");
+    expect(early.ok).toBe(false);
+    if (!early.ok) expect(early.message).toMatch(/once the event has started/);
+    // A past event accepts them.
+    const past = (await db.asService((c) => db.one<{ id: string }>(c, `insert into public.public_events (organisation_id, slug, title, type, city, country_code, venue_name, timezone, starts_at, ends_at, currency, capacity, status, is_demo)
+      values ($1, 'test-recap-night', 'Recap Night (Test)', 'music', 'nairobi', 'KE', 'Test Hall', 'Africa/Nairobi', now() - interval '2 days', now() - interval '2 days' + interval '4 hours', 'KES', 100, 'ended', true) returning id`, [orgId])))!.id;
+    expect((await org.addPhoto(U.organiser, orgId, { eventId: past }, file(), "Band on stage", "recap")).ok).toBe(true);
+    expect((await org.addPhoto(U.organiser, orgId, { eventId: past }, file(), "Poster", "promo")).ok).toBe(true);
+    expect((await org.addPhoto(U.customer, orgId, { eventId: past }, file(), "Not mine", "recap")).ok).toBe(false);
+    expect((await org.photosFor(U.organiser, { eventId: past }, "recap")).map((p) => p.alt)).toEqual(["Band on stage"]);
+    expect((await org.photosFor(U.organiser, { eventId: past })).map((p) => p.alt)).toEqual(["Poster"]);
+    const anon = await db.asUser(null, (c) => db.many<{ alt: string }>(c, "select alt from public.media_assets where event_id = $1 and gallery = 'recap'", [past]));
+    expect(anon.map((r) => r.alt)).toEqual(["Band on stage"]);
+  });
 });

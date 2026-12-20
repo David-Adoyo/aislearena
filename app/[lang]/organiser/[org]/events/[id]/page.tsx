@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { eventAction } from "@/lib/actions/business";
-import { eventForOrganiser, photosFor, ticketPricingFor, ticketSalesByEvent } from "@/lib/server/organisations";
+import { eventForOrganiser, MAX_RECAP_PHOTOS, photosFor, ticketPricingFor, ticketSalesByEvent } from "@/lib/server/organisations";
 import { TicketCosting } from "@/components/app/ticket-costing";
 import { ticketCost, type FeeModel } from "@/lib/ticket-costing";
 import { PhotoManager } from "@/components/app/photo-manager";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Manage event" };
 
-const tabs = [["overview", "Overview"], ["tickets", "Tickets"], ["seating", "Seating"], ["photos", "Photos"], ["gates", "Gates & staff"], ["promos", "Promo codes"], ["orders", "Orders"], ["attendance", "Live attendance"], ["announce", "Announcements"], ["danger", "Postpone / cancel"]] as const;
+const tabs = [["overview", "Overview"], ["tickets", "Tickets"], ["seating", "Seating"], ["photos", "Photos"], ["after", "After the event"], ["gates", "Gates & staff"], ["promos", "Promo codes"], ["orders", "Orders"], ["attendance", "Live attendance"], ["announce", "Announcements"], ["danger", "Postpone / cancel"]] as const;
 type Tab = (typeof tabs)[number][0];
 
 function Op({ org, event, tab, op, children, className }: { org: string; event: string; tab: Tab; op: string; children: ReactNode; className?: string }) {
@@ -41,7 +41,8 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
   const eventSales = tab === "overview" ? (await ticketSalesByEvent(v.id, org.id)).find((x) => x.id === e.id) : undefined;
   const att = tab === "attendance" || tab === "overview" ? await attendance(v.id, e.id) : null;
   const seats = tab === "seating" ? await eventSeats(e.id) : [];
-  const photos = tab === "photos" ? await photosFor(v.id, { eventId: e.id }) : [];
+  const photos = tab === "photos" ? await photosFor(v.id, { eventId: e.id }) : tab === "after" ? await photosFor(v.id, { eventId: e.id }, "recap") : [];
+  const started = new Date(e.starts_at).getTime() <= Date.now();
   const base = `/organiser/${org.slug}/events/${e.id}`;
   const typeCapacity = d.types.reduce((s, t) => s + t.capacity * t.admissions_per_ticket, 0);
 
@@ -157,6 +158,16 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
       )}
 
       {tab === "photos" && <Card title="Event photos"><PhotoManager org={org.slug} portal="organiser" eventId={e.id} photos={photos} /></Card>}
+      {tab === "after" && (
+        <Card title="Photos from the event">
+          <p className="mb-4 max-w-2xl text-sm text-ink-2">
+            Share the best moments once your event has happened. They appear in a &ldquo;From the event&rdquo; gallery on the public event page, which helps sell your next one.
+            Up to {MAX_RECAP_PHOTOS} photos, one at a time.
+          </p>
+          <PhotoManager org={org.slug} portal="organiser" eventId={e.id} photos={photos} gallery="recap"
+            locked={["draft", "in_review", "cancelled"].includes(e.status) ? "Post-event photos are for events that went ahead." : !started ? `You can add photos here once the event starts (${dateTime(e.starts_at)}).` : undefined} />
+        </Card>
+      )}
 
       {tab === "gates" && (
         <div className="grid gap-6 lg:grid-cols-2">
