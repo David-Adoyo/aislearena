@@ -13,7 +13,7 @@ export function money(amount: number | null | undefined, currency: string) {
 
 export function dateTime(d: Date | string | null | undefined, tz?: string) {
   if (!d) return "—";
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(new Date(d));
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: tz ?? "Africa/Nairobi" }).format(new Date(d));
 }
 export function dateOnly(d: Date | string | null | undefined) {
   if (!d) return "—";

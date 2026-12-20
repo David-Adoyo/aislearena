@@ -26,6 +26,7 @@ export function businessNav(slug: string, active: string, counts: { enquiries?: 
     { href: `${b}/enquiries`, label: "Enquiries", count: counts.enquiries },
     { href: `${b}/bookings`, label: "Bookings" },
     { href: `${b}/listings`, label: "Listings" },
+    { href: `${b}/tickets`, label: "Ticket sales" },
     { href: `${b}/earnings`, label: "Earnings & payouts" },
     { href: `${b}/reviews`, label: "Reviews" },
     { href: `${b}/promote`, label: "Promote" },

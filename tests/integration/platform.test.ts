@@ -424,4 +424,25 @@ describe.skipIf(!enabled)("platform integration", () => {
     }
     expect((await db.asUser(null, (c) => db.one<{ v: boolean }>(c, "select public.is_platform_staff() as v")))!.v).toBe(false);
   });
+
+  it("a vendor turns on ticket sales in its own account; only owners/admins can; commission is reported", async () => {
+    const vendorOrg = id("org:sample-lens-and-light-studio");
+    await expect(db.asUser(U.customer, (c) => c.query("select public.enable_ticket_sales($1)", [vendorOrg]))).rejects.toThrow(/owners and admins/);
+    await expect(db.asUser(null, (c) => c.query("select public.enable_ticket_sales($1)", [vendorOrg]))).rejects.toThrow(/permission denied/);
+    expect((await org.enableTicketSales(U.vendor, vendorOrg)).ok).toBe(true);
+    expect((await org.enableTicketSales(U.vendor, vendorOrg)).ok).toBe(true); // idempotent
+    const ctx = await org.orgForMember(U.vendor, "sample-lens-and-light-studio");
+    expect(ctx!.capabilities).toEqual(expect.arrayContaining(["vendor", "organiser"]));
+    // Sales report for the organiser of the shared test event agrees with the ledger.
+    const rows = await org.ticketSalesByEvent(U.organiser, id("org:sample-nairobi-sound-society"));
+    const ev = rows.find((r) => r.id === eventId)!;
+    expect(ev.orders).toBeGreaterThan(0);
+    const ledger = await db.asService((c) => db.one<{ fees: string; payable: string }>(c, `select
+        coalesce(sum(e.credit) filter (where e.account = 'platform_revenue:ticket_fees'), 0) + coalesce(sum(e.credit) filter (where e.account = 'vat_payable'), 0) as fees,
+        coalesce(sum(e.credit) filter (where e.account = 'organiser_payable'), 0) as payable
+      from public.ledger_entries e join public.ledger_journals j on j.id = e.journal_id join public.ticket_orders o on o.id::text = j.source_id
+      where j.source_type = 'ticket_order' and j.posting_kind = 'sale' and o.event_id = $1 and o.status in ('fulfilled', 'partially_refunded')`, [eventId]));
+    expect(ev.commission).toBe(Number(ledger!.fees));
+    expect(ev.sellerGets).toBe(Number(ledger!.payable));
+  });
 });

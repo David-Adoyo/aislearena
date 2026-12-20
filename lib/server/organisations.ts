@@ -1,5 +1,7 @@
 import "server-only";
 import { asService, asUser, dbErrorMessage, many, one } from "./db";
+import { orderCommission } from "@/lib/ticket-costing";
+import { ticketFeeBps } from "./ticketing";
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; message: string };
 async function attempt<T>(fn: () => Promise<T>): Promise<Result<T>> {
@@ -237,3 +239,44 @@ export const vendorSetupState = (uid: string, orgId: string) =>
        (select count(*)::int from public.verification_cases x where x.organisation_id = o.id) as verification_cases,
        (select l.id::text from public.listings l where l.organisation_id = o.id order by l.created_at limit 1) as first_listing
      from public.organisations o join public.vendor_profiles v on v.organisation_id = o.id where o.id = $1`, [orgId]));
+
+/** Switch on ticket sales for a business (owner/admin; checked in the database). */
+export function enableTicketSales(uid: string, orgId: string) {
+  return attempt(() => asUser(uid, async (c) => { await c.query("select public.enable_ticket_sales($1)", [orgId]); }));
+}
+
+export type EventSales = { id: string; slug: string; title: string; status: string; starts_at: Date; capacity: number; sold: number; currency: string; fee_model: string; is_demo: boolean;
+  orders: number; buyersPaid: number; commission: number; sellerGets: number };
+
+/** Per-event ticket sales for an organisation: what buyers paid, platform commission and the seller's share. */
+export async function ticketSalesByEvent(uid: string, orgId: string): Promise<EventSales[]> {
+  return asUser(uid, async (c) => {
+    const events = await many<Omit<EventSales, "orders" | "buyersPaid" | "commission" | "sellerGets">>(c,
+      `select id, slug, title, status::text, starts_at, capacity, sold, currency, fee_model::text, is_demo from public.public_events
+        where organisation_id = $1 and public.is_org_member(organisation_id) order by starts_at desc`, [orgId]);
+    if (!events.length) return [];
+    const orders = await many<{ event_id: string; face_total: number; fee_total: number; discount_total: number; total: number; model: string | null; fee_bps: number | null }>(c,
+      `select event_id, face_total::float8 as face_total, fee_total::float8 as fee_total, discount_total::float8 as discount_total, total::float8 as total,
+              fee_rule->>'model' as model, (fee_rule->>'fee_bps')::int as fee_bps
+         from public.ticket_orders where event_id = any($1::uuid[]) and status in ('fulfilled', 'partially_refunded')`, [events.map((e) => e.id)]);
+    return events.map((e) => {
+      const mine = orders.filter((o) => o.event_id === e.id);
+      let commission = 0, sellerGets = 0, buyersPaid = 0;
+      for (const o of mine) {
+        const r = orderCommission({ face: o.face_total, fee: o.fee_total, discount: o.discount_total, model: o.model ?? e.fee_model, feeBps: o.fee_bps ?? 0 });
+        commission += r.commission; sellerGets += r.sellerGets; buyersPaid += o.total;
+      }
+      return { ...e, orders: mine.length, buyersPaid, commission, sellerGets };
+    });
+  });
+}
+
+/** The ticket fee (basis points) and VAT on platform fees that apply to an organisation now. */
+export async function ticketPricingFor(orgId: string, currency: string, country: string) {
+  return asService(async (c) => {
+    const feeBps = await ticketFeeBps(c, orgId, "", currency);
+    const vat = await one<{ rate_bps: number }>(c, `select rate_bps from public.tax_rules where active and country_code = $1 and kind = 'vat' and applies_to = 'platform_fees'
+      and effective_from <= current_date and (effective_to is null or effective_to > current_date) limit 1`, [country]);
+    return { feeBps, vatBps: vat?.rate_bps ?? 0 };
+  });
+}

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { eventAction } from "@/lib/actions/business";
-import { eventForOrganiser, photosFor } from "@/lib/server/organisations";
+import { eventForOrganiser, photosFor, ticketPricingFor, ticketSalesByEvent } from "@/lib/server/organisations";
+import { TicketCosting } from "@/components/app/ticket-costing";
+import { ticketCost, type FeeModel } from "@/lib/ticket-costing";
 import { PhotoManager } from "@/components/app/photo-manager";
 import { attendance, eventSeats } from "@/lib/server/ticketing";
 import { loadOrg } from "@/lib/server/portal";
@@ -35,6 +37,8 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
   const e = d.event;
   const tab: Tab = tabs.find(([k]) => k === sp.tab)?.[0] ?? "overview";
   const live = e.status === "published";
+  const pricing = await ticketPricingFor(org.id, e.currency, org.country_code);
+  const eventSales = tab === "overview" ? (await ticketSalesByEvent(v.id, org.id)).find((x) => x.id === e.id) : undefined;
   const att = tab === "attendance" || tab === "overview" ? await attendance(v.id, e.id) : null;
   const seats = tab === "seating" ? await eventSeats(e.id) : [];
   const photos = tab === "photos" ? await photosFor(v.id, { eventId: e.id }) : [];
@@ -59,6 +63,13 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
             <Stat label="Gross sales" value={money(d.sales.gross, e.currency)} hint={`${d.sales.orders} orders`} />
             <Stat label="Checked in" value={att ? `${att.checked_in}/${att.issued}` : "—"} />
           </div>
+          {eventSales && (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Stat label="Buyers paid" value={money(eventSales.buyersPaid, e.currency)} />
+              <Stat label="Platform commission" value={money(eventSales.commission, e.currency)} hint={`${pricing.feeBps / 100}% per paid ticket`} />
+              <Stat label="Your share" value={money(eventSales.sellerGets, e.currency)} hint="before refunds" />
+            </div>
+          )}
           <Card title="Status & sales">
             {e.status === "draft" && (
               <Op org={org.slug} event={e.id} tab="overview" op="submit" className="space-y-3">
@@ -82,8 +93,8 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
       {tab === "tickets" && (
         <Card title="Ticket types">
           {typeCapacity > e.capacity && <div className="mb-4"><Notice tone="warning">Ticket type allocations ({typeCapacity}) exceed venue capacity ({e.capacity}). Sales always stop at venue capacity.</Notice></div>}
-          <Table head={["Name", "Price", "Sold", "Held", "Allocation", "Per order", "Visibility"]} empty="No ticket types yet.">
-            {d.types.map((t) => <tr key={t.id}><Td className="font-bold">{t.name}{t.admissions_per_ticket > 1 ? ` (admits ${t.admissions_per_ticket})` : ""}</Td><Td>{t.price === 0 ? "Free" : money(t.price, e.currency)}</Td><Td>{t.sold}</Td><Td>{t.held}</Td><Td>{t.capacity}</Td><Td>{t.max_per_order}</Td><Td>{t.visibility}</Td></tr>)}
+          <Table head={["Name", "Price", "Buyer pays", "You receive", "Sold", "Held", "Allocation", "Per order", "Visibility"]} empty="No ticket types yet.">
+            {d.types.map((t) => <tr key={t.id}><Td className="font-bold">{t.name}{t.admissions_per_ticket > 1 ? ` (admits ${t.admissions_per_ticket})` : ""}</Td><Td>{t.price === 0 ? "Free" : money(t.price, e.currency)}</Td><Td>{money(ticketCost(t.price, e.fee_model as FeeModel, pricing.feeBps).buyerPays, e.currency)}</Td><Td className="font-bold">{money(ticketCost(t.price, e.fee_model as FeeModel, pricing.feeBps).sellerGets, e.currency)}</Td><Td>{t.sold}</Td><Td>{t.held}</Td><Td>{t.capacity}</Td><Td>{t.max_per_order}</Td><Td>{t.visibility}</Td></tr>)}
           </Table>
           {["draft", "in_review", "published", "postponed"].includes(e.status) && (
             <Op org={org.slug} event={e.id} tab="tickets" op="ticket_type" className="mt-5 grid items-end gap-3 rounded-xl bg-champagne/50 p-4 sm:grid-cols-4">
@@ -95,6 +106,7 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
               <Field label="Visibility"><Select name="visibility"><option value="public">Public</option><option value="hidden">Hidden (link / promo only)</option></Select></Field>
               <Field label="Description" className="sm:col-span-2"><Input name="description" maxLength={300} /></Field>
               <Submit>Add ticket type</Submit>
+              <TicketCosting className="sm:col-span-4" currency={e.currency} feeBps={pricing.feeBps} vatBps={pricing.vatBps} model={e.fee_model as FeeModel} watch={{ price: "price", quantity: "capacity" }} />
             </Op>
           )}
         </Card>

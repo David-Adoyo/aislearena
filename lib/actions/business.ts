@@ -125,6 +125,13 @@ export async function requestPayoutAction(form: FormData) {
   back(`${base}/earnings`, r.ok ? "ok" : "error", r.ok ? "Payout requested. Finance approves payouts on working days." : r.message);
 }
 
+export async function enableTicketSalesAction(form: FormData) {
+  const { v, org, base } = await guard(form, "vendor");
+  if (!["owner", "admin"].includes(org.role)) back(`${base}/tickets`, "error", "Only the business owner or an admin can turn on ticket sales.");
+  const r = await O.enableTicketSales(v.id, org.id);
+  back(`${base}/tickets`, r.ok ? "ok" : "error", r.ok ? "Ticket sales are on. Create your first event below." : r.message);
+}
+
 // Organiser ---------------------------------------------------------------------
 export async function createEventAction(form: FormData) {
   const { v, org, base } = await guard(form, "organiser");

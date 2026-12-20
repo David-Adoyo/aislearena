@@ -1,6 +1,6 @@
 # Launch checklist (Kenya)
 
-Status on 18 December 2026. "Owner" means it needs a decision, an account or a
+Status on 20 December 2026. "Owner" means it needs a decision, an account or a
 signature from the business; "Build" means it is code work.
 
 ## 1. Accounts and keys (owner)
@@ -20,6 +20,11 @@ signature from the business; "Build" means it is code work.
 ## 2. Business and legal (owner)
 
 - Confirm fees: 12% commission, 6% ticket fee, founding vendors 8% for 6 months.
+- Ticketing terms for sellers: settlement window after an event (`ticket_settlement_days`), who carries refunds and chargebacks,
+  and whether the 6% ticket fee also applies to founding vendors (today it does; the 8% founding rate is for service bookings).
+- Seller vetting: verification before a business's first event goes on sale is enforced by event review; decide whether ID or
+  business registration is required before payouts (today payouts need verification level "identity" or above).
+- Event liability: public liability insurance, venue licences and county event permits are the seller's responsibility; say so in the seller terms.
 - Lawyer review of Terms, Privacy (Kenya Data Protection Act 2019), Cookies and Refund policy.
 - Register with the Office of the Data Protection Commissioner if required.
 - Tax adviser: VAT registration, withholding, KRA eTIMS invoicing (tax rules are switched off until then).
@@ -43,7 +48,11 @@ signature from the business; "Build" means it is code work.
 
 ## 5. Checks done
 
-- Unit tests (64), database tests (25 when a database is available), two end-to-end journeys on the live site.
+- Unit tests (69), database tests (26 when a database is available), three end-to-end journeys (marketplace and tickets,
+  organiser and transfers, vendor ticket sales).
+- Ticketing for service providers: a business turns on ticket sales in its own account (`/business/<org>/tickets`), prices
+  tickets with the costing calculator, and sees buyers paid, platform commission and its share per event. Commission is booked
+  on every paid ticket in all three fee models and the report is tested against the ledger.
 - Accessibility: axe (WCAG 2.1 AA) on 18 public pages, no violations.
 - Security: database functions locked to the server role; CSP, HSTS and other headers set.
 

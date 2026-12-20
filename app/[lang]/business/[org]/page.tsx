@@ -15,7 +15,7 @@ export default async function BusinessOverview({ params, searchParams }: PagePro
   const [enquiries, bookings, listings, bal] = await Promise.all([vendorEnquiries(v.id, org.id), orgBookings(v.id, org.id), orgListings(v.id, org.id), orgBalances(org.id)]);
   const open = enquiries.filter((e) => e.status === "open");
   const upcoming = bookings.filter((b) => ["confirmed", "in_service", "pending_payment"].includes(b.status));
-  const payable = bal.rows.filter((r) => r.account === "vendor_payable" && r.currency === org.currency).reduce((s, r) => s + r.balance, 0);
+  const payable = bal.rows.filter((r) => (r.account === "vendor_payable" || r.account === "organiser_payable") && r.currency === org.currency).reduce((s, r) => s + r.balance, 0);
   const verified = org.verification && !["registered", "profile_complete"].includes(org.verification);
   return (
     <PortalShell eyebrow="Business" title={org.name} subtitle={<>Verification: <span className="capitalize">{(org.verification ?? "registered").replace(/_/g, " ")}</span><SampleTag show={org.is_demo} /></>} nav={businessNav(org.slug, `/business/${org.slug}`, { enquiries: open.length })}>
