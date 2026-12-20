@@ -26,7 +26,7 @@ export function ResultsMap({ points, labels }: { points: MapPoint[]; labels: { s
         const total = p.services + p.events;
         const icon = L.divIcon({
           className: "",
-          html: `<span style="display:grid;place-items:center;width:${28 + Math.min(total, 30)}px;height:${28 + Math.min(total, 30)}px;border-radius:9999px;background:#4d0c61;color:#fff;font:800 12px/1 Rubik,sans-serif;border:3px solid #f6b72f">${total}</span>`,
+          html: `<span style="display:grid;place-items:center;width:${28 + Math.min(total, 30)}px;height:${28 + Math.min(total, 30)}px;border-radius:9999px;background:#0e1a3b;color:#fff;font:800 12px/1 Rubik,sans-serif;border:3px solid #f6b72f">${total}</span>`,
           iconSize: [28 + Math.min(total, 30), 28 + Math.min(total, 30)],
         });
         const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

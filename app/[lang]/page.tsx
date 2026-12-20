@@ -75,7 +75,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="relative overflow-hidden rounded-[30px] sm:rounded-[40px]">
           <div className="relative min-h-[640px] sm:min-h-[700px] lg:h-[calc(100svh-120px)] lg:max-h-[860px]">
             <SlotImage slot="home.hero" priority sizes="100vw" />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(42,6,54,0.25)_0%,transparent_30%,rgba(42,6,54,0.82)_100%)]" aria-hidden />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,34,0.25)_0%,transparent_30%,rgba(7,13,34,0.82)_100%)]" aria-hidden />
             <div className="absolute inset-x-0 bottom-0 p-6 pb-32 sm:p-12 sm:pb-14 sm:pe-40 lg:p-16 lg:pe-44">
               <p className="reveal inline-flex items-center gap-3 rounded-full bg-white/15 py-1.5 pe-2 ps-4 text-sm text-white backdrop-blur-md ring-1 ring-white/25">
                 <Star className="h-3.5 w-3.5 text-apricot" />
@@ -176,7 +176,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div className="relative overflow-hidden rounded-[30px] sm:rounded-[40px]">
             <div className="relative min-h-[600px] sm:min-h-[640px]">
               <SlotImage slot="home.sell" sizes="(min-width: 1320px) 1320px, 100vw" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(42,6,54,0.78)_0%,rgba(42,6,54,0.25)_50%,rgba(42,6,54,0.7)_100%)]" aria-hidden />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,34,0.78)_0%,rgba(7,13,34,0.25)_50%,rgba(7,13,34,0.7)_100%)]" aria-hidden />
               <div className="absolute inset-x-0 top-0 p-7 sm:p-12">
                 <p className="eyebrow !text-white/80">{x.marketEyebrow}</p>
                 <h2 id="market" className="display mt-4 max-w-3xl text-[2.4rem] text-apricot sm:text-[3.8rem]">{x.marketTitle}</h2>
@@ -208,7 +208,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04]">
                     <SlotImage slot={`occasion.${o.slug}`} sizes="(min-width: 1024px) 25vw, 50vw" />
                   </div>
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(42,6,54,0.75))]" aria-hidden />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(7,13,34,0.75))]" aria-hidden />
                   <h3 className="display absolute bottom-0 start-0 p-5 pe-16 text-[1.35rem] leading-[1.1] text-white sm:p-6 sm:pe-20 sm:text-[1.7rem]">{o.name[locale]}</h3>
                 </Link>
               </li>

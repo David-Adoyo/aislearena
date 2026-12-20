@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 
 /** A kanga-inspired border strip: triangles and dots, repeated. Decorative only. */
 export function KangaBorder({ tone = "navy", className }: { tone?: "navy" | "apricot"; className?: string }) {
-  const fg = tone === "navy" ? "#f6b72f" : "#4d0c61";
-  const bg = tone === "navy" ? "#4d0c61" : "#f6b72f";
+  const fg = tone === "navy" ? "#f6b72f" : "#0E1A3B";
+  const bg = tone === "navy" ? "#0E1A3B" : "#f6b72f";
   const tile = encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="24" viewBox="0 0 48 24">` +
       `<rect width="48" height="24" fill="${bg}"/>` +
@@ -26,7 +26,7 @@ export function Sticker({ text, className, tone = "apricot", children }: { text:
   const tones = { apricot: "bg-apricot text-navy", navy: "bg-navy text-apricot", white: "bg-white text-navy" };
   const id = `sticker-${text.length}-${tone}`;
   return (
-    <div aria-hidden className={cn("grid aspect-square place-items-center rounded-full shadow-[0_18px_40px_-12px_rgba(42,6,54,0.45)]", tones[tone], className)}>
+    <div aria-hidden className={cn("grid aspect-square place-items-center rounded-full shadow-[0_18px_40px_-12px_rgba(7,13,34,0.45)]", tones[tone], className)}>
       <svg viewBox="0 0 200 200" className="spin-slow absolute inset-0 h-full w-full">
         <defs><path id={id} d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs>
         <text className="fill-current font-mono text-[17px] uppercase tracking-[0.28em]"><textPath href={`#${id}`}>{text}</textPath></text>

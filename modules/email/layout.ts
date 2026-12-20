@@ -1,5 +1,5 @@
 /**
- * Branded HTML email (navy #4d0c61 + saffron gold #F6B72F on #FFFEFD). Table layout with
+ * Branded HTML email (navy #0E1A3B + saffron gold #F6B72F on #FFFEFD). Table layout with
  * inline styles so it renders in Gmail, Outlook and Apple Mail; every email also keeps
  * its plain-text body. Variables are HTML-escaped; URLs must be http(s).
  */
@@ -14,10 +14,10 @@ export type EmailContent = {
   footnote?: string;
 };
 
-const NAVY = "#4d0c61";
+const NAVY = "#0E1A3B";
 const APRICOT = "#f6b72f";
 const GROUND = "#FFFEFD";
-const INK = "#5c4a63";
+const INK = "#434B69";
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? esc(u) : "#");

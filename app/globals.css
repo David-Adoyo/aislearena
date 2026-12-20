@@ -4,13 +4,12 @@
  * Aisle & Arena design tokens. Bright white ground (#FFFFFF), editorial layout after the
  * Kümmerlein reference: light serif headings, small monospace labels, soft grey panels.
  * Two brand colours on white:
- * deep plum (#4D0C61, from the logo; the token keeps the name "navy") and saffron gold (#F6B72F; the
- * token keeps the name "apricot"), used interchangeably — plum bands with saffron accents, saffron
- * bands with plum text. Every tint below is derived from those two.
+ * midnight navy (#0E1A3B) and saffron gold (#F6B72F; the token keeps the name "apricot"), used interchangeably — navy bands with
+ * apricot accents, apricot bands with navy text. Every tint below is derived from those two.
  * Legacy token names are kept so every page re-skins from here:
  *   ivory = white surface, charcoal/burgundy/gold-text/terracotta/olive = navy,
  *   gold = apricot, champagne = light apricot tint, sand = apricot line.
- * Contrast: plum on white 13.6:1; plum on saffron 7.6:1; saffron-deep #8A5E00 on white 5.7:1.
+ * Contrast: navy on #FFFEFD 17:1; navy on saffron 9.5:1; saffron-deep #8A5E00 on white 5.7:1.
  * Success/warning/error stay as functional status colours (never decoration).
  */
 @theme {
@@ -23,24 +22,24 @@
   --color-ivory: #ffffff;
   --color-champagne: #fff8e6;
   --color-sand: #f3dc9c;
-  --color-charcoal: #4d0c61;
-  --color-navy: #4d0c61;
+  --color-charcoal: #0e1a3b;
+  --color-navy: #0e1a3b;
   --color-plum: #4d0c61;
-  --color-navy-2: #5e1a74;
-  --color-burgundy: #4d0c61;
-  --color-burgundy-2: #5e1a74;
-  --color-ink-2: #3b2444;
-  --color-ink-3: #5c4a63;
+  --color-navy-2: #1a2852;
+  --color-burgundy: #0e1a3b;
+  --color-burgundy-2: #1a2852;
+  --color-ink-2: #26304f;
+  --color-ink-3: #434b69;
   --color-gold: #f6b72f;
-  --color-gold-text: #4d0c61;
-  --color-terracotta: #4d0c61;
-  --color-olive: #4d0c61;
+  --color-gold-text: #0e1a3b;
+  --color-terracotta: #0e1a3b;
+  --color-olive: #0e1a3b;
   --color-success: #2f6b4a;
   --color-warning: #8a5a12;
   --color-error: #a8322d;
 
-  --color-night: #2a0636;
-  --color-night-2: #34093f;
+  --color-night: #070d22;
+  --color-night-2: #0b1430;
 
   --font-display: var(--font-heading), var(--font-rubik-ar), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -204,7 +203,7 @@
       var(--color-night);
   }
   .photo-fade {
-    background: linear-gradient(180deg, rgba(77,12,97, 0) 35%, rgba(77,12,97, 0.55) 65%, rgba(8, 14, 34, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(14, 26, 59, 0) 35%, rgba(14, 26, 59, 0.55) 65%, rgba(8, 14, 34, 0.92) 100%);
   }
   .grain {
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -231,7 +230,7 @@
   .wiggle:hover { animation: wiggle 500ms ease-in-out; }
   @keyframes wiggle { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 60% { transform: rotate(2deg); } }
   .lift { transition: transform 400ms var(--ease-out-soft), box-shadow 400ms var(--ease-out-soft); }
-  .lift:hover { transform: translateY(-6px) rotate(-0.6deg); box-shadow: 0 30px 60px -28px rgba(42,6,54,0.45); }
+  .lift:hover { transform: translateY(-6px) rotate(-0.6deg); box-shadow: 0 30px 60px -28px rgba(7,13,34,0.45); }
   @keyframes reveal {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }

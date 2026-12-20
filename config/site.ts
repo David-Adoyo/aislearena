@@ -16,7 +16,7 @@ export const site = {
     linkedin: "https://www.linkedin.com/company/aisleandarena",
     tiktok: "https://www.tiktok.com/@aisleandarena",
   },
-  themeColor: "#4d0c61",
+  themeColor: "#0E1A3B",
 } as const;
 
 /**
