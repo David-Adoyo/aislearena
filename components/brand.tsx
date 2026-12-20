@@ -1,35 +1,44 @@
 import { cn } from "@/lib/cn";
-import { AMP } from "./amp-path";
+import { LOGO_STROKE, MONOGRAM, WORDMARK } from "./logo-paths";
 
-/** The ampersand monogram — app icon, favicon, avatar and QR watermark (B1a). */
-export function Ampersand({ className, title }: { className?: string; title?: string }) {
+/**
+ * Brand mark: a monoline saffron script "Aisle & Arena" on deep plum (#4D0C61), after the
+ * owner's reference logo. Outlines live in ./logo-paths (Sacramento, OFL), so the mark
+ * renders identically everywhere without loading a font.
+ */
+
+function ScriptPath({ d, viewBox, className, title }: { d: string; viewBox: string; className?: string; title?: string }) {
   return (
-    <svg viewBox={`0 0 ${AMP.w} ${AMP.h}`} className={className} role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
-      <path d={AMP.d} fill="currentColor" />
+    <svg viewBox={viewBox} className={className} role={title ? "img" : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
+      <path d={d} fill="currentColor" stroke="currentColor" strokeWidth={LOGO_STROKE} strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }
 
-/** "Aisle & Arena" wordmark: Fraunces words with the gold signature ampersand. */
-export function Wordmark({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
+/** The script wordmark on its own; colour comes from `currentColor`. */
+export function Wordmark({ className, title }: { className?: string; title?: string }) {
+  return <ScriptPath {...WORDMARK} className={cn("h-8 w-auto overflow-visible", className)} title={title} />;
+}
+
+/** The script "A" monogram; colour comes from `currentColor`. */
+export function Monogram({ className, title }: { className?: string; title?: string }) {
+  return <ScriptPath {...MONOGRAM} className={cn("h-8 w-auto overflow-visible", className)} title={title} />;
+}
+
+/** Plum rounded tile with the saffron "A" — favicon-style badge. */
+export function MonogramBadge({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-baseline gap-[0.18em] display leading-none whitespace-nowrap", tone === "dark" ? "text-charcoal" : "text-ivory", className)} dir="ltr">
-      <span>Aisle</span>
-      <Ampersand className={cn("h-[0.82em] w-auto self-center translate-y-[0.02em]", tone === "dark" ? "text-gold-text" : "text-gold")} />
-      <span>Arena</span>
-      <span className="sr-only">Aisle &amp; Arena</span>
+    <span className={cn("grid h-12 w-12 place-items-center rounded-[14px] bg-plum text-apricot", className)} aria-hidden>
+      <Monogram className="h-[42%] w-auto" />
     </span>
   );
 }
 
-/** Header logo: apricot monogram disc and the wordmark in the serif heading face. */
+/** Header logo: the saffron script wordmark on a plum pill, as in the reference logo. */
 export function LogoBlock({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5 whitespace-nowrap font-[family-name:var(--font-display)] text-[1.45rem] tracking-[-0.01em] text-navy", className)} dir="ltr">
-      <span className="grid h-10 w-10 place-items-center rounded-full bg-apricot text-navy">
-        <Ampersand className="h-[20px] w-auto" />
-      </span>
-      <span aria-hidden>Aisle &amp; Arena</span>
+    <span className={cn("inline-flex h-11 items-center rounded-full bg-plum px-5 text-apricot", className)} dir="ltr">
+      <Wordmark className="h-[24px] sm:h-[26px]" />
       <span className="sr-only">Aisle &amp; Arena</span>
     </span>
   );

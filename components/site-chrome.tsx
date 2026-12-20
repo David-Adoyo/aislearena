@@ -4,7 +4,7 @@ import { localeMeta, localePath, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { site } from "@/config/site";
 import { Search, UserRound } from "lucide-react";
-import { Ampersand, LogoBlock } from "./brand";
+import { LogoBlock, MonogramBadge, Wordmark } from "./brand";
 import { TopRibbon, HeaderShell } from "./chrome-client";
 import { KangaBorder } from "./flair";
 import { LanguageSuggest, MobileMenu, PreferencesButton } from "./header-client";
@@ -126,7 +126,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
       <KangaBorder tone="navy" />
       <Container className="pb-10 pt-16 sm:pt-20">
         <div className="grid gap-10 md:grid-cols-2">
-          <Ampersand className="h-12 w-auto" />
+          <MonogramBadge className="h-16 w-16 rounded-[20px]" />
           <p className="display text-[1.9rem] leading-[1.15] sm:text-[2.4rem]">{t.footer.tagline}</p>
         </div>
         <div className="mt-28 grid gap-12 lg:grid-cols-[1.3fr_2fr] sm:mt-40">
@@ -155,7 +155,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
             ))}
           </div>
         </div>
-        <p aria-hidden className="display mt-20 select-none whitespace-nowrap text-[13vw] leading-[0.9] tracking-[-0.03em] sm:mt-28 xl:text-[11.5rem]">{site.name}</p>
+        <Wordmark className="mt-20 h-auto w-full text-plum sm:mt-28" />
         <div className="mt-10 flex flex-col gap-4 border-t border-navy/15 pt-8 text-xs text-navy/75 md:flex-row md:items-center md:justify-between">
           <span>© {new Date().getUTCFullYear()} {site.name}. {t.footer.rights}</span>
           <nav aria-label={t.nav.language} className="flex flex-wrap gap-x-4 gap-y-1">

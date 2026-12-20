@@ -2,7 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { AMP } from "@/components/amp-path";
+import { LOGO_STROKE, WORDMARK } from "@/components/logo-paths";
 
 export const ogSize = { width: 1200, height: 630 };
 
@@ -21,9 +21,8 @@ export async function ogCard({ eyebrow, title, meta }: { eyebrow: string; title:
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#070D22", color: "#FFFFFF", padding: "64px 72px", fontFamily: "Rubik", fontWeight: 500 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <svg width={52} height={49} viewBox={`0 0 ${AMP.w} ${AMP.h}`}><path d={AMP.d} fill="#f6b72f" /></svg>
-          <div style={{ fontSize: 30, fontWeight: 800 }}>Aisle &amp; Arena</div>
+        <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", background: "#4D0C61", borderRadius: 999, padding: "14px 30px" }}>
+          <svg width={340} height={50} viewBox={WORDMARK.viewBox}><path d={WORDMARK.d} fill="#F6B72F" stroke="#F6B72F" strokeWidth={LOGO_STROKE} strokeLinejoin="round" /></svg>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div style={{ fontSize: 22, color: "#f6b72f" }}>{eyebrow}</div>

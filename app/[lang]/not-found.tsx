@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Ampersand } from "@/components/brand";
+import { MonogramBadge } from "@/components/brand";
 import { Container } from "@/components/ui";
 
 export default function NotFound() {
   return (
     <Container className="flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
-      <Ampersand className="h-20 w-auto text-gold" />
+      <MonogramBadge className="h-20 w-20 rounded-[24px]" />
       <h1 className="display mt-8 text-5xl">This page has left the party.</h1>
       <p className="mt-4 max-w-md text-ink-2">The link may be old, or the event may have ended. Let's get you somewhere worth being.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
