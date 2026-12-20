@@ -8,7 +8,7 @@ import { resolveLocale } from "@/lib/page";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/locations">): Promise<Metadata> {
   const { locale, t } = await resolveLocale(params);
-  return pageMetadata({ title: `${t.locations.title} — event professionals & experiences worldwide`, description: t.locations.lead, path: "/locations", locale });
+  return pageMetadata({ title: `${t.locations.title} — event professionals & experiences in Kenya`, description: t.locations.lead, path: "/locations", locale });
 }
 
 export default async function LocationsPage({ params }: PageProps<"/[lang]/locations">) {

@@ -9,7 +9,9 @@ import { EventCard, VendorCard } from "@/components/cards";
 import { JsonLd } from "@/components/json-ld";
 import { Plate } from "@/components/plate";
 import { slotPhoto } from "@/config/photos";
-import { Breadcrumbs, Container, Section, TextLink } from "@/components/ui";
+import { Breadcrumbs, ButtonLink, Container, Section, TextLink } from "@/components/ui";
+import { SectionTitle } from "@/components/detail-hero";
+import { KangaBorder, Star, Sticker } from "@/components/flair";
 import { listEvents, listVendors } from "@/lib/data";
 import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
@@ -37,6 +39,7 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
   const city = getCity((await params).city);
   if (!city) notFound();
   const country = cityCountry(city);
+  const photo = slotPhoto(`city.${city.slug}`);
   const events = (await listEvents({ city: city.slug })).slice(0, 3);
   const vendors = (await listVendors({ city: city.slug })).slice(0, 4);
   const siblings = citiesInCountry(country.code).filter((c) => c.slug !== city.slug);
@@ -49,61 +52,75 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
   return (
     <>
       <JsonLd data={[breadcrumbLd(crumbs), placeLd]} />
-      <header className="border-b hairline">
-        <Container className="grid gap-10 pb-14 pt-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <div>
-            <Breadcrumbs items={crumbs.map((c) => ({ name: c.name, href: c.path }))} />
-            <p className="eyebrow mb-4 mt-10">{country.name} · {t.regions[country.region]}</p>
-            <h1 className="display text-[3rem] leading-none sm:text-[4.6rem]">{city.name}</h1>
-            <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-2" lang="en">{city.blurb}</p>
-            <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-6 border-t border-sand pt-6 text-sm sm:grid-cols-3">
-              <div><dt className="text-ink-3">{t.locations.currency}</dt><dd className="mt-1 font-semibold">{country.currency}</dd></div>
-              <div><dt className="text-ink-3">{t.locations.timezone}</dt><dd className="mt-1 font-semibold">{city.timezone.replace(/_/g, " ")}</dd></div>
-              <div className="col-span-2 sm:col-span-1"><dt className="text-ink-3">{t.locations.payments}</dt><dd className="mt-1 font-semibold">{country.payments.join(" · ")}</dd><dd className="mt-1 text-xs text-ink-3">{t.locations.paymentsNote}</dd></div>
-            </dl>
+      <Container className="pt-8"><Breadcrumbs items={crumbs.map((c) => ({ name: c.name, href: c.path }))} /></Container>
+      <section className="relative mt-6 px-3 sm:px-5" aria-labelledby="city-title">
+        <div className="relative overflow-hidden rounded-[30px] bg-navy text-white sm:rounded-[40px]">
+          <Star className="pointer-events-none absolute -end-24 -top-24 h-[420px] w-[420px] text-white/[0.04]" />
+          <div className={`relative grid gap-10 p-7 pb-12 sm:p-12 lg:items-center lg:p-16 ${photo ? "lg:grid-cols-[1.4fr_1fr]" : ""}`}>
+            <div>
+              <p className="font-mono text-[0.75rem] uppercase tracking-[0.14em] text-apricot">{country.name} · {t.regions[country.region]}</p>
+              <p className="script mt-6 text-[2.6rem] leading-none text-apricot sm:text-[3.6rem]" lang="sw">Karibu</p>
+              <h1 id="city-title" className="display mt-1 text-[3.6rem] leading-[0.95] sm:text-[6rem] lg:text-[7.5rem]">{city.name}</h1>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/85" lang="en">{city.blurb}</p>
+              <dl className="mt-8 flex flex-wrap gap-2 text-sm">
+                <div className="rounded-full bg-apricot px-4 py-2 text-navy"><dt className="inline">{t.locations.currency}: </dt><dd className="inline font-semibold">{country.currency}</dd></div>
+                <div className="rounded-full bg-white/10 px-4 py-2 ring-1 ring-white/20"><dt className="inline">{t.locations.timezone}: </dt><dd className="inline font-semibold">{city.timezone.replace(/_/g, " ")}</dd></div>
+                <div className="rounded-full bg-white/10 px-4 py-2 ring-1 ring-white/20"><dt className="inline">{t.locations.payments}: </dt><dd className="inline font-semibold">{country.payments.join(" · ")}</dd></div>
+              </dl>
+              <p className="mt-3 text-xs text-white/70">{t.locations.paymentsNote}</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink href={L("/plan")} variant="gold" size="lg">{t.home.ctaPlan}</ButtonLink>
+                <ButtonLink href={L(`/events/${city.slug}`)} variant="light" size="lg">{fill(t.locations.eventsIn, { city: city.name })}</ButtonLink>
+              </div>
+            </div>
+            {photo && <Plate photo={photo.src} label={photo.alt} sizes="(min-width: 1024px) 40vw, 1px" className="hidden aspect-square rounded-full ring-8 ring-apricot lg:block" />}
           </div>
-          <Plate photo={slotPhoto(`city.${city.slug}`)?.src} label={slotPhoto(`city.${city.slug}`)?.alt} sizes="(min-width: 1024px) 40vw, 1px" motif="arch" tone="charcoal" className="hidden aspect-[4/5] rounded-t-[240px] rounded-b-[var(--radius-xl)] lg:block" />
-        </Container>
-      </header>
+          <KangaBorder tone="navy" />
+        </div>
+        <Sticker text={`Karibu ${city.name} · Sherehe · `.repeat(2)} className="wiggle absolute end-8 top-8 hidden w-32 md:grid lg:end-12 lg:w-40">
+          <Star className="h-9 w-9 text-navy" />
+        </Sticker>
+      </section>
 
       <Section labelledBy="services">
         <Container>
-          <h2 id="services" className="display text-3xl sm:text-4xl">{fill(t.locations.servicesIn, { city: city.name })}</h2>
-          <div className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {groups.map((g) => (
-              <div key={g.id}>
-                <h3 className="text-xs font-semibold text-gold-text">{g.name[locale]}</h3>
-                <ul className="mt-3 space-y-1.5">
+          <SectionTitle n="01" id="services">{fill(t.locations.servicesIn, { city: city.name })}</SectionTitle>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {groups.map((g, i) => (
+              <div key={g.id} className={`lift rounded-[26px] p-6 ${i % 4 === 1 ? "bg-navy text-white" : i % 4 === 2 ? "bg-apricot" : "bg-mist"}`}>
+                <h3 className={`font-mono text-[0.72rem] uppercase tracking-[0.12em] ${i % 4 === 1 ? "text-apricot" : ""}`}>{g.name[locale]}</h3>
+                <ul className="mt-4 space-y-1.5">
                   {categories.filter((c) => c.group === g.id).map((c) => (
-                    <li key={c.slug}><Link href={L(`/${c.slug}/${city.slug}`)} className="text-ink-2 hover:text-charcoal hover:underline underline-offset-4">{c.name[locale]}</Link></li>
+                    <li key={c.slug}><Link href={L(`/${c.slug}/${city.slug}`)} className="underline-offset-4 hover:underline">{c.name[locale]}</Link></li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
-          {vendors.length > 0 && <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{vendors.map((v) => <VendorCard key={v.slug} vendor={v} locale={locale} t={t} />)}</div>}
+          {vendors.length > 0 && <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{vendors.map((v) => <div key={v.slug} className="lift"><VendorCard vendor={v} locale={locale} t={t} /></div>)}</div>}
         </Container>
       </Section>
 
-      <Section tone="champagne" labelledBy="events">
-        <Container>
+      <section className="bg-navy pb-20 text-white" aria-labelledby="events">
+        <KangaBorder tone="navy" />
+        <Container className="pt-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="events" className="display text-3xl sm:text-4xl">{fill(t.locations.eventsIn, { city: city.name })}</h2>
-            <TextLink href={L(`/events/${city.slug}`)}>{t.common.viewAll}</TextLink>
+            <SectionTitle n="02" id="events" dark>{fill(t.locations.eventsIn, { city: city.name })}</SectionTitle>
+            <ButtonLink href={L(`/events/${city.slug}`)} variant="gold">{t.common.viewAll}</ButtonLink>
           </div>
           {events.length > 0 ? (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <EventCard key={e.slug} event={e} locale={locale} t={t} />)}</div>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <div key={e.slug} className="lift"><EventCard event={e} locale={locale} t={t} /></div>)}</div>
           ) : (
-            <p className="mt-6 max-w-xl text-ink-2">{t.home.launchingBody} <Link href={L("/organise")} className="font-semibold underline underline-offset-4">{t.home.joinOrganiser}</Link></p>
+            <p className="mt-6 max-w-xl text-white/80">{t.home.launchingBody} <Link href={L("/organise")} className="font-semibold text-apricot underline underline-offset-4">{t.home.joinOrganiser}</Link></p>
           )}
-          <div className="mt-10"><TextLink href={L(`/venues/${city.slug}`)}>{fill(t.locations.venuesIn, { city: city.name })}</TextLink></div>
+          <div className="mt-10"><ButtonLink href={L(`/venues/${city.slug}`)} variant="light">{fill(t.locations.venuesIn, { city: city.name })}</ButtonLink></div>
         </Container>
-      </Section>
+      </section>
 
       {siblings.length > 0 && (
         <Container className="py-14">
-          <h2 className="text-sm font-semibold text-ink-3">{country.name}</h2>
-          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">{siblings.map((c) => <li key={c.slug}><Link href={L(`/locations/${c.slug}`)} className="display text-xl hover:text-gold-text">{c.name}</Link></li>)}</ul>
+          <SectionTitle n="03">{country.name}</SectionTitle>
+          <ul className="mt-8 flex flex-wrap gap-3">{siblings.map((c) => <li key={c.slug}><Link href={L(`/locations/${c.slug}`)} className="display inline-flex rounded-full bg-mist px-6 py-3 text-2xl transition-colors hover:bg-apricot">{c.name}</Link></li>)}</ul>
         </Container>
       )}
     </>

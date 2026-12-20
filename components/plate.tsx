@@ -47,7 +47,7 @@ export function Plate({
       </div>
     );
   return (
-    <div className={cn(pos, "grid place-items-center overflow-hidden bg-[radial-gradient(60%_60%_at_50%_40%,rgba(246, 183, 47,0.18),transparent_75%)]", panels[tone], className)} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <div className={cn(pos, "grid place-items-center overflow-hidden bg-[radial-gradient(60%_60%_at_50%_40%,rgba(246,183,47,0.18),transparent_75%)]", panels[tone], className)} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <Camera className="h-[18%] max-h-10 min-h-4 w-auto" strokeWidth={1.25} aria-hidden />
     </div>
   );

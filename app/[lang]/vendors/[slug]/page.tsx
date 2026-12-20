@@ -10,7 +10,7 @@ import { dbConfigured } from "@/lib/server/db";
 import { JsonLd } from "@/components/json-ld";
 import { Plate } from "@/components/plate";
 import { slotPhoto } from "@/config/photos";
-import { Gallery } from "@/components/gallery";
+import { DetailHero, SectionTitle, Stub, Thumbs } from "@/components/detail-hero";
 import { Badge, Breadcrumbs, ButtonLink, Container } from "@/components/ui";
 import { getVendor, vendorCity, vendorPhotos } from "@/lib/data";
 import { formatMoney } from "@/lib/money";
@@ -42,6 +42,8 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
   const photos = await vendorPhotos(v.slug);
   const il = intlLocale(locale, country.code);
   const money = (n: number) => formatMoney({ amount: n, currency: v.currency }, il);
+  const cheapest = v.packages.length ? v.packages.reduce((a, b) => (b.price < a.price ? b : a)) : undefined;
+  const fromPrice = cheapest ? cheapest.price : null;
   const crumbs = [
     { name: t.common.home, path: L("/") },
     { name: category.name[locale], path: L(`/${category.slug}`) },
@@ -68,47 +70,54 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
         <Breadcrumbs items={crumbs.map((c) => ({ name: c.name, href: c.path }))} />
         {v.isDemo && <p className="mt-6 rounded-[var(--radius-md)] border border-dashed border-gold-text/50 bg-champagne/60 p-3 text-sm text-gold-text">{t.common.sampleNotice}</p>}
       </Container>
-      <Container className="mt-6">
-        {photos.length > 0 ? <Gallery photos={photos} /> : <Plate photo={v.isDemo ? slotPhoto(`vendor.${v.slug}`)?.src : undefined} sizes="(min-width: 1024px) 66vw, 100vw" priority motif={v.motif} tone={v.tone} seed={v.slug} label={v.name} className="aspect-[16/9] rounded-[var(--radius-xl)] sm:aspect-[21/8]" />}
-      </Container>
-      <Container className="grid gap-12 py-12 lg:grid-cols-[1fr_420px]">
+      <DetailHero
+        className="mt-6"
+        media={<Plate photo={photos[0]?.src ?? (v.isDemo ? slotPhoto(`vendor.${v.slug}`)?.src : undefined)} sizes="100vw" priority tone={v.tone} label={photos[0]?.alt ?? v.name} className="absolute inset-0" />}
+        stub={fromPrice !== null ? <Stub top={t.common.from} big={money(fromPrice)} bottom={cheapest?.unit} compact /> : undefined}
+        sticker="Karibu · Book with care · Karibu · Book with care · "
+        eyebrow={<>
+          {v.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
+          <Badge tone="dark">{category.name[locale]}</Badge>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[0.72rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">{t.common.newOnPlatform}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[0.72rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">{t.common.verifiedPending}</span>
+        </>}
+        title={v.name}
+        summary={v.tagline}
+      />
+      <Container className="grid gap-12 py-14 lg:grid-cols-[1fr_420px]">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            {v.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
-            <Badge>{t.common.newOnPlatform}</Badge>
-            <Badge>{t.common.verifiedPending}</Badge>
-          </div>
-          <p className="eyebrow mt-6">{category.name[locale]}</p>
-          <h1 className="display mt-2 text-[2.4rem] leading-tight sm:text-[3.2rem]">{v.name}</h1>
-          <p className="mt-3 text-lg text-ink-2">{v.tagline}</p>
-          <dl className="mt-6 grid gap-4 border-y border-sand py-6 text-sm sm:grid-cols-2">
-            <div><dt className="sr-only">{t.vendor.serviceAreas}</dt><dd className="relative ps-7"><MapPin className="absolute start-0 top-0.5 h-4 w-4 text-ink-3" aria-hidden />{city.name}, {country.name} · {v.serviceAreas.map((s) => getCity(s)?.name).join(", ")}</dd></div>
-            {v.responseTime && <div><dt className="sr-only">{t.vendor.responseTime}</dt><dd className="relative ps-7"><Clock className="absolute start-0 top-0.5 h-4 w-4 text-ink-3" aria-hidden />{v.responseTime}</dd></div>}
-            <div><dt className="sr-only">{t.vendor.languages}</dt><dd className="relative ps-7"><Globe2 className="absolute start-0 top-0.5 h-4 w-4 text-ink-3" aria-hidden />{v.languages.join(" · ")}</dd></div>
-            {v.venue && <div><dt className="sr-only">{t.vendor.capacity}</dt><dd className="relative ps-7"><Users className="absolute start-0 top-0.5 h-4 w-4 text-ink-3" aria-hidden />{v.venue.seated} {t.vendor.seated} · {v.venue.standing} {t.vendor.standing}</dd></div>}
+          {photos.length > 1 && <div className="mb-10"><Thumbs photos={photos.slice(1)} /></div>}
+          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <div className="rounded-[22px] bg-navy p-5 text-white"><dt className="sr-only">{t.vendor.serviceAreas}</dt><dd className="relative ps-7"><MapPin className="absolute start-0 top-0.5 h-4 w-4 text-apricot" aria-hidden />{city.name}, {country.name} · {v.serviceAreas.map((s) => getCity(s)?.name).join(", ")}</dd></div>
+            {v.responseTime && <div className="rounded-[22px] bg-apricot p-5"><dt className="sr-only">{t.vendor.responseTime}</dt><dd className="relative ps-7"><Clock className="absolute start-0 top-0.5 h-4 w-4" aria-hidden />{v.responseTime}</dd></div>}
+            <div className="rounded-[22px] bg-mist p-5"><dt className="sr-only">{t.vendor.languages}</dt><dd className="relative ps-7"><Globe2 className="absolute start-0 top-0.5 h-4 w-4 text-apricot-deep" aria-hidden />{v.languages.join(" · ")}</dd></div>
+            {v.venue && <div className="rounded-[22px] bg-mist p-5"><dt className="sr-only">{t.vendor.capacity}</dt><dd className="relative ps-7"><Users className="absolute start-0 top-0.5 h-4 w-4 text-apricot-deep" aria-hidden />{v.venue.seated} {t.vendor.seated} · {v.venue.standing} {t.vendor.standing}</dd></div>}
           </dl>
 
-          <section className="mt-10" aria-labelledby="about"><h2 id="about" className="display text-3xl">{t.vendor.about}</h2><p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-2">{v.about}</p>
+          <section className="mt-16" aria-labelledby="about"><SectionTitle n="01" id="about">{t.vendor.about}</SectionTitle><p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-2">{v.about}</p>
             {v.venue && <p className="mt-3 text-ink-2"><strong className="text-charcoal">{t.vendor.catering}:</strong> {v.venue.catering}</p>}
           </section>
 
-          <section className="mt-12" aria-labelledby="packages">
-            <h2 id="packages" className="display text-3xl">{t.vendor.packages}</h2>
+          <section className="mt-16" aria-labelledby="packages">
+            <SectionTitle n="02" id="packages">{t.vendor.packages}</SectionTitle>
             <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {v.packages.map((p) => (
-                <div key={p.name} className="flex flex-col rounded-[var(--radius-lg)] border border-sand bg-white p-6">
-                  <h3 className="text-lg font-semibold">{p.name}</h3>
-                  <p className="mt-1"><span className="tabular display text-3xl">{money(p.price)}</span>{p.unit && <span className="text-sm text-ink-3"> · {p.unit}</span>}</p>
-                  <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-ink-3">{t.vendor.includes}</p>
-                  <ul className="mt-2 space-y-2 text-sm">{p.includes.map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-olive" aria-hidden />{i}</li>)}</ul>
-                </div>
-              ))}
+              {v.packages.map((p, i) => {
+                const dark = i % 2 === 1;
+                return (
+                  <div key={p.name} className={`lift flex flex-col rounded-[28px] p-7 ${dark ? "bg-navy text-white" : "bg-apricot text-navy"}`}>
+                    <h3 className="font-mono text-[0.75rem] uppercase tracking-[0.12em]">{p.name}</h3>
+                    <p className="mt-3"><span className="tabular display text-[2.4rem] leading-none">{money(p.price)}</span>{p.unit && <span className={`text-sm ${dark ? "text-white/75" : "text-ink-2"}`}> · {p.unit}</span>}</p>
+                    <p className={`mt-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] ${dark ? "text-apricot" : ""}`}>{t.vendor.includes}</p>
+                    <ul className="mt-3 space-y-2 text-sm">{p.includes.map((x) => <li key={x} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? "text-apricot" : ""}`} aria-hidden />{x}</li>)}</ul>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
-          <section className="mt-12" aria-labelledby="policies">
-            <h2 id="policies" className="display text-3xl">{t.vendor.policies}</h2>
-            <dl className="mt-6 divide-y divide-sand border-y border-sand">
+          <section className="mt-16" aria-labelledby="policies">
+            <SectionTitle n="03" id="policies">{t.vendor.policies}</SectionTitle>
+            <dl className="mt-6 divide-y divide-apricot/50 rounded-[26px] bg-mist px-6">
               <div className="grid gap-1 py-4 sm:grid-cols-[200px_1fr]"><dt className="font-semibold">{t.vendor.cancellation}</dt><dd className="text-ink-2">{v.policies.cancellation}</dd></div>
               <div className="grid gap-1 py-4 sm:grid-cols-[200px_1fr]"><dt className="font-semibold">{t.vendor.deposit}</dt><dd className="text-ink-2">{v.policies.deposit}</dd></div>
               {v.policies.travel && <div className="grid gap-1 py-4 sm:grid-cols-[200px_1fr]"><dt className="font-semibold">{t.vendor.travel}</dt><dd className="text-ink-2">{v.policies.travel}</dd></div>}
@@ -116,22 +125,22 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
           </section>
 
           {v.faqs.length > 0 && (
-            <section className="mt-12" aria-labelledby="faqs">
-              <h2 id="faqs" className="display text-3xl">{t.vendor.faqs}</h2>
-              <div className="mt-4 divide-y divide-sand border-y border-sand">
+            <section className="mt-16" aria-labelledby="faqs">
+              <SectionTitle n="04" id="faqs">{t.vendor.faqs}</SectionTitle>
+              <div className="mt-6 divide-y divide-sand border-y border-sand">
                 {v.faqs.map((f) => <details key={f.q} className="py-4"><summary className="cursor-pointer font-semibold">{f.q}</summary><p className="mt-2 text-ink-2">{f.a}</p></details>)}
               </div>
             </section>
           )}
 
-          <section className="mt-12" aria-labelledby="reviews">
-            <h2 id="reviews" className="display text-3xl">{t.vendor.reviews}</h2>
-            <p className="mt-3 font-semibold">{t.common.noReviewsYet}</p>
-            <p className="mt-1 text-ink-2">{t.vendor.reviewsEmpty} <Link href={L("/trust")} className="underline underline-offset-4">{t.trust.readMore}</Link></p>
+          <section className="mt-16 rounded-[28px] bg-navy p-8 text-white" aria-labelledby="reviews">
+            <SectionTitle n={v.faqs.length > 0 ? "05" : "04"} id="reviews" dark>{t.vendor.reviews}</SectionTitle>
+            <p className="mt-4 font-semibold">{t.common.noReviewsYet}</p>
+            <p className="mt-1 text-white/80">{t.vendor.reviewsEmpty} <Link href={L("/trust")} className="text-apricot underline underline-offset-4">{t.trust.readMore}</Link></p>
           </section>
         </div>
 
-        <aside id="enquire" className="h-fit rounded-[var(--radius-xl)] border border-sand bg-white p-6 shadow-[0_24px_60px_-30px_rgba(31,28,25,0.35)] lg:sticky lg:top-24">
+        <aside id="enquire" className="h-fit overflow-hidden rounded-[30px] bg-white p-6 shadow-[0_24px_60px_-30px_rgba(7,13,34,0.45)] ring-2 ring-apricot lg:sticky lg:top-24">
           <h2 className="display text-2xl">{t.enquiry.title}</h2>
           <p className="mb-6 mt-2 text-sm text-ink-2">{t.enquiry.lead}</p>
           {dbConfigured ? (
@@ -145,7 +154,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
         </aside>
       </Container>
       <div className="sticky bottom-0 z-30 border-t border-sand bg-ivory/95 p-3 backdrop-blur lg:hidden">
-        <a href="#enquire" className="flex h-12 items-center justify-center rounded-xl bg-charcoal font-semibold text-ivory">{t.common.requestQuote}</a>
+        <a href="#enquire" className="flex h-12 items-center justify-center rounded-full bg-apricot font-semibold text-navy">{t.common.requestQuote}</a>
       </div>
     </>
   );

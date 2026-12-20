@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/events/[fa
   const name = type ? type.name[locale] : fill(t.locations.eventsIn, { city: city!.name });
   const events = (await listEvents(type ? { type: type.slug } : { city: city!.slug })).filter((e) => !e.isDemo);
   return pageMetadata({
-    title: type ? `${name} — tickets worldwide` : `${name}, ${cityCountry(city!).name} — tickets & what's on`,
+    title: type ? `${name} — tickets in Kenya` : `${name}, ${cityCountry(city!).name} — tickets & what's on`,
     description: city ? `${city.blurb} Find upcoming concerts, festivals and conferences with all-in ticket prices.` : t.home.eventsLead,
     path: `/events/${(await params).facet}`,
     locale,

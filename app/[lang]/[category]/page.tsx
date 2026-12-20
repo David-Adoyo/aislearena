@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[category]
   if (!c) return {};
   const g = getGroup(c.group);
   return pageMetadata({
-    title: `${c.name[locale]} — compare quotes worldwide`,
+    title: `${c.name[locale]} — compare quotes in Kenya`,
     description: `${c.intro} ${g.description[locale]}`.slice(0, 158),
     path: `/${c.slug}`,
     locale,

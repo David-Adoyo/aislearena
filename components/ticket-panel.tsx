@@ -46,9 +46,9 @@ export function TicketPanel({ tickets, currency, intlLocale, checkoutHref, label
   }
 
   return (
-    <div className="rounded-[var(--radius-xl)] border border-sand bg-white p-5 shadow-[0_24px_60px_-30px_rgba(31,28,25,0.35)] sm:p-6">
+    <div className="rounded-[30px] bg-white p-5 shadow-[0_24px_60px_-30px_rgba(7,13,34,0.45)] ring-2 ring-apricot sm:p-6">
       <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <Ticket className="h-5 w-5 text-gold-text" aria-hidden />
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-apricot text-navy"><Ticket className="h-4 w-4" aria-hidden /></span>
         {labels.selectTickets}
       </h2>
       <p className="mt-1 text-sm text-ink-3">{labels.feesIncluded}</p>

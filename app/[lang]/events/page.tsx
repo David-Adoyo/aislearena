@@ -9,7 +9,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/events">): Promise<Metadata> {
   const { locale, t } = await resolveLocale(params);
-  return pageMetadata({ title: `${t.home.eventsTitle} — concerts, festivals & conferences worldwide`, description: t.home.eventsLead, path: "/events", locale });
+  return pageMetadata({ title: `${t.home.eventsTitle} — concerts, festivals & conferences in Kenya`, description: t.home.eventsLead, path: "/events", locale });
 }
 
 export default async function EventsPage({ params }: PageProps<"/[lang]/events">) {

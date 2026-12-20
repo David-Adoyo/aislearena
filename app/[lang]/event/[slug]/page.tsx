@@ -9,11 +9,12 @@ import { JsonLd } from "@/components/json-ld";
 import { AddToCalendar, ShareButton } from "@/components/misc-client";
 import { Plate } from "@/components/plate";
 import { slotPhoto } from "@/config/photos";
-import { Gallery } from "@/components/gallery";
+import { DetailHero, SectionTitle, Stub, Thumbs } from "@/components/detail-hero";
+import { KangaBorder } from "@/components/flair";
 import { TicketPanel } from "@/components/ticket-panel";
 import { Badge, Breadcrumbs, Container } from "@/components/ui";
 import { availability, eventCity, eventPhotos, getEvent, getOrganiser, isPast, listEvents } from "@/lib/data";
-import { formatEventDate, formatEventTime, isoWithOffset } from "@/lib/dates";
+import { formatDateParts, formatEventDate, formatEventTime, isoWithOffset } from "@/lib/dates";
 import { ticketPrice } from "@/lib/fees";
 import { absoluteUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
@@ -62,6 +63,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
   const photos = await eventPhotos(e.slug);
   const il = intlLocale(locale, country.code);
   const ended = isPast(e);
+  const dp = formatDateParts(e.start, city.timezone, il);
   const type = getEventType(e.type);
   const tickets = e.ticketTypes.map((tt) => {
     const b = ticketPrice({ amount: tt.price, currency: e.currency }, e.feeModel);
@@ -111,20 +113,27 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
         )}
       </Container>
 
-      <Container className="mt-6 grid gap-10 lg:grid-cols-[1fr_420px] lg:gap-14">
-        <div>
-          {photos.length > 0 ? <Gallery photos={photos} /> : <Plate photo={e.isDemo ? slotPhoto(`event.${e.slug}`)?.src : undefined} sizes="(min-width: 1024px) 66vw, 100vw" priority motif={e.motif} tone={e.tone} seed={e.slug} label={e.title} className="aspect-[16/10] rounded-[var(--radius-xl)]" />}
-          <div className="mt-8 flex flex-wrap gap-2">
-            {e.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
-            {type && <Badge>{type.name[locale]}</Badge>}
-          </div>
-          <h1 className="display mt-4 text-[2.4rem] leading-[1.05] sm:text-[3.4rem]">{e.title}</h1>
-          <p className="mt-3 text-lg text-ink-2">{e.summary}</p>
+      <DetailHero
+        className="mt-6"
+        media={<Plate photo={photos[0]?.src ?? (e.isDemo ? slotPhoto(`event.${e.slug}`)?.src : undefined)} sizes="100vw" priority tone={e.tone} label={photos[0]?.alt ?? e.title} className="absolute inset-0" />}
+        stub={<Stub top={dp.weekday} big={dp.day} bottom={dp.month} />}
+        sticker="Tiketi · Tickets · Karibu · Tiketi · Tickets · Karibu · "
+        eyebrow={<>
+          {e.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
+          {type && <Badge tone="dark">{type.name[locale]}</Badge>}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[0.72rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md"><MapPin className="h-3.5 w-3.5" aria-hidden />{city.name}</span>
+        </>}
+        title={e.title}
+        summary={e.summary}
+      />
 
-          <dl className="mt-8 grid gap-5 border-y border-sand py-6 sm:grid-cols-2">
-            <div className="relative ps-8"><dt className="text-xs font-semibold uppercase tracking-wider text-ink-3"><CalendarDays className="absolute start-0 top-0 h-5 w-5 text-gold-text" aria-hidden />{t.event.when}</dt><dd className="mt-1 font-semibold">{formatEventDate(e.start, city.timezone, il)}</dd><dd className="text-sm text-ink-2"><Clock className="me-1 inline h-3.5 w-3.5" aria-hidden />{formatEventTime(e.start, city.timezone, il)} – {formatEventTime(e.end, city.timezone, il)}</dd></div>
-            <div className="relative ps-8"><dt className="text-xs font-semibold uppercase tracking-wider text-ink-3"><MapPin className="absolute start-0 top-0 h-5 w-5 text-gold-text" aria-hidden />{t.event.where}</dt><dd className="mt-1 font-semibold">{e.venueName}</dd><dd className="text-sm text-ink-2">{e.address}, {country.name}</dd></div>
-            {organiser && <div className="relative ps-8"><dt className="text-xs font-semibold uppercase tracking-wider text-ink-3"><UserRound className="absolute start-0 top-0 h-5 w-5 text-gold-text" aria-hidden />{t.event.organiser}</dt><dd className="mt-1"><Link href={L(`/organisers/${organiser.slug}`)} className="font-semibold underline underline-offset-4">{organiser.name}</Link></dd></div>}
+      <Container className="mt-12 grid gap-10 lg:grid-cols-[1fr_420px] lg:gap-14">
+        <div>
+          {photos.length > 1 && <div className="mb-10"><Thumbs photos={photos.slice(1)} /></div>}
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-[26px] bg-navy p-6 text-white"><dt className="flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-apricot"><CalendarDays className="h-4 w-4" aria-hidden />{t.event.when}</dt><dd className="display mt-3 text-2xl">{formatEventDate(e.start, city.timezone, il)}</dd><dd className="mt-1 text-sm text-white/80"><Clock className="me-1 inline h-3.5 w-3.5" aria-hidden />{formatEventTime(e.start, city.timezone, il)} – {formatEventTime(e.end, city.timezone, il)}</dd></div>
+            <div className="rounded-[26px] bg-apricot p-6 text-navy"><dt className="flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.12em]"><MapPin className="h-4 w-4" aria-hidden />{t.event.where}</dt><dd className="display mt-3 text-2xl">{e.venueName}</dd><dd className="mt-1 text-sm text-ink-2">{e.address}, {country.name}</dd></div>
+            {organiser && <div className="rounded-[26px] bg-mist p-6 sm:col-span-2"><dt className="flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-ink-2"><UserRound className="h-4 w-4" aria-hidden />{t.event.organiser}</dt><dd className="mt-2"><Link href={L(`/organisers/${organiser.slug}`)} className="display text-2xl underline decoration-apricot decoration-2 underline-offset-[6px] hover:decoration-navy">{organiser.name}</Link></dd></div>}
           </dl>
           <p className="mt-3 text-xs text-ink-3">{t.event.timezoneNote} ({city.timezone.replace(/_/g, " ")})</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -132,15 +141,15 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
             <ShareButton title={e.title} label={t.event.share} copied={t.event.copied} />
           </div>
 
-          <section className="mt-12" aria-labelledby="about"><h2 id="about" className="display text-3xl">{t.event.about}</h2>
+          <section className="mt-16" aria-labelledby="about"><SectionTitle n="01" id="about">{t.event.about}</SectionTitle>
             <div className="prose-editorial mt-4">{e.description.map((p) => <p key={p}>{p}</p>)}</div>
           </section>
-          <section className="mt-10" aria-labelledby="programme"><h2 id="programme" className="display text-3xl">{t.event.programme}</h2>
-            <ol className="mt-5 divide-y divide-sand border-y border-sand">{e.programme.map((p) => <li key={p.time + p.item} className="grid grid-cols-[80px_1fr] py-3"><span className="tabular font-semibold">{p.time}</span><span className="text-ink-2">{p.item}</span></li>)}</ol>
+          <section className="mt-16" aria-labelledby="programme"><SectionTitle n="02" id="programme">{t.event.programme}</SectionTitle>
+            <ol className="relative mt-8 space-y-6 border-s-2 border-dashed border-apricot ps-8">{e.programme.map((p) => <li key={p.time + p.item} className="relative"><span aria-hidden className="absolute -start-[41px] top-1 h-4 w-4 rounded-full bg-apricot ring-4 ring-white" /><span className="tabular inline-block rounded-full bg-navy px-3 py-0.5 font-mono text-sm text-apricot">{p.time}</span><span className="mt-1 block text-lg">{p.item}</span></li>)}</ol>
           </section>
-          <section className="mt-10 grid gap-6 sm:grid-cols-2" aria-label={t.event.refundPolicy}>
-            <div className="rounded-[var(--radius-lg)] bg-champagne p-6"><ShieldCheck className="h-5 w-5 text-gold-text" aria-hidden /><h2 className="mt-3 font-semibold">{t.event.refundPolicy}</h2><p className="mt-1 text-sm text-ink-2">{e.refundPolicy}</p></div>
-            {(e.accessibility || e.ageRestriction) && <div className="rounded-[var(--radius-lg)] bg-champagne p-6"><Accessibility className="h-5 w-5 text-gold-text" aria-hidden />
+          <section className="mt-16 grid gap-5 sm:grid-cols-2" aria-label={t.event.refundPolicy}>
+            <div className="rounded-[26px] bg-mist p-6"><span className="grid h-11 w-11 place-items-center rounded-full bg-navy text-apricot"><ShieldCheck className="h-5 w-5" aria-hidden /></span><h2 className="mt-3 font-semibold">{t.event.refundPolicy}</h2><p className="mt-1 text-sm text-ink-2">{e.refundPolicy}</p></div>
+            {(e.accessibility || e.ageRestriction) && <div className="rounded-[26px] bg-mist p-6"><span className="grid h-11 w-11 place-items-center rounded-full bg-apricot text-navy"><Accessibility className="h-5 w-5" aria-hidden /></span>
               {e.accessibility && <><h2 className="mt-3 font-semibold">{t.event.accessibility}</h2><p className="mt-1 text-sm text-ink-2">{e.accessibility}</p></>}
               {e.ageRestriction && <><h2 className="mt-3 font-semibold">{t.event.age}</h2><p className="mt-1 text-sm text-ink-2">{e.ageRestriction}</p></>}
             </div>}
@@ -160,13 +169,16 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
       </Container>
 
       {more.length > 0 && (
-        <Container className="mt-20 border-t border-sand py-16">
-          <h2 className="display text-3xl">{t.event.moreFrom}</h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{more.map((m) => <EventCard key={m.slug} event={m} locale={locale} t={t} />)}</div>
-        </Container>
+        <section className="mt-24 bg-navy pb-20" aria-labelledby="more">
+          <KangaBorder tone="navy" />
+          <Container className="pt-14">
+            <SectionTitle n="03" id="more" dark>{t.event.moreFrom}</SectionTitle>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{more.map((m) => <div key={m.slug} className="lift"><EventCard event={m} locale={locale} t={t} /></div>)}</div>
+          </Container>
+        </section>
       )}
       <div className="sticky bottom-0 z-30 border-t border-sand bg-ivory/95 p-3 backdrop-blur lg:hidden">
-        <a href="#tickets" className="flex h-12 items-center justify-center rounded-xl bg-charcoal font-semibold text-ivory">{t.common.getTickets}</a>
+        <a href="#tickets" className="flex h-12 items-center justify-center rounded-full bg-apricot font-semibold text-navy">{t.common.getTickets}</a>
       </div>
     </>
   );
