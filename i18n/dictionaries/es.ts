@@ -69,6 +69,8 @@ export const es: Dictionary = {
     readMore: "Cómo lo hacemos justo",
   },
   landing: {
+    methaliLabel: 'Un proverbio suajili',
+    methaliMeaning: '«Que venga el invitado, para que el anfitrión prospere». Cada celebración es una bienvenida: te ayudamos a recibir bien.',
     heroA: "Haz que cada momento sea",
     heroScript: "inolvidable.",
     introTitle: "Tu celebración, organizada en un solo lugar.",

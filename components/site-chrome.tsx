@@ -5,7 +5,8 @@ import type { Dictionary } from "@/i18n";
 import { site } from "@/config/site";
 import { Search, UserRound } from "lucide-react";
 import { Ampersand, LogoBlock } from "./brand";
-import { PromoCard, HeaderShell } from "./chrome-client";
+import { TopRibbon, HeaderShell } from "./chrome-client";
+import { KangaBorder } from "./flair";
 import { LanguageSuggest, MobileMenu, PreferencesButton } from "./header-client";
 import { Container, buttonClass } from "./ui";
 import { NewsletterForm } from "./forms";
@@ -50,7 +51,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-navy focus:px-4 focus:py-2 focus:text-white">
         {t.nav.skip}
       </a>
-      <PromoCard text={t.nav.announce} cta={t.nav.announceCta} href={L("/become-a-vendor")} close={t.nav.close} />
+      <TopRibbon text={t.nav.announce} cta={t.nav.announceCta} href={L("/become-a-vendor")} />
       <HeaderShell>
         <Container className="flex h-[72px] items-center gap-6">
           <Link href={L("/")} className="shrink-0" aria-label={`${site.name} — ${t.common.home}`}>
@@ -121,7 +122,8 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   ] }]);
   return (
     <footer className="bg-white px-3 pb-3 text-navy sm:px-5 sm:pb-5">
-      <div className="rounded-[30px] bg-apricot sm:rounded-[40px]">
+      <div className="overflow-hidden rounded-[30px] bg-apricot sm:rounded-[40px]">
+      <KangaBorder tone="navy" />
       <Container className="pb-10 pt-16 sm:pt-20">
         <div className="grid gap-10 md:grid-cols-2">
           <Ampersand className="h-12 w-auto" />

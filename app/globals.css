@@ -14,10 +14,11 @@
  */
 @theme {
   --color-page: #ffffff;
-  --color-mist: #f3f3ef;
-  --color-mist-2: #e8e8e2;
+  --color-mist: #fff1de;
+  --color-mist-2: #ffe2bd;
   --color-apricot: #fecd8c;
   --color-apricot-2: #fdbd68;
+  --color-apricot-deep: #b0601a;
   --color-ivory: #ffffff;
   --color-champagne: #fff4e5;
   --color-sand: #f6dfbf;
@@ -221,6 +222,14 @@
   .reveal-2 { animation-delay: 90ms; }
   .reveal-3 { animation-delay: 180ms; }
   .reveal-4 { animation-delay: 270ms; }
+  .spin-slow { animation: spin 24s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .rotate-in { animation: rotate-in 520ms var(--ease-out-soft) both; }
+  @keyframes rotate-in { from { opacity: 0; transform: translateY(60%) rotate(4deg); } to { opacity: 1; transform: none; } }
+  .wiggle:hover { animation: wiggle 500ms ease-in-out; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 60% { transform: rotate(2deg); } }
+  .lift { transition: transform 400ms var(--ease-out-soft), box-shadow 400ms var(--ease-out-soft); }
+  .lift:hover { transform: translateY(-6px) rotate(-0.6deg); box-shadow: 0 30px 60px -28px rgba(7,13,34,0.45); }
   @keyframes reveal {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }

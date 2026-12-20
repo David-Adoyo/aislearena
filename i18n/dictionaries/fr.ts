@@ -69,6 +69,8 @@ export const fr: Dictionary = {
     readMore: "Nos engagements",
   },
   landing: {
+    methaliLabel: 'Un proverbe swahili',
+    methaliMeaning: '« Que l’invité vienne, pour que l’hôte prospère. » Chaque fête est un accueil — nous vous aidons à bien recevoir.',
     heroA: "Rendez chaque moment",
     heroScript: "inoubliable.",
     introTitle: "Votre célébration, organisée en un seul endroit.",

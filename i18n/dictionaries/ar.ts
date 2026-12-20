@@ -69,6 +69,8 @@ export const ar: Dictionary = {
     readMore: "كيف نحافظ على العدالة",
   },
   landing: {
+    methaliLabel: 'مثل سواحيلي',
+    methaliMeaning: '«ليأتِ الضيف، كي يزدهر المضيف». كل احتفال ترحيب، ونحن نساعدك على حسن الاستقبال.',
     heroA: "اجعل كل لحظة",
     heroScript: "لا تُنسى.",
     introTitle: "احتفالك، مُنظَّم في مكان واحد.",

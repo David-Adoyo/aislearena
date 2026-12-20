@@ -48,3 +48,34 @@ export function PromoCard({ text, cta, href, close }: { text: string; cta: strin
     </aside>
   );
 }
+
+/** Cycles through words with a soft slide; shows the first word only for reduced-motion users. */
+export function RotatingWord({ words, className }: { words: string[]; className?: string }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || words.length < 2) return;
+    const id = window.setInterval(() => setI((n) => (n + 1) % words.length), 2200);
+    return () => window.clearInterval(id);
+  }, [words.length]);
+  return (
+    <span className={cn("relative inline-grid overflow-hidden align-bottom", className)} aria-live="off">
+      <span key={i} className="rotate-in col-start-1 row-start-1 whitespace-nowrap">{words[i]}</span>
+    </span>
+  );
+}
+
+/** Slim navy ribbon above the header with the founding offer, scrolling slowly. */
+export function TopRibbon({ text, cta, href }: { text: string; cta: string; href: string }) {
+  const item = (k: number) => (
+    <li key={k} className="flex items-center gap-6 whitespace-nowrap pe-6" aria-hidden={k > 0 || undefined}>
+      <span className="text-apricot" aria-hidden>✦</span>
+      <span>{text}</span>
+      <Link href={href} tabIndex={k > 0 ? -1 : undefined} className="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-apricot underline underline-offset-4">{cta}</Link>
+    </li>
+  );
+  return (
+    <div className="overflow-hidden bg-navy py-2 text-[0.8rem] text-white" dir="ltr">
+      <ul className="marquee flex w-max">{[0, 1, 2, 3, 4, 5].map(item)}</ul>
+    </div>
+  );
+}

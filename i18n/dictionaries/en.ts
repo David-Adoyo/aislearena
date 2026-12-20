@@ -131,6 +131,8 @@ export const en = {
     readMore: "How we keep it fair",
   },
   landing: {
+    methaliLabel: 'A Swahili proverb',
+    methaliMeaning: '“Let the guest come, so the host may flourish.” Every celebration is a welcome — we help you host it well.',
     heroA: "Make every moment",
     heroScript: "unforgettable.",
     introTitle: "Your celebration, planned in one place.",

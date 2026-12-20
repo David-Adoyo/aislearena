@@ -69,6 +69,8 @@ export const sw: Dictionary = {
     readMore: "Jinsi tunavyodumisha haki",
   },
   landing: {
+    methaliLabel: 'Methali ya Kiswahili',
+    methaliMeaning: 'Kila sherehe ni karibu — tunakusaidia kuwakaribisha wageni wako vizuri.',
     heroA: "Fanya kila wakati",
     heroScript: "usisahaulike.",
     introTitle: "Sherehe yako, imepangwa mahali pamoja.",
