@@ -95,7 +95,7 @@ export async function verifySignInCode(target: CodeTarget | string, code: string
 export async function findOrCreateUser(c: import("pg").PoolClient, t: CodeTarget, displayName?: string) {
   const existing = await one<{ id: string }>(c, `select id from auth.users where ${col(t)} = $1`, [val(t)]);
   if (existing) return existing;
-  const user = (await one<{ id: string }>(c, `insert into auth.users (${col(t)}) values ($1) returning id`, [val(t)]))!;
+  const user = (await one<{ id: string }>(c, `insert into auth.users (id, ${col(t)}) values (gen_random_uuid(), $1) returning id`, [val(t)]))!;
   const name = displayName ?? ("email" in t ? t.email.split("@")[0]! : `Guest ${t.phone.slice(-4)}`);
   await c.query(`insert into public.profiles (id, ${col(t)}, display_name) values ($1, $2, $3) on conflict do nothing`, [user.id, val(t), name]);
   return user;
