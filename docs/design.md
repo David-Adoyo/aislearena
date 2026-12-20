@@ -20,7 +20,7 @@ used; their yellow accent is replaced by our apricot, and their black by midnigh
 
 ## Tokens (`app/globals.css`)
 
-- Colours: page white, `mist`/`mist-2`, apricot `#FECD8C`, navy `#0E1A3B`. Green, amber and red only for status messages.
+- Colours: page white, `mist`/`mist-2`, saffron gold `#F6B72F` (the Tailwind token is still named `apricot`; it replaced apricot #FECD8C on 20 Dec 2026), deep text shade `#8A5E00`, navy `#0E1A3B`. Green, amber and red only for status messages.
 - Radii: cards 30px, panels 40px.
 - Fonts: `--font-display` Instrument Serif, `--font-mono` IBM Plex Mono, Inter for body text.
 - Motion: `.marquee` / `.marquee-rev`, stopped for reduced-motion users.

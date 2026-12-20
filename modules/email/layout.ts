@@ -1,5 +1,5 @@
 /**
- * Branded HTML email (navy #0E1A3B + apricot #FECD8C on #FFFEFD). Table layout with
+ * Branded HTML email (navy #0E1A3B + saffron gold #F6B72F on #FFFEFD). Table layout with
  * inline styles so it renders in Gmail, Outlook and Apple Mail; every email also keeps
  * its plain-text body. Variables are HTML-escaped; URLs must be http(s).
  */
@@ -15,7 +15,7 @@ export type EmailContent = {
 };
 
 const NAVY = "#0E1A3B";
-const APRICOT = "#FECD8C";
+const APRICOT = "#f6b72f";
 const GROUND = "#FFFEFD";
 const INK = "#434B69";
 
@@ -43,10 +43,10 @@ export function renderEmailHtml(c: EmailContent, opts: { siteUrl?: string; addre
       <a href="${esc(site)}" style="${font};font-size:20px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;text-decoration:none">Aisle <span style="color:${APRICOT}">&amp;</span> Arena</a>
     </td></tr>
     <tr><td style="background:${APRICOT};height:6px;line-height:6px;font-size:0">&nbsp;</td></tr>
-    <tr><td style="background:#FFFFFF;border:1px solid #F6DFBF;border-top:0;border-radius:0 0 20px 20px;padding:36px 32px 28px">
+    <tr><td style="background:#FFFFFF;border:1px solid #f3dc9c;border-top:0;border-radius:0 0 20px 20px;padding:36px 32px 28px">
       <h1 style="margin:0 0 20px;${font};font-size:26px;line-height:1.2;font-weight:800;text-transform:uppercase;color:${NAVY}">${esc(c.heading)}</h1>
       ${para}${code}${cta}
-      ${c.footnote ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #F6DFBF;${font};font-size:13px;line-height:1.5;color:${INK}">${esc(c.footnote)}</p>` : ""}
+      ${c.footnote ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #f3dc9c;${font};font-size:13px;line-height:1.5;color:${INK}">${esc(c.footnote)}</p>` : ""}
     </td></tr>
     <tr><td style="padding:22px 8px;text-align:center;${font};font-size:12px;line-height:1.6;color:${INK}">
       Aisle &amp; Arena — plan events, book professionals, sell tickets.<br>

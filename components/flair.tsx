@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 
 /** A kanga-inspired border strip: triangles and dots, repeated. Decorative only. */
 export function KangaBorder({ tone = "navy", className }: { tone?: "navy" | "apricot"; className?: string }) {
-  const fg = tone === "navy" ? "#FECD8C" : "#0E1A3B";
-  const bg = tone === "navy" ? "#0E1A3B" : "#FECD8C";
+  const fg = tone === "navy" ? "#f6b72f" : "#0E1A3B";
+  const bg = tone === "navy" ? "#0E1A3B" : "#f6b72f";
   const tile = encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="24" viewBox="0 0 48 24">` +
       `<rect width="48" height="24" fill="${bg}"/>` +

@@ -4,24 +4,24 @@
  * Aisle & Arena design tokens. Bright white ground (#FFFFFF), editorial layout after the
  * Kümmerlein reference: light serif headings, small monospace labels, soft grey panels.
  * Two brand colours on white:
- * midnight navy (#0E1A3B) and apricot (#FECD8C), used interchangeably — navy bands with
+ * midnight navy (#0E1A3B) and saffron gold (#F6B72F; the token keeps the name "apricot"), used interchangeably — navy bands with
  * apricot accents, apricot bands with navy text. Every tint below is derived from those two.
  * Legacy token names are kept so every page re-skins from here:
  *   ivory = white surface, charcoal/burgundy/gold-text/terracotta/olive = navy,
  *   gold = apricot, champagne = light apricot tint, sand = apricot line.
- * Contrast: navy on #FFFEFD 17:1; navy on apricot 11:1; apricot on navy 11:1.
+ * Contrast: navy on #FFFEFD 17:1; navy on saffron 9.5:1; saffron-deep #8A5E00 on white 5.7:1.
  * Success/warning/error stay as functional status colours (never decoration).
  */
 @theme {
   --color-page: #ffffff;
-  --color-mist: #fff1de;
-  --color-mist-2: #ffe2bd;
-  --color-apricot: #fecd8c;
-  --color-apricot-2: #fdbd68;
-  --color-apricot-deep: #b0601a;
+  --color-mist: #fff6e0;
+  --color-mist-2: #ffe9b3;
+  --color-apricot: #f6b72f;
+  --color-apricot-2: #e9a514;
+  --color-apricot-deep: #8a5e00;
   --color-ivory: #ffffff;
-  --color-champagne: #fff4e5;
-  --color-sand: #f6dfbf;
+  --color-champagne: #fff8e6;
+  --color-sand: #f3dc9c;
   --color-charcoal: #0e1a3b;
   --color-navy: #0e1a3b;
   --color-navy-2: #1a2852;
@@ -29,7 +29,7 @@
   --color-burgundy-2: #1a2852;
   --color-ink-2: #26304f;
   --color-ink-3: #434b69;
-  --color-gold: #fecd8c;
+  --color-gold: #f6b72f;
   --color-gold-text: #0e1a3b;
   --color-terracotta: #0e1a3b;
   --color-olive: #0e1a3b;
@@ -187,7 +187,7 @@
 @layer utilities {
   /* Umbrel-style soft glow behind dark cards. */
   .glow {
-    box-shadow: 0 0 120px -10px rgba(254, 205, 140, 0.22), 0 30px 90px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 120px -10px rgba(246, 183, 47, 0.22), 0 30px 90px rgba(0, 0, 0, 0.55);
   }
   .card-dark {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
@@ -196,9 +196,9 @@
   }
   .aurora {
     background:
-      radial-gradient(60% 50% at 50% 0%, rgba(254, 205, 140, 0.35), transparent 70%),
+      radial-gradient(60% 50% at 50% 0%, rgba(246, 183, 47, 0.35), transparent 70%),
       radial-gradient(40% 40% at 15% 60%, rgba(26, 40, 82, 0.9), transparent 70%),
-      radial-gradient(45% 45% at 85% 55%, rgba(254, 205, 140, 0.18), transparent 70%),
+      radial-gradient(45% 45% at 85% 55%, rgba(246, 183, 47, 0.18), transparent 70%),
       var(--color-night);
   }
   .photo-fade {

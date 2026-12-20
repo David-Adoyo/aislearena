@@ -16,7 +16,7 @@ const panels: Record<Tone, string> = {
   olive: "bg-navy-2 text-apricot/50",
   terracotta: "bg-apricot text-navy/35",
   gold: "bg-apricot text-navy/35",
-  champagne: "bg-[#FFF4E5] text-navy/30",
+  champagne: "bg-[#fff8e6] text-navy/30",
 };
 
 export function Plate({
@@ -47,7 +47,7 @@ export function Plate({
       </div>
     );
   return (
-    <div className={cn(pos, "grid place-items-center overflow-hidden bg-[radial-gradient(60%_60%_at_50%_40%,rgba(254,205,140,0.18),transparent_75%)]", panels[tone], className)} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <div className={cn(pos, "grid place-items-center overflow-hidden bg-[radial-gradient(60%_60%_at_50%_40%,rgba(246, 183, 47,0.18),transparent_75%)]", panels[tone], className)} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <Camera className="h-[18%] max-h-10 min-h-4 w-auto" strokeWidth={1.25} aria-hidden />
     </div>
   );
