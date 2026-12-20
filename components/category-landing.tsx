@@ -10,7 +10,6 @@ import { slotPhoto } from "@/config/photos";
 import { Plate } from "./plate";
 import { Badge, Breadcrumbs, ButtonLink, Container, EmptyState, Section } from "./ui";
 import { DetailHero, SectionTitle } from "./detail-hero";
-import { KangaBorder } from "./flair";
 import { listVendors, withSponsoredVendors } from "@/lib/data";
 import { breadcrumbLd, faqLd, itemListLd } from "@/lib/seo";
 
@@ -38,7 +37,6 @@ export async function CategoryLanding({ category, city, locale, t, indexable }: 
       <DetailHero
         className="mt-6"
         media={<Plate photo={slotPhoto(`category.${category.slug}`)?.src} label={slotPhoto(`category.${category.slug}`)?.alt} sizes="100vw" priority tone="charcoal" className="absolute inset-0" />}
-        sticker="Karibu · Compare quotes · Karibu · Compare quotes · "
         eyebrow={<Badge tone="dark">{group.name[locale]}</Badge>}
         title={city ? <>{name} <span className="script text-apricot">{en ? "in " : "· "}{city.name}</span></> : name}
         summary={group.description[locale]}
@@ -77,7 +75,6 @@ export async function CategoryLanding({ category, city, locale, t, indexable }: 
       </Section>
 
       <section className="bg-navy pb-20 text-white sm:pb-28" aria-labelledby="guidance">
-        <KangaBorder tone="navy" />
         <Container className="grid gap-12 pt-16 sm:pt-20 lg:grid-cols-2">
           <div lang="en">
             {!en && <p className="mb-4 text-sm text-white/70" lang={locale}>{t.common.englishOnly}</p>}
@@ -95,7 +92,7 @@ export async function CategoryLanding({ category, city, locale, t, indexable }: 
             </ul>
           </div>
           <div>
-            <div className="rounded-[28px] bg-apricot p-7 text-navy">
+            <div className=" bg-apricot p-7 text-navy">
               <h2 className="font-mono text-[0.75rem] uppercase tracking-[0.12em]">{t.category.pricing}</h2>
               <p className="display mt-3 text-2xl leading-snug">{t.category.pricingModels[category.pricing]}</p>
             </div>

@@ -35,7 +35,7 @@ export function PromoCard({ text, cta, href, close }: { text: string; cta: strin
   if (hidden || !isHome) return null;
   const dismiss = () => { localStorage.setItem(KEY, "1"); setHidden(true); };
   return (
-    <aside className="fixed bottom-4 start-4 sm:start-auto sm:end-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-[24px] bg-white p-5 text-navy shadow-[0_24px_70px_-10px_rgba(7,13,34,0.45)] ring-1 ring-navy/10">
+    <aside className="fixed bottom-4 start-4 sm:start-auto sm:end-4 z-50 w-[min(20rem,calc(100vw-2rem))] bg-white p-5 text-navy shadow-[0_24px_70px_-10px_rgba(7,13,34,0.45)] ring-1 ring-navy/10">
       <button type="button" onClick={dismiss} className="absolute end-3 top-3 rounded-full p-1.5 text-navy/50 hover:bg-navy/5 hover:text-navy" aria-label={close}>
         <X className="h-4 w-4" aria-hidden />
       </button>
@@ -66,16 +66,10 @@ export function RotatingWord({ words, className }: { words: string[]; className?
 
 /** Slim navy ribbon above the header with the founding offer, scrolling slowly. */
 export function TopRibbon({ text, cta, href }: { text: string; cta: string; href: string }) {
-  const item = (k: number) => (
-    <li key={k} className="flex items-center gap-6 whitespace-nowrap pe-6" aria-hidden={k > 0 || undefined}>
-      <span className="text-apricot" aria-hidden>✦</span>
-      <span>{text}</span>
-      <Link href={href} tabIndex={k > 0 ? -1 : undefined} className="font-mono text-[0.7rem] uppercase tracking-[0.08em] text-apricot underline underline-offset-4">{cta}</Link>
-    </li>
-  );
   return (
-    <div className="overflow-hidden bg-navy py-2 text-[0.8rem] text-white" dir="ltr">
-      <ul className="marquee flex w-max">{[0, 1, 2, 3, 4, 5].map(item)}</ul>
+    <div className="bg-navy px-4 py-2 text-center text-[0.8rem] text-white">
+      {text}{" "}
+      <Link href={href} className="ms-2 font-semibold text-apricot underline underline-offset-4">{cta}</Link>
     </div>
   );
 }

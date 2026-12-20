@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Collage } from "@/components/collage";
 
 export function Container({ className, children, ...rest }: ComponentProps<"div">) {
   return (
@@ -126,29 +127,24 @@ export function Breadcrumbs({ items, label = "Breadcrumb" }: { items: { name: st
 
 export function PageHero({ eyebrow, title, lead, children, crumbs }: { eyebrow?: string; title: string; lead?: string; children?: ReactNode; crumbs?: ReactNode }) {
   return (
-    <header className="px-3 pt-2 sm:px-5">
-      <div className="relative overflow-hidden rounded-[30px] bg-mist sm:rounded-[40px]">
-        <div aria-hidden className="pointer-events-none absolute -end-16 -top-16 h-64 w-64 rounded-full bg-apricot sm:-end-10 sm:-top-10 sm:h-80 sm:w-80" />
-        <svg aria-hidden viewBox="0 0 24 24" className="spin-slow pointer-events-none absolute end-10 top-10 hidden h-16 w-16 text-navy sm:block sm:end-24 sm:top-20">
-          <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="currentColor" />
-        </svg>
-        <Container className="relative pb-12 pt-8 sm:pb-16 sm:pt-10">
-          {crumbs}
-          <div className="mt-8 max-w-3xl">
-            {eyebrow && <p className="eyebrow mb-4 !text-navy">{eyebrow}</p>}
-            <h1 className="display text-[2.5rem] leading-[1.02] sm:text-[4rem]">{title}</h1>
-            {lead && <p className="mt-5 text-lg leading-relaxed text-ink-2">{lead}</p>}
-            {children}
-          </div>
-        </Container>
-      </div>
+    <header className="paper relative overflow-hidden bg-navy text-white">
+      <Collage variant="slim" />
+      <Container className="relative pb-16 pt-8 sm:pb-20 sm:pt-10">
+        <div className="on-dark [&_a]:text-white/80">{crumbs}</div>
+        <div className="mx-auto mt-10 max-w-3xl text-center">
+          {eyebrow && <p className="eyebrow mb-4 !text-apricot">{eyebrow}</p>}
+          <h1 className="display caps text-[2.4rem] leading-[1] sm:text-[4rem]">{title}</h1>
+          {lead && <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/85">{lead}</p>}
+          {children}
+        </div>
+      </Container>
     </header>
   );
 }
 
 export function EmptyState({ title, body, action, motif }: { title: string; body: string; action?: ReactNode; motif?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-5 rounded-[var(--radius-xl)] border border-navy/10 bg-ivory p-8 sm:flex-row sm:items-center sm:p-10">
+    <div className="flex flex-col items-start gap-5 border-2 border-navy bg-white p-8 sm:flex-row sm:items-center sm:p-10">
       {motif}
       <div className="max-w-xl">
         <h3 className="display text-2xl">{title}</h3>

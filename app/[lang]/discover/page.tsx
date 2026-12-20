@@ -71,7 +71,7 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
             </Link>
           ))}
         </nav>
-        <form method="get" action={L("/discover")} className="mt-6 grid gap-3 rounded-[30px] bg-mist p-4 ring-1 ring-apricot/60 sm:grid-cols-2 sm:p-5 lg:grid-cols-[2fr_1.4fr_1.4fr_auto_auto]">
+        <form method="get" action={L("/discover")} className="mt-6 grid gap-3 bg-mist p-4 ring-1 ring-apricot/60 sm:grid-cols-2 sm:p-5 lg:grid-cols-[2fr_1.4fr_1.4fr_auto_auto]">
           {type !== "all" && <input type="hidden" name="type" value={type} />}
           <label className="block">
             <span className="sr-only">{t.discover.keyword}</span>

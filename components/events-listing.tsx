@@ -26,7 +26,7 @@ export function EventsListing({ events, locale, t, active }: { events: PublicEve
           <EmptyState title={t.discover.noResults} body={t.home.launchingBody} action={<ButtonLink href={L("/organise")}>{t.home.joinOrganiser}</ButtonLink>} />
         )}
       </div>
-      <div className="mt-20 rounded-[30px] bg-apricot p-8 sm:p-10">
+      <div className="mt-20 bg-apricot p-8 sm:p-10">
         <h2 className="font-mono text-[0.75rem] uppercase tracking-[0.14em]">{t.nav.locations}</h2>
         <ul className="mt-5 flex flex-wrap gap-3">
           {cities.map((c) => (

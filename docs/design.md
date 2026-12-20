@@ -63,3 +63,18 @@ matching stroke (`LOGO_STROKE`) for the heavier monoline weight, so no font is l
 - Footer: large navy wordmark on the saffron footer; navy tile with the script "A" (`MonogramBadge`).
 - Favicon (`app/icon.svg`), home-screen icon (`app/apple-icon.tsx`) and share images (`lib/og.tsx`): navy with the saffron script.
 - Email headers still use the text name; an image logo there is future work.
+
+## Poster layout (20 Dec 2026)
+
+Layout modelled on alltogethernow.ie (captured with Firecrawl): full-bleed square colour bands, centred
+compositions, chunky caps headings (Righteous) with Poppins body text, pill buttons, and a navy
+footer with an underline-only subscribe field. None of that site's logo, art, photos or text is used.
+
+- Cards and sections are square; only buttons and chips stay as pills.
+- Decorative art is abstract cut-paper collage (`components/collage.tsx`: sun, leaves, acacia, kanga
+  triangles). It never shows people or scenes, so all photography on the site stays real.
+- Removed: spinning stickers, sparkle stars, scrolling word ribbons, the rotating occasion chip,
+  kanga borders and numbered "01" section labels.
+- Homepage: poster hero → wordmark intro and search → marketplace photo band → "On sale now" line-up
+  → occasion tiles on saffron → plan and venues → professionals → tickets photo band → guides list →
+  proverb → join.

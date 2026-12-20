@@ -64,9 +64,9 @@ export function NewsletterForm({ labels, dark }: { labels: { email: string; subs
         autoComplete="email"
         placeholder={labels.email}
         aria-invalid={!!state.errors?.email}
-        className={cn(inputCls, "rounded-xl px-4", !dark && "flex-1", dark && "border-white bg-white focus:ring-apricot/40")}
+        className={dark ? "h-12 w-full border-0 border-b-2 border-white/50 bg-transparent px-0 text-white placeholder:text-white/60 focus:border-apricot focus:outline-none" : cn(inputCls, "flex-1 rounded-full px-5")}
       />
-      <button type="submit" disabled={pending} className={cn("h-12 shrink-0 rounded-xl px-6 text-sm font-semibold transition-colors", dark ? "bg-apricot text-navy hover:bg-white" : "bg-navy text-white hover:bg-apricot hover:text-navy")}>
+      <button type="submit" disabled={pending} className={cn("h-12 shrink-0 rounded-full px-7 text-sm font-semibold transition-colors", dark ? "self-start bg-apricot text-navy hover:bg-white" : "bg-navy text-white hover:bg-apricot hover:text-navy")}>
         {labels.subscribe}
       </button>
       {state.errors?.email && <p className={cn("text-sm", !dark && "sm:absolute sm:-bottom-6", dark ? "text-apricot" : "text-error")}>{state.errors.email}</p>}

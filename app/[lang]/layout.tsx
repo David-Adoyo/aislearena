@@ -9,34 +9,20 @@ import { JsonLd } from "@/components/json-ld";
 import { organizationLd, websiteLd } from "@/lib/seo";
 import "../globals.css";
 
-const serif = localFont({
+const display = localFont({
   variable: "--font-heading",
   display: "swap",
-  src: [{ path: "../fonts/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" }],
+  src: [{ path: "../fonts/righteous-latin-400-normal.woff2", weight: "400", style: "normal" }],
 });
-const mono = localFont({
-  variable: "--font-mono-face",
-  display: "swap",
-  preload: false,
-  src: [
-    { path: "../fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400" },
-    { path: "../fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500" },
-  ],
-});
-const inter = localFont({
+const poppins = localFont({
   variable: "--font-body",
   display: "swap",
   src: [
-    { path: "../fonts/inter-latin-400-normal.woff2", weight: "400" },
-    { path: "../fonts/inter-latin-500-normal.woff2", weight: "500" },
-    { path: "../fonts/inter-latin-600-normal.woff2", weight: "600" },
+    { path: "../fonts/poppins-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/poppins-latin-500-normal.woff2", weight: "500" },
+    { path: "../fonts/poppins-latin-600-normal.woff2", weight: "600" },
+    { path: "../fonts/poppins-latin-700-normal.woff2", weight: "700" },
   ],
-});
-const script = localFont({
-  variable: "--font-script",
-  display: "swap",
-  preload: false,
-  src: [{ path: "../fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" }],
 });
 const rubikArabic = localFont({
   variable: "--font-rubik-ar",
@@ -86,7 +72,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLocale(lang)) notFound();
   const t = getDictionary(lang);
   return (
-    <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${serif.variable} ${mono.variable} ${inter.variable} ${script.variable} ${rubikArabic.variable}`}>
+    <html lang={localeMeta[lang].hreflang} dir={localeMeta[lang].dir} className={`${display.variable} ${poppins.variable} ${rubikArabic.variable}`}>
       <body className="min-h-dvh bg-page">
         <JsonLd data={[organizationLd(), websiteLd(lang)]} />
         <SiteHeader locale={lang} t={t} />

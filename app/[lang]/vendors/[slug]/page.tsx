@@ -74,7 +74,6 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
         className="mt-6"
         media={<Plate photo={photos[0]?.src ?? (v.isDemo ? slotPhoto(`vendor.${v.slug}`)?.src : undefined)} sizes="100vw" priority tone={v.tone} label={photos[0]?.alt ?? v.name} className="absolute inset-0" />}
         stub={fromPrice !== null ? <Stub top={t.common.from} big={money(fromPrice)} bottom={cheapest?.unit} compact /> : undefined}
-        sticker="Karibu · Book with care · Karibu · Book with care · "
         eyebrow={<>
           {v.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
           <Badge tone="dark">{category.name[locale]}</Badge>
@@ -88,10 +87,10 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
         <div>
           {photos.length > 1 && <div className="mb-10"><Thumbs photos={photos.slice(1)} /></div>}
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div className="rounded-[22px] bg-navy p-5 text-white"><dt className="sr-only">{t.vendor.serviceAreas}</dt><dd className="relative ps-7"><MapPin className="absolute start-0 top-0.5 h-4 w-4 text-apricot" aria-hidden />{city.name}, {country.name} · {v.serviceAreas.map((s) => getCity(s)?.name).join(", ")}</dd></div>
-            {v.responseTime && <div className="rounded-[22px] bg-apricot p-5"><dt className="sr-only">{t.vendor.responseTime}</dt><dd className="relative ps-7"><Clock className="absolute start-0 top-0.5 h-4 w-4" aria-hidden />{v.responseTime}</dd></div>}
-            <div className="rounded-[22px] bg-mist p-5"><dt className="sr-only">{t.vendor.languages}</dt><dd className="relative ps-7"><Globe2 className="absolute start-0 top-0.5 h-4 w-4 text-apricot-deep" aria-hidden />{v.languages.join(" · ")}</dd></div>
-            {v.venue && <div className="rounded-[22px] bg-mist p-5"><dt className="sr-only">{t.vendor.capacity}</dt><dd className="relative ps-7"><Users className="absolute start-0 top-0.5 h-4 w-4 text-apricot-deep" aria-hidden />{v.venue.seated} {t.vendor.seated} · {v.venue.standing} {t.vendor.standing}</dd></div>}
+            <div className=" bg-navy p-5 text-white"><dt className="sr-only">{t.vendor.serviceAreas}</dt><dd className="relative ps-7"><MapPin className="absolute start-0 top-0.5 h-4 w-4 text-apricot" aria-hidden />{city.name}, {country.name} · {v.serviceAreas.map((s) => getCity(s)?.name).join(", ")}</dd></div>
+            {v.responseTime && <div className=" bg-apricot p-5"><dt className="sr-only">{t.vendor.responseTime}</dt><dd className="relative ps-7"><Clock className="absolute start-0 top-0.5 h-4 w-4" aria-hidden />{v.responseTime}</dd></div>}
+            <div className=" bg-mist p-5"><dt className="sr-only">{t.vendor.languages}</dt><dd className="relative ps-7"><Globe2 className="absolute start-0 top-0.5 h-4 w-4 text-apricot-deep" aria-hidden />{v.languages.join(" · ")}</dd></div>
+            {v.venue && <div className=" bg-mist p-5"><dt className="sr-only">{t.vendor.capacity}</dt><dd className="relative ps-7"><Users className="absolute start-0 top-0.5 h-4 w-4 text-apricot-deep" aria-hidden />{v.venue.seated} {t.vendor.seated} · {v.venue.standing} {t.vendor.standing}</dd></div>}
           </dl>
 
           <section className="mt-16" aria-labelledby="about"><SectionTitle n="01" id="about">{t.vendor.about}</SectionTitle><p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-2">{v.about}</p>
@@ -104,7 +103,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
               {v.packages.map((p, i) => {
                 const dark = i % 2 === 1;
                 return (
-                  <div key={p.name} className={`lift flex flex-col rounded-[28px] p-7 ${dark ? "bg-navy text-white" : "bg-apricot text-navy"}`}>
+                  <div key={p.name} className={`lift flex flex-col p-7 ${dark ? "bg-navy text-white" : "bg-apricot text-navy"}`}>
                     <h3 className="font-mono text-[0.75rem] uppercase tracking-[0.12em]">{p.name}</h3>
                     <p className="mt-3"><span className="tabular display text-[2.4rem] leading-none">{money(p.price)}</span>{p.unit && <span className={`text-sm ${dark ? "text-white/75" : "text-ink-2"}`}> · {p.unit}</span>}</p>
                     <p className={`mt-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] ${dark ? "text-apricot" : ""}`}>{t.vendor.includes}</p>
@@ -117,7 +116,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
 
           <section className="mt-16" aria-labelledby="policies">
             <SectionTitle n="03" id="policies">{t.vendor.policies}</SectionTitle>
-            <dl className="mt-6 divide-y divide-apricot/50 rounded-[26px] bg-mist px-6">
+            <dl className="mt-6 divide-y divide-apricot/50 bg-mist px-6">
               <div className="grid gap-1 py-4 sm:grid-cols-[200px_1fr]"><dt className="font-semibold">{t.vendor.cancellation}</dt><dd className="text-ink-2">{v.policies.cancellation}</dd></div>
               <div className="grid gap-1 py-4 sm:grid-cols-[200px_1fr]"><dt className="font-semibold">{t.vendor.deposit}</dt><dd className="text-ink-2">{v.policies.deposit}</dd></div>
               {v.policies.travel && <div className="grid gap-1 py-4 sm:grid-cols-[200px_1fr]"><dt className="font-semibold">{t.vendor.travel}</dt><dd className="text-ink-2">{v.policies.travel}</dd></div>}
@@ -133,14 +132,14 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
             </section>
           )}
 
-          <section className="mt-16 rounded-[28px] bg-navy p-8 text-white" aria-labelledby="reviews">
+          <section className="mt-16 bg-navy p-8 text-white" aria-labelledby="reviews">
             <SectionTitle n={v.faqs.length > 0 ? "05" : "04"} id="reviews" dark>{t.vendor.reviews}</SectionTitle>
             <p className="mt-4 font-semibold">{t.common.noReviewsYet}</p>
             <p className="mt-1 text-white/80">{t.vendor.reviewsEmpty} <Link href={L("/trust")} className="text-apricot underline underline-offset-4">{t.trust.readMore}</Link></p>
           </section>
         </div>
 
-        <aside id="enquire" className="h-fit overflow-hidden rounded-[30px] bg-white p-6 shadow-[0_24px_60px_-30px_rgba(7,13,34,0.45)] ring-2 ring-apricot lg:sticky lg:top-24">
+        <aside id="enquire" className="h-fit overflow-hidden bg-white p-6 shadow-[0_24px_60px_-30px_rgba(7,13,34,0.45)] ring-2 ring-apricot lg:sticky lg:top-24">
           <h2 className="display text-2xl">{t.enquiry.title}</h2>
           <p className="mb-6 mt-2 text-sm text-ink-2">{t.enquiry.lead}</p>
           {dbConfigured ? (
