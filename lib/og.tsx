@@ -21,7 +21,7 @@ export async function ogCard({ eyebrow, title, meta }: { eyebrow: string; title:
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#070D22", color: "#FFFFFF", padding: "64px 72px", fontFamily: "Rubik", fontWeight: 500 }}>
-        <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", background: "#4D0C61", borderRadius: 999, padding: "14px 30px" }}>
+        <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", background: "#0e1a3b", borderRadius: 999, padding: "14px 30px" }}>
           <svg width={340} height={50} viewBox={WORDMARK.viewBox}><path d={WORDMARK.d} fill="#F6B72F" stroke="#F6B72F" strokeWidth={LOGO_STROKE} strokeLinejoin="round" /></svg>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>

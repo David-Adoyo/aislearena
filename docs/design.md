@@ -54,12 +54,12 @@ come out drawn and must be checked at full size.
 
 ## Logo (20 Dec 2026)
 
-After the owner's reference: a monoline saffron script "Aisle & Arena" on deep plum `#4D0C61`.
-Outlines are in `components/logo-paths.ts`, generated from Sacramento (SIL Open Font License 1.1) and
-drawn with a matching stroke (`LOGO_STROKE`) for the heavier monoline weight, so no font is loaded.
+After the owner's reference: a monoline saffron script "Aisle & Arena", set on midnight navy `#0E1A3B`
+(the reference's plum was tried site-wide and reverted at the owner's request). Outlines are in
+`components/logo-paths.ts`, generated from Sacramento (SIL Open Font License 1.1) and drawn with a
+matching stroke (`LOGO_STROKE`) for the heavier monoline weight, so no font is loaded.
 
-- Header: saffron wordmark on a plum pill (`LogoBlock`).
-- Footer: large plum wordmark on the saffron footer; plum tile with the script "A" (`MonogramBadge`).
-- Favicon (`app/icon.svg`), home-screen icon (`app/apple-icon.tsx`) and share images (`lib/og.tsx`): plum with the saffron script.
-- Plum is used only for the logo; the site palette stays navy and saffron.
+- Header: saffron wordmark on a navy pill (`LogoBlock`).
+- Footer: large navy wordmark on the saffron footer; navy tile with the script "A" (`MonogramBadge`).
+- Favicon (`app/icon.svg`), home-screen icon (`app/apple-icon.tsx`) and share images (`lib/og.tsx`): navy with the saffron script.
 - Email headers still use the text name; an image logo there is future work.

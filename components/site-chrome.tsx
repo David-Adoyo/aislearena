@@ -155,7 +155,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
             ))}
           </div>
         </div>
-        <Wordmark className="mt-20 h-auto w-full text-plum sm:mt-28" />
+        <Wordmark className="mt-20 h-auto w-full text-navy sm:mt-28" />
         <div className="mt-10 flex flex-col gap-4 border-t border-navy/15 pt-8 text-xs text-navy/75 md:flex-row md:items-center md:justify-between">
           <span>© {new Date().getUTCFullYear()} {site.name}. {t.footer.rights}</span>
           <nav aria-label={t.nav.language} className="flex flex-wrap gap-x-4 gap-y-1">
