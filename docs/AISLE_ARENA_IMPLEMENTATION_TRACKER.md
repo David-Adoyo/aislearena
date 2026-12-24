@@ -3,6 +3,7 @@
 *Updated 24 December 2026.*
 
 ## Completed (recent)
+- Analytics: admin dashboard (marketplace, money, growth; 30 days / 90 days / 12 months / all time; last-12-months charts; sample data excluded unless asked for outside production) and a sales-over-time chart on each event's Tickets tab; figures tested against the ledger
 - Availability calendar: businesses mark days unavailable or on hold (with private notes) and see bookings by date; venue profiles show free, booked, on-hold and unavailable days for the next three months, dates only (migration 0023)
 - Masterplan web addresses: /providers/{category}/{name}, /venues/{town}/{name}, /events/{town}/{name}; old /vendors/ and /event/ addresses redirect permanently (308); wrong category or town in an address redirects to the right one
 - Scanner name search fixed on fresh databases (migration 0022)
@@ -17,7 +18,7 @@
 - Ticket sales from provider accounts with costing and commission reporting
 
 ## In progress
-- Next: analytics dashboard, notification preferences and reminders
+- Next: notification preferences and event reminders
 
 ## Pending
 - Phase 5 ticketing: event-level terms and conditions (group tickets already work via "admits N")

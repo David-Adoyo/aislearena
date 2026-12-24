@@ -31,7 +31,7 @@ This audit follows section 3 of the masterplan prompt. Every status below was ch
 | Venue booking | 🟡 Incomplete | Venues are listings with capacity. Database has `resources` and `resource_blocks` with a no-overlap constraint, but owners have no availability calendar, amenities editor or directions; no venue-specific commission. | High | Venue profile fields + availability calendar (Phase 3). |
 | Ticketing | 🟡 Incomplete | Strong core: inventory holds, no overselling, signed QR codes, single-use scans, offline scanning, reserved seating, transfers, refunds, promo codes, hidden tiers. Missing in the organiser UI: sales opening/closing dates (the database supports them), complimentary tickets, group tickets, per-attendee names at checkout, event-level terms. | High | Phase 5 items. |
 | Payments | 🟡 Incomplete | Provider abstraction, server-side verification before marking paid, double-entry ledger, reconciliation, refunds. M-Pesa Daraja code written but never run against Safaricom; Paystack built and tested only against a simulated Paystack; no live key in Vercel. Card and M-Pesa run in test mode only. | Critical | Add Paystack test key; Daraja sandbox run; then live keys and one real KSh 10 purchase and refund. |
-| Admin dashboard | 🟡 Incomplete | Operations overview, verification, disputes, refunds, payouts, ledger, reconciliation, fees, promotions, audit log, and the new account/organisation/booking/order directory. Missing: analytics dashboards (marketplace, financial, growth), category management, review moderation queue, campaign management. | High | Analytics dashboard (Phase 7). |
+| Admin dashboard | 🟡 Incomplete | Operations overview, verification, disputes, refunds, payouts, ledger, reconciliation, fees, promotions, audit log, and the new account/organisation/booking/order directory. Analytics dashboard added 24 Dec 2026. Missing: category management, review moderation queue, campaign management. | High | Analytics dashboard (Phase 7). |
 | Security | ✅ Working, with follow-ups | RLS on every table; payment and ticket functions restricted to the server; staff two-step verification; staff codes never shown on screen; webhook signatures checked. Follow-ups: secrets rotation before launch, a Default environment variable holds a Supabase password in plain text. | Critical | See security review. |
 | SEO | ✅ Working | Canonicals, hreflang (en/sw), sitemap, structured data, noindex for samples and thin pages, share images. Masterplan URL patterns in place since 24 Dec 2026, old addresses redirect permanently. Gap: English-only guides, help and legal. | Medium | Translate guides, help and legal. |
 
@@ -61,7 +61,7 @@ This audit follows section 3 of the masterplan prompt. Every status below was ch
 
 ### 6. Event-organiser functionality — 🟡 Incomplete
 - Working: event creation, ticket tiers, promo codes, seating plans, orders, attendees, gate staff and scanners, announcements, refunds, recap photos, earnings.
-- Missing in the interface: sales windows per tier, complimentary tickets, group tiers, event terms, per-event analytics (sell-through over time, sources).
+- Missing in the interface: sales windows per tier, complimentary tickets, group tiers, event terms, per-event traffic sources (sales over time added 24 Dec 2026).
 
 ### 7. Search and filtering — 🟡 Incomplete
 - Working: category, town, event type, free text; sponsored placements; thin-page protection.

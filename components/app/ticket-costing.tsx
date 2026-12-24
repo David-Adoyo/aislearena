@@ -71,18 +71,22 @@ export function TicketCosting({ currency, feeBps, vatBps = 0, model: fixedModel,
         </div>
       )}
       <div className="grid gap-px bg-navy/10 sm:grid-cols-2">
-        <dl className="space-y-2 bg-white p-4 text-sm">
+        <div className="space-y-2 bg-white p-4 text-sm">
           <p className="caps text-xs font-bold text-apricot-deep">Per ticket</p>
+          <dl className="space-y-2">
           <Row k="Buyer pays" v={m(p.perTicket.buyerPays)} />
           <Row k="Platform commission" v={`− ${m(p.perTicket.commission)}`} />
           <Row k="You receive" v={m(p.perTicket.sellerGets)} strong />
-        </dl>
-        <dl className="space-y-2 bg-mist p-4 text-sm">
+          </dl>
+        </div>
+        <div className="space-y-2 bg-mist p-4 text-sm">
           <p className="caps text-xs font-bold text-apricot-deep">If {p.quantity.toLocaleString("en")} sell</p>
+          <dl className="space-y-2">
           <Row k="Buyers pay in total" v={m(p.buyersPay)} />
           <Row k="Platform commission" v={`− ${m(p.commission)}`} />
           <Row k="You receive" v={m(p.sellerGets)} strong />
-        </dl>
+          </dl>
+        </div>
       </div>
       <p className="border-t-2 border-navy/10 px-4 py-3 text-xs leading-relaxed text-ink-2">
         {model === "buyer_pays" && "The fee is added at checkout, so you keep your full ticket price."}

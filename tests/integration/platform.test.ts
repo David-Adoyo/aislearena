@@ -618,4 +618,24 @@ describe.skipIf(!enabled)("platform integration", () => {
     });
     expect(state).toBe("booked");
   });
+
+  it("analytics figures agree with the ledger and the orders", async () => {
+    const an = await import("@/lib/server/analytics");
+    const all = await an.platformAnalytics("all", true);
+    const q = (sql: string, params: unknown[] = []) => db.asService((c) => db.one<{ n: string }>(c, sql, params)).then((r) => Number(r?.n ?? 0));
+    expect(all.money.ticketFees).toBe(await q("select coalesce(sum(credit - debit), 0) as n from public.ledger_entries where account = 'platform_revenue:ticket_fees' and currency = 'KES'"));
+    expect(all.money.commission).toBe(await q("select coalesce(sum(credit - debit), 0) as n from public.ledger_entries where account = 'platform_revenue:commission' and currency = 'KES'"));
+    expect(all.money.ticketSales).toBe(await q("select coalesce(sum(total), 0) as n from public.ticket_orders where currency = 'KES' and status in ('paid','fulfilled','partially_refunded') and total > 0"));
+    expect(all.money.ticketSales).toBeGreaterThan(0);
+    expect(all.monthly).toHaveLength(12);
+    expect(all.monthly.reduce((n, m) => n + m.ticketSales, 0)).toBeLessThanOrEqual(all.money.ticketSales);
+    // Without samples, nothing from sample organisations or sample customers is counted.
+    const real = await an.platformAnalytics("all", false);
+    expect(real.marketplace.providers).toBeLessThanOrEqual(all.marketplace.providers);
+    expect(real.money.ticketSales).toBe(await q("select coalesce(sum(total), 0) as n from public.ticket_orders where currency = 'KES' and status in ('paid','fulfilled','partially_refunded') and total > 0 and not is_demo"));
+    // Per-event daily sales add up to the tickets issued for that event's paid sale orders.
+    const days = await an.eventSalesByDay(eventId);
+    expect(days.reduce((n, d) => n + d.tickets, 0)).toBe(await q(
+      "select count(*) as n from public.tickets t join public.ticket_orders o on o.id = t.order_id where o.event_id = $1 and o.source = 'sale' and o.paid_at is not null and o.status in ('paid','fulfilled','partially_refunded')", [eventId]));
+  });
 });

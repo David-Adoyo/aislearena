@@ -13,6 +13,10 @@ import { Card, dateTime, Field, Flash, Input, money, Notice, PortalShell, Sample
 import { AutoRefresh, Submit } from "@/components/app/client";
 import { ButtonLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { BarChart } from "@/components/app/bar-chart";
+import { eventSalesByDay } from "@/lib/server/analytics";
+import { daysBetween, todayIn } from "@/lib/calendar";
+import { eventPath } from "@/lib/urls";
 
 export const metadata = { title: "Manage event" };
 
@@ -48,6 +52,17 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
   const att = tab === "attendance" || tab === "overview" ? await attendance(v.id, e.id) : null;
   const seats = tab === "seating" ? await eventSeats(e.id) : [];
   const photos = tab === "photos" ? await photosFor(v.id, { eventId: e.id }) : tab === "after" ? await photosFor(v.id, { eventId: e.id }, "recap") : [];
+  const salesDays = tab === "tickets" ? await eventSalesByDay(e.id) : [];
+  const salesSeries = (() => {
+    if (salesDays.length === 0) return [];
+    const last = [todayIn(e.timezone), new Date(e.ends_at).toISOString().slice(0, 10)].sort()[0]!;
+    const all = daysBetween(salesDays[0]!.day, last > salesDays[0]!.day ? last : salesDays[0]!.day, 400) ?? salesDays.map((x) => x.day);
+    const shown = all.slice(-120);
+    const by = new Map(salesDays.map((x) => [x.day, x.tickets]));
+    const before = salesDays.filter((x) => x.day < shown[0]!).reduce((n, x) => n + x.tickets, 0);
+    const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { ...o, timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+    return shown.map((day, i) => ({ label: fmt(day, { weekday: "short", day: "numeric", month: "short" }), short: fmt(day, { day: "numeric", month: "short" }), value: (by.get(day) ?? 0) + (i === 0 ? before : 0) }));
+  })();
   const started = new Date(e.starts_at).getTime() <= Date.now();
   const base = `/organiser/${org.slug}/events/${e.id}`;
   const typeCapacity = d.types.reduce((s, t) => s + t.capacity * t.admissions_per_ticket, 0);
@@ -55,7 +70,7 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
   return (
     <PortalShell eyebrow={org.name} title={e.title} nav={organiserNav(org.slug, "")}
       subtitle={<span className="flex flex-wrap items-center gap-2"><Status value={e.status} />{e.sales_paused && live && <Status value="pending" label="sales paused" />} {dateTime(e.starts_at)} · {e.venue_name}<SampleTag show={e.is_demo} /></span>}
-      actions={e.status !== "draft" && e.status !== "in_review" ? <ButtonLink href={`/event/${e.slug}`} variant="secondary" size="sm">View public page</ButtonLink> : undefined}>
+      actions={e.status !== "draft" && e.status !== "in_review" ? <ButtonLink href={eventPath(e)} variant="secondary" size="sm">View public page</ButtonLink> : undefined}>
       <Flash sp={sp} />
       {e.review_note && e.status === "draft" && <div className="mb-4"><Notice tone="warning">Review feedback: {e.review_note}</Notice></div>}
       <nav aria-label="Event sections" className="-mx-1 mb-6 flex gap-1 overflow-x-auto pb-1">
@@ -131,6 +146,13 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
               <TicketCosting className="sm:col-span-4" currency={e.currency} feeBps={pricing.feeBps} vatBps={pricing.vatBps} model={e.fee_model as FeeModel} watch={{ price: "price", quantity: "capacity" }} />
             </Op>
           )}
+        </Card>
+      )}
+
+      {tab === "tickets" && (
+        <Card title="Sales over time" className="mt-6">
+          {salesSeries.length === 0 ? <p className="text-sm text-ink-2">No paid tickets yet. Once sales start, this shows tickets sold to date, day by day (complimentary tickets are not counted).</p>
+            : <BarChart title="Tickets sold to date" data={salesSeries} format="count" cumulative />}
         </Card>
       )}
 
