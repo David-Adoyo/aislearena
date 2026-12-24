@@ -4,7 +4,9 @@ Every hit is placed on the ad's own timeline (ad.html): a photo cut every 1.5 be
 the three reasons from 8.25 s, the 8% offer at 11.25 s and the end card at 13.25 s.
 No samples or third-party music are used, so the track is free to use anywhere.
 
-Usage: python3 music.py out.wav
+Usage: python3 music.py out.wav [pros|organisers|customers]
+Each ad keeps the same timeline and groove; the variant changes the key, and the customers ad uses a
+brighter major progression (I-V-vi-IV) so the three ads sound related but not identical.
 """
 import sys, wave
 import numpy as np
@@ -15,7 +17,9 @@ BEAT = 60 / BPM
 S16 = BEAT / 4
 LEN = 15.75
 N = int(SR * (LEN + 1.0))
-rng = np.random.default_rng(7)
+VARIANT = sys.argv[2] if len(sys.argv) > 2 else "pros"
+TRANSPOSE = {"pros": 0, "organisers": -3, "customers": 2}[VARIANT]
+rng = np.random.default_rng({"pros": 7, "organisers": 11, "customers": 23}[VARIANT])
 
 # ad timeline (seconds)
 CUTS = [i * 0.75 for i in range(7)]
@@ -55,7 +59,7 @@ def hp(x, cutoff):
 
 
 def note(m):
-    return 440.0 * 2 ** ((m - 69) / 12)
+    return 440.0 * 2 ** ((m + TRANSPOSE - 69) / 12)
 
 
 # ---- instruments -------------------------------------------------------------
@@ -143,6 +147,9 @@ def whoosh(g=0.25):
 # A minor: Am7 - Fmaj7 - C - G, one chord per bar (2 s)
 CHORDS = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 60, 64], [55, 59, 62, 67]]
 ROOTS = [45, 41, 48, 43]
+if VARIANT == "customers":  # C - G - Am - F: same notes, a lifted, celebratory major feel
+    CHORDS = [[48, 55, 60, 64], [55, 59, 62, 67], [57, 60, 64, 67], [53, 57, 60, 64]]
+    ROOTS = [48, 43, 45, 41]
 # log-drum rhythm in 16ths across one bar (amapiano-style syncopation)
 LOG_PAT = [0, 3, 6, 10, 11, 14]
 LOG_OFF = [0, 0, 7, 0, 12, 7]

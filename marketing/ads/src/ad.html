@@ -29,7 +29,7 @@ svg.deco{position:absolute;pointer-events:none}
 <!-- Scene A: quick cuts of real professionals -->
 <div id="A" class="scene">
   <div class="photo" id="ph"></div><div class="shade"></div>
-  <div class="topband">CALLING EVENT PROS IN <b>KENYA</b></div>
+  <div class="topband" id="topb">CALLING EVENT PROS IN <b>KENYA</b></div>
   <div class="trade caps" id="trade"></div>
   <div class="tick" id="tick"></div>
 </div>
@@ -45,7 +45,7 @@ svg.deco{position:absolute;pointer-events:none}
   </div>
 </div>
 <!-- Scene C: the three reasons -->
-<div id="C" class="scene center paper" style="background:var(--saf);color:var(--navy)">
+<div id="C_" class="scene center paper" style="background:var(--saf);color:var(--navy)">
   <div style="position:relative;padding:0 7%">
     <span class="line caps" id="c1" style="font-size:calc(var(--W)*.105)">Free to list.</span>
     <span class="line" style="height:calc(var(--W)*.05)"></span>
@@ -67,7 +67,7 @@ svg.deco{position:absolute;pointer-events:none}
   <svg class="deco" id="leafE" viewBox="0 0 200 200" style="width:calc(var(--H)*.18);right:calc(var(--H)*-.04);bottom:calc(var(--H)*-.04);transform:scaleX(-1)"></svg>
   <svg id="wm" style="width:78%;height:auto;color:var(--saf);overflow:visible"></svg>
   <span class="line caps" id="e1" style="font-size:calc(var(--W)*.075);margin-top:.9em">List your business</span>
-  <span class="line" id="e2" style="margin-top:1.1em"><span class="pill">Free to join · Apply in 2 min</span></span>
+  <span class="line" id="e2" style="margin-top:1.1em"><span class="pill" id="pillE">Free to join · Apply in 2 min</span></span>
   <span class="line url" id="e3"></span>
 </div>
 <script>
@@ -85,19 +85,38 @@ const cuts=window.CUTS||[];
 tick.innerHTML=cuts.map(()=>'<i></i>').join('');
 wm.setAttribute('viewBox',window.WM.viewBox);wm.innerHTML=`<path d="${window.WM.d}" fill="none" stroke="currentColor" stroke-width="${window.WM.stroke}" stroke-linecap="round" stroke-linejoin="round"/>`;
 e3.textContent=window.URLTEXT||'';
+// Per-ad copy (render.js sets window.COPY); without it the page is the professionals ad.
+const C=window.COPY;
+if(C){const set=(el,h)=>{if(h!=null)el.innerHTML=h};
+  set(topb,C.top);[b1,b2,b3,b4].forEach((e,k)=>set(e,C.hook[k]));[c1,c2,c3].forEach((e,k)=>set(e,C.reasons[k]));
+  set(d1,C.offer[0]);set(d2,C.offer[1]);set(d3,C.offer[2]);set(e1,C.end[0]);set(pillE,C.end[1]);}
+// the big offer word must fit the frame whatever it says
+// Each copy line stays on one line (breaks only where the copy has <br>) and shrinks to fit the frame;
+// a scene whose lines together are too tall for a square frame shrinks as a whole.
+let fitted=false;
+function fitAll(){if(fitted||!C)return;fitted=true;
+  for(const [els,base,box] of [[[b1,b2,b3,b4],.125,B],[[c1,c2,c3],.105,C_]]){
+    for(const e of els){e.style.display='table';e.style.margin='0 auto';e.style.whiteSpace='nowrap';e.style.fontSize=(W*base)+'px'}
+    box.style.display='flex';
+    let scale=1;for(const e of els){const f=W*.88/e.offsetWidth;if(f<scale)scale=f}
+    for(const e of els)e.style.fontSize=(W*base*scale)+'px';
+    const h=els[0].parentElement.offsetHeight;if(h>H*.86){const k=H*.86/h;for(const e of els)e.style.fontSize=(parseFloat(e.style.fontSize)*k)+'px'}
+    box.style.display='none';
+  }}
+d2.style.display='inline-block';const d2fit=()=>{d2.style.fontSize=(W*.42)+'px';const f=W*.86/d2.scrollWidth;if(f<1)d2.style.fontSize=(W*.42*f)+'px'};
 // Timed to the 120 BPM soundtrack (music.py): a cut every 1.5 beats, scenes on the beat.
 const CUT=.75, A_END=cuts.length*CUT, B_END=A_END+3.0, C_END=B_END+3.0, D_END=C_END+2.0, E_END=D_END+2.5;
 window.DURATION=E_END;
-const show=(id)=>{for(const s of ['A','B','C','D','E'])document.getElementById(s).style.display=s===id?'flex':'none';if(id==='A')A.style.display='block'};
+const show=(id)=>{for(const s of ['A','B','C_','D','E'])document.getElementById(s).style.display=s===id?'flex':'none';if(id==='A')A.style.display='block'};
 const pop=(el,t0,t)=>{const p=back((t-t0)/.35),o=clamp((t-t0)/.15);el.style.opacity=o;el.style.transform=`translateY(${(1-p)*W*.08}px) scale(${.9+.1*p})`};
-window.render=(t)=>{
+window.render=(t)=>{fitAll();
   if(t<A_END){show('A');const i=Math.min(cuts.length-1,Math.floor(t/CUT)),lt=t-i*CUT;const c=cuts[i];
     ph.style.backgroundImage=`url(${c.src})`;ph.style.backgroundPosition=c.pos||'center 30%';ph.style.transform=`scale(${1.12-.1*out(lt/CUT)})`;
     trade.textContent=c.label;trade.style.fontSize=(W*.105)+'px';trade.style.transform='translateX(-50%)';const fit=W*.9/trade.offsetWidth;if(fit<1)trade.style.fontSize=(W*.105*fit)+'px';const p=back(lt/.28);trade.style.transform=`translateX(-50%) scale(${.6+.4*p}) rotate(${(1-p)*-6}deg)`;
     [...tick.children].forEach((e,k)=>e.className=k<=i?'on':'');return}
   if(t<B_END){show('B');const l=t-A_END;[b1,b2,b3,b4].forEach((e,k)=>pop(e,.05+k*.32,l));sunB.style.transform=`rotate(${l*12}deg)`;return}
-  if(t<C_END){show('C');const l=t-B_END;[c1,c2,c3].forEach((e,k)=>pop(e,.05+k*.8,l));return}
-  if(t<D_END){show('D');const l=t-C_END;pop(d1,0,l);const p=back((l-.2)/.45);d2.style.opacity=clamp((l-.2)/.1);d2.style.transform=`scale(${.4+.6*p})`;pop(d3,.55,l);sunD.style.transform=`rotate(${l*20}deg)`;return}
+  if(t<C_END){show('C_');const l=t-B_END;[c1,c2,c3].forEach((e,k)=>pop(e,.05+k*.8,l));return}
+  if(t<D_END){show('D');d2fit();const l=t-C_END;pop(d1,0,l);const p=back((l-.2)/.45);d2.style.opacity=clamp((l-.2)/.1);d2.style.transform=`scale(${.4+.6*p})`;pop(d3,.55,l);sunD.style.transform=`rotate(${l*20}deg)`;return}
   show('E');const l=t-D_END;wm.style.opacity=clamp(l/.3);wm.style.transform=`scale(${.92+.08*out(l/.5)})`;[e1,e2,e3].forEach((e,k)=>pop(e,.25+k*.22,l));sunE.style.transform=`rotate(${l*15}deg)`;
 };
 </script>
