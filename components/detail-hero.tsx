@@ -29,12 +29,15 @@ export function DetailHero({
     <section className={cn("relative", className)}>
       <div className="relative flex min-h-[460px] flex-col justify-end overflow-hidden bg-navy sm:min-h-[540px] lg:min-h-[620px]">
         {media}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,34,0.35)_0%,transparent_30%,rgba(7,13,34,0.9)_75%)]" aria-hidden />
+        {/* Phones and tablets: text spans the width, so fade from the bottom. Large screens: fade only
+            behind the text column, so the rest of the photograph stays clear. */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,34,0.35)_0%,transparent_30%,rgba(7,13,34,0.9)_75%)] lg:hidden" aria-hidden />
+        <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(7,13,34,0.9)_0%,rgba(7,13,34,0.78)_34%,rgba(7,13,34,0.3)_56%,transparent_72%)] lg:block" aria-hidden />
         {stub && <div className="absolute start-5 top-5 sm:start-8 sm:top-8">{stub}</div>}
         <div className={cn("relative p-6 sm:p-10 lg:p-14", stub ? "pt-48 sm:pt-52" : "pt-40")}>
           {eyebrow && <div className="flex flex-wrap items-center gap-2">{eyebrow}</div>}
-          <h1 className="display caps mt-4 max-w-4xl text-[2rem] leading-[1.02] text-white min-[400px]:text-[2.6rem] sm:text-[4rem] lg:text-[5rem]">{title}</h1>
-          {summary && <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{summary}</p>}
+          <h1 className="display caps mt-4 max-w-4xl text-[2rem] lg:max-w-[46%] leading-[1.02] text-white min-[400px]:text-[2.6rem] sm:text-[4rem] lg:text-[5rem]">{title}</h1>
+          {summary && <p className="mt-4 max-w-2xl text-base lg:max-w-[40%] leading-relaxed text-white/85 sm:text-lg">{summary}</p>}
           {children}
         </div>
       </div>

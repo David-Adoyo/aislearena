@@ -1,6 +1,7 @@
 /**
- * Photography registry. Every file is a generated photorealistic editorial image
- * (Figma AI) — not a photo of any real business, person or event.
+ * Photography registry. Files are generated photorealistic editorial images (Figma AI) or
+ * licensed stock photographs (credited beside their slot) — never a photo of a listed
+ * business, and never shown as if it were one.
  *
  * One photo, one place: each file is assigned to exactly one slot, and a slot is
  * either a page section ("home.hero") or one thing the site shows (an occasion, a
@@ -75,7 +76,8 @@ export const slotPhotos: Record<string, Photo> = {
   "category.event-photographers": p("c-event-photographers", "An event photographer checking a shot on her camera at an evening party"),
   "category.wedding-photographers": p("c-wedding-photographers", "A wedding photographer smiling with his camera in a garden of bougainvillea"),
   "category.videographers": p("c-videographers", "A videographer filming a wedding reception with a camera on a gimbal"),
-  "category.caterers": p("c-caterers", "A caterer in a chef's jacket serving grilled meat and pilau at an outdoor buffet"),
+  // Pexels photo 25809277 (Pexels licence, free for commercial use): a real photograph, not generated.
+  "category.caterers": p("c-caterers-banquet", "A waiter carrying plated dishes through a busy banquet hall full of seated guests"),
   "category.wedding-caterers": p("c-wedding-caterers", "A waitress carrying canapés and champagne at a wedding reception"),
 };
 

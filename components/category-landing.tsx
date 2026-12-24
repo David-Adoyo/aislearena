@@ -42,7 +42,7 @@ export async function CategoryLanding({ category, city, locale, t, indexable }: 
         title={city ? <>{name} <span className="script text-apricot">{en ? "in " : "· "}{city.name}</span></> : name}
         summary={group.description[locale]}
       >
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75" lang="en">{category.intro}{city ? ` ${city.blurb}` : ""}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75 lg:max-w-[40%]" lang="en">{category.intro}{city ? ` ${city.blurb}` : ""}</p>
         {city && country && (
           <p className="mt-4 flex flex-wrap gap-2 text-sm">
             <span className="rounded-full bg-white/15 px-3 py-1 text-white ring-1 ring-white/25 backdrop-blur-md">{t.locations.currency}: <strong>{country.currency}</strong></span>
