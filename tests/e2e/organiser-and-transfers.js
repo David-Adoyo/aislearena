@@ -1,5 +1,14 @@
 const { chromium } = require("playwright");
 const B = process.env.E2E_BASE_URL ?? "http://localhost:3100";
+
+// The event page shows either the catalogue ticket panel (+/- steppers) or, before the catalogue
+// refreshes, the plain database page (number inputs). Support both.
+async function pickTickets(page, name, n) {
+  const input = page.locator(`input[aria-label="Quantity of ${name}"]`);
+  if (await input.count()) { await input.fill(String(n)); await page.click('button:has-text("Continue")'); return; }
+  for (let i = 0; i < n; i++) await page.click(`button[aria-label="Increase: ${name}"]`);
+  await page.locator('aside button[type="button"]:not([aria-label])').last().click();
+}
 const shots = (process.env.E2E_SHOTS ?? "e2e-shots") + "/"; require("fs").mkdirSync(shots, { recursive: true });
 const errors = [];
 async function newUser(browser, email, vp = { width: 1280, height: 900 }) {
@@ -69,9 +78,7 @@ const flash = async (p) => (await p.locator('[role="status"], [role="alert"]:not
   const r = await cust.goto(`${B}/event/rooftop-jazz-evening-2027-04-10`);
   step("public event page: " + r.status() + " " + (await cust.locator("h1").textContent()));
   await cust.screenshot({ path: shots + "12-db-event.png", fullPage: true });
-  const ga = cust.locator('input[aria-label="Quantity of General admission"]');
-  await ga.fill("2");
-  await cust.click('button:has-text("Continue")');
+  await pickTickets(cust, "General admission", 2);
   await cust.waitForURL(/\/checkout\//);
   await cust.check('input[name="terms"]');
   await cust.click('button:has-text("Reserve tickets")');
@@ -84,8 +91,7 @@ const flash = async (p) => (await p.locator('[role="status"], [role="alert"]:not
   await cust.waitForSelector("text=You're going!");
   step("card sandbox paid; summary: " + (await cust.locator("aside dl").textContent()));
   await cust.goto(`${B}/event/rooftop-jazz-evening-2027-04-10`);
-  await cust.locator('input[aria-label="Quantity of Free student pass"]').fill("1");
-  await cust.click('button:has-text("Continue")');
+  await pickTickets(cust, "Free student pass", 1);
   await cust.waitForURL(/\/checkout\//);
   await cust.check('input[name="terms"]');
   await cust.click('button:has-text("Reserve tickets")');

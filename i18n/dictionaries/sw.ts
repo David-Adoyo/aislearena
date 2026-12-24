@@ -177,6 +177,8 @@ export const sw: Dictionary = {
     terms: "Masharti", privacy: "Faragha", cookies: "Vidakuzi", refunds: "Sera ya kurejesha pesa", inspiration: "Mawazo",
   },
   event: {
+    notOnSaleYet: "Bado haijaanza kuuzwa",
+    salesClosed: "Mauzo yamefungwa",
     fromTheEvent: "Matukio ya siku hiyo", fromTheEventNote: "Picha zilizoshirikiwa na mwandaaji baada ya tukio.",
     when: "Lini", where: "Wapi", organiser: "Mwandaaji", about: "Kuhusu tukio hili", programme: "Ratiba", tickets: "Tiketi",
     selectTickets: "Chagua tiketi", maxPerOrder: "Zisizozidi {n} kwa oda", total: "Jumla", subtotal: "Bei ya tiketi", fees: "Ada za huduma",

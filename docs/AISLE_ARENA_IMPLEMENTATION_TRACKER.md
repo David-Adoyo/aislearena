@@ -3,6 +3,7 @@
 *Updated 24 December 2026.*
 
 ## Completed (recent)
+- Phase 5 ticketing: sales open/close times per ticket type (fixes D2), complimentary tickets (team only, no fees, within capacity, excluded from sales figures), a name on each ticket at checkout
 - Phase 3 discovery: real reviews and ratings on profiles (fixes D1), Verified badge (business documents checked), budget/rating/verified filters and sorting, saved favourites (`/account/saved`), recently viewed (on-device only)
 - Technical audit and masterplan documents
 - Site email through Resend (aislearena.co.ke verified; test code delivered)
@@ -12,10 +13,10 @@
 - Ticket sales from provider accounts with costing and commission reporting
 
 ## In progress
-- Phase 5 ticketing: sales windows, complimentary tickets, attendee names
+- Next: masterplan URL structure (needs approval), venue availability calendar, analytics dashboard
 
 ## Pending
-- Phase 5 ticketing: sales windows in the organiser UI, complimentary and group tiers, attendee names, event terms
+- Phase 5 ticketing: event-level terms and conditions (group tickets already work via "admits N")
 - Masterplan URL structure with redirects
 - Venue amenities, directions and availability calendar
 - Venue commission as its own fee kind
@@ -39,7 +40,6 @@
 ## Outstanding defects
 | # | Defect | Severity |
 |---|---|---|
-| D2 | Ticket sales windows can't be set in the organiser UI | Medium |
 | D4 | Clean-up job runs daily, not every 5 minutes | Low |
 
 ## Decisions requiring approval

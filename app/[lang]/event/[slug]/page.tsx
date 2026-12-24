@@ -69,7 +69,8 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
   const type = getEventType(e.type);
   const tickets = e.ticketTypes.map((tt) => {
     const b = ticketPrice({ amount: tt.price, currency: e.currency }, e.feeModel);
-    return { id: tt.id, name: tt.name, description: tt.description, face: b.face, fee: b.fee, allIn: b.allIn, maxPerOrder: tt.maxPerOrder, state: availability(tt) };
+    return { id: tt.id, name: tt.name, description: tt.description, face: b.face, fee: b.fee, allIn: b.allIn, maxPerOrder: tt.maxPerOrder,
+      state: tt.salesStart && Date.parse(tt.salesStart) > Date.now() ? ("not_yet" as const) : tt.salesEnd && Date.parse(tt.salesEnd) < Date.now() ? ("closed" as const) : availability(tt) };
   });
   const more = (await listEvents({ organiser: e.organiser, demo: e.isDemo ? "include" : "exclude" })).filter((x) => x.slug !== e.slug).slice(0, 3);
   const crumbs = [

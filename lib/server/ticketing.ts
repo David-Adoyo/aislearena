@@ -43,7 +43,14 @@ export async function ticketFeeBps(c: PoolClient, orgId: string, category: strin
   return resolveFeeRule(rules, { kind: "ticket_fee", organisationId: orgId, category, currency })?.pctBps ?? 600;
 }
 
-export async function createOrder(p: { uid: string | null; eventId: string; lines: { ticket_type_id: string; quantity: number }[]; email: string; name: string; phone?: string; promo?: string; seats?: string[] }) {
+/** One name per line, trimmed, at most 80 characters each and 200 names; blank lines keep their place. */
+export function cleanAttendeeNames(raw: string[]): string[] {
+  const names = raw.slice(0, 200).map((n) => n.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 80));
+  while (names.length && !names[names.length - 1]) names.pop();
+  return names;
+}
+
+export async function createOrder(p: { uid: string | null; eventId: string; lines: { ticket_type_id: string; quantity: number }[]; email: string; name: string; phone?: string; promo?: string; seats?: string[]; attendees?: string[] }) {
   try {
     const orderId = await asService(async (c) => {
       const e = await one<{ organisation_id: string; type: string; currency: string }>(c, "select organisation_id, type, currency from public.public_events where id = $1", [p.eventId]);
@@ -52,6 +59,8 @@ export async function createOrder(p: { uid: string | null; eventId: string; line
       const r = await one<{ id: string }>(c, "select public.create_ticket_order($1, $2::jsonb, $3, $4, $5, $6, $7) as id",
         [p.eventId, JSON.stringify(p.lines), p.email, p.name, p.phone ?? null, bps, p.promo ?? null]);
       if (p.seats?.length) await c.query("select public.hold_order_seats($1, $2::uuid[])", [r!.id, p.seats]);
+      const names = cleanAttendeeNames(p.attendees ?? []);
+      if (names.length) await c.query("update public.ticket_orders set attendee_names = $2 where id = $1", [r!.id, names]);
       return r!.id;
     }, p.uid);
     return { ok: true as const, orderId };

@@ -14,12 +14,12 @@ export type PanelTicket = {
   fee: number;
   allIn: number;
   maxPerOrder: number;
-  state: "on_sale" | "few_left" | "sold_out";
+  state: "on_sale" | "few_left" | "sold_out" | "not_yet" | "closed";
 };
 
 type Labels = {
   tickets: string; selectTickets: string; maxPerOrder: string; total: string; subtotal: string; fees: string;
-  checkout: string; selectAtLeastOne: string; feesIncluded: string; soldOut: string; fewLeft: string; free: string;
+  checkout: string; selectAtLeastOne: string; feesIncluded: string; soldOut: string; fewLeft: string; free: string; notOnSaleYet: string; salesClosed: string;
   decrease: string; increase: string; inclFees: string;
 };
 
@@ -55,7 +55,7 @@ export function TicketPanel({ tickets, currency, intlLocale, checkoutHref, label
       <ul className="mt-5 divide-y divide-sand">
         {tickets.map((t) => {
           const q = qty[t.id] ?? 0;
-          const out = t.state === "sold_out" || disabled;
+          const out = t.state === "sold_out" || t.state === "not_yet" || t.state === "closed" || disabled;
           return (
             <li key={t.id} className={cn("flex items-center gap-4 py-4", out && "[&_p]:text-ink-2")}>
               <div className="min-w-0 flex-1">
@@ -67,8 +67,8 @@ export function TicketPanel({ tickets, currency, intlLocale, checkoutHref, label
                   {t.state === "few_left" && <span className="ms-2 text-xs font-semibold uppercase tracking-wide text-terracotta">{labels.fewLeft}</span>}
                 </p>
               </div>
-              {t.state === "sold_out" ? (
-                <span className="text-sm font-semibold text-ink-3">{labels.soldOut}</span>
+              {t.state === "sold_out" || t.state === "not_yet" || t.state === "closed" ? (
+                <span className="text-end text-sm font-semibold text-ink-3">{t.state === "sold_out" ? labels.soldOut : t.state === "not_yet" ? labels.notOnSaleYet : labels.salesClosed}</span>
               ) : (
                 <div className="flex items-center gap-2" role="group" aria-label={t.name}>
                   <button type="button" onClick={() => change(t, -1)} disabled={out || q === 0} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sand hover:border-charcoal disabled:opacity-40" aria-label={`${labels.decrease}: ${t.name}`}>

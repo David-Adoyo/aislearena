@@ -36,7 +36,7 @@ export async function createOrderAction(form: FormData) {
   if (!lines.length) back(path, "error", "Choose at least one ticket.");
   const uid = await currentUserId();
   const seats = form.getAll("seat").map(String).filter(isUuid).slice(0, 100);
-  const r = await createOrder({ uid, eventId: ev.event.id, lines, email, name, phone: phone || undefined, promo: str(form, "promo").toUpperCase() || undefined, seats });
+  const r = await createOrder({ uid, eventId: ev.event.id, lines, email, name, phone: phone || undefined, promo: str(form, "promo").toUpperCase() || undefined, seats, attendees: String(form.get("attendees") ?? "").split(/\r?\n/) });
   if (!r.ok) back(path, "error", r.message);
   const jar = await cookies();
   jar.set("aa_last_order", r.orderId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 7, path: "/" });

@@ -44,10 +44,13 @@ export function DbEventPage({ e, types, sp, home }: { e: DbEvent; types: DbTicke
                 <input type="hidden" name="event" value={e.slug} />
                 {visible.map((t) => {
                   const left = t.capacity - t.sold - t.held;
+                  const now = Date.now();
+                  const notYet = t.sales_start && t.sales_start.getTime() > now;
+                  const closed = t.sales_end && t.sales_end.getTime() < now;
                   return (
                     <label key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
                       <span><span className="font-bold">{t.name}</span><br /><span className="text-sm text-ink-2">{t.price === 0 ? "Free" : money(t.price, e.currency)}{e.fee_model === "buyer_pays" && t.price > 0 ? " + fee" : ""}</span></span>
-                      {left <= 0 ? <span className="text-sm font-bold text-ink-3">Sold out</span> : <input type="number" name={`q_${t.id}`} min={0} max={Math.min(t.max_per_order, left)} defaultValue={0} aria-label={`Quantity of ${t.name}`} className="w-16 rounded-lg border-2 border-navy/15 px-2 py-1.5" />}
+                      {notYet ? <span className="text-end text-sm font-bold text-ink-3">On sale {dateTime(t.sales_start, e.timezone)}</span> : closed ? <span className="text-sm font-bold text-ink-3">Sales closed</span> : left <= 0 ? <span className="text-sm font-bold text-ink-3">Sold out</span> : <input type="number" name={`q_${t.id}`} min={0} max={Math.min(t.max_per_order, left)} defaultValue={0} aria-label={`Quantity of ${t.name}`} className="w-16 rounded-lg border-2 border-navy/15 px-2 py-1.5" />}
                     </label>
                   );
                 })}

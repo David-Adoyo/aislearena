@@ -251,6 +251,8 @@ export const en = {
     inspiration: "Inspiration",
   },
   event: {
+    notOnSaleYet: "Not on sale yet",
+    salesClosed: "Sales closed",
     fromTheEvent: "From the event",
     fromTheEventNote: "Photos shared by the organiser after the event.",
     when: "When",

@@ -20,6 +20,12 @@ export function DbCheckout({ event, lines, sel, sp, viewer, seats = [] }: {
           <Field label="Email" hint="Tickets are sent here"><Input type="email" name="email" required autoComplete="email" defaultValue={viewer?.email} /></Field>
           <Field label="Phone (optional)"><Input type="tel" name="phone" autoComplete="tel" /></Field>
           <Field label="Promo code"><Input name="promo" maxLength={30} className="uppercase" /></Field>
+          {lines.reduce((n, l) => n + l.quantity * l.type.admissions_per_ticket, 0) > 1 && (
+            <Field label="Names on each ticket (optional)" hint="One name per line, in order. Leave blank to use your name on every ticket." className="sm:col-span-2">
+              <textarea name="attendees" rows={Math.min(6, lines.reduce((n, l) => n + l.quantity * l.type.admissions_per_ticket, 0))} maxLength={8000}
+                className="w-full rounded-2xl border border-sand bg-white px-4 py-3 text-sm focus:outline-2 focus:outline-navy" />
+            </Field>
+          )}
           {lines.filter((l) => l.type.seated).map((l) => {
             const mine = seats.filter((x) => x.ticket_type_id === l.type.id);
             const rows = Object.entries(Object.groupBy(mine, (x) => `${x.section} · Row ${x.row_label}`));

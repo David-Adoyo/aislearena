@@ -529,4 +529,53 @@ describe.skipIf(!enabled)("platform integration", () => {
       await db.asService((c) => c.query("delete from public.reviews where ticket_order_id = $1 and author_id = $2", [row.order_id, U.customer]));
     }
   });
+
+  it("complimentary tickets: team only, free, named, within capacity, and kept out of sales figures", async () => {
+    const orgId = id("org:sample-nairobi-sound-society");
+    const ev = (await db.asService((c) => db.one<{ id: string }>(c, `insert into public.public_events (organisation_id, slug, title, type, city, country_code, venue_name, timezone, starts_at, ends_at, currency, capacity, status, is_demo)
+      values ($1, 'test-comps', 'Comps (Test)', 'music', 'nairobi', 'KE', 'Test Hall', 'Africa/Nairobi', now() + interval '5 days', now() + interval '5 days 3 hours', 'KES', 3, 'published', true) returning id`, [orgId])))!.id;
+    const vip = (await db.asService((c) => db.one<{ id: string }>(c, "insert into public.ticket_types (event_id, name, price, currency, capacity, visibility, sales_end) values ($1, 'VIP', 900000, 'KES', 10, 'hidden', now() - interval '1 day') returning id", [ev])))!.id;
+    // A customer cannot issue them.
+    const denied = await org.issueComplimentary(U.customer, vip, { name: "Gate Crasher", email: "crash@example.test", quantity: 1 });
+    expect(denied.ok).toBe(false);
+    // The organiser can, from a hidden tier whose sales have closed.
+    const ok = await org.issueComplimentary(U.organiser, vip, { name: "Press Guest", email: "customer@demo.aisleandarena.test", quantity: 2 });
+    expect(ok.ok).toBe(true);
+    const o = await db.asService((c) => db.one<{ total: number; fee_total: number; source: string; status: string; buyer_id: string | null; issued_by: string }>(c,
+      "select total::int, fee_total::int, source, status::text, buyer_id, issued_by from public.ticket_orders where event_id = $1", [ev]));
+    expect(o).toMatchObject({ total: 0, fee_total: 0, source: "complimentary", status: "fulfilled", buyer_id: U.customer, issued_by: U.organiser });
+    const names = await db.asService((c) => db.many<{ holder_name: string }>(c, "select holder_name from public.tickets where event_id = $1", [ev]));
+    expect(names.map((n) => n.holder_name)).toEqual(["Press Guest", "Press Guest"]);
+    // Venue capacity (3) still applies: 2 issued, 2 more must fail.
+    expect((await org.issueComplimentary(U.organiser, vip, { name: "One More", email: "more@example.test", quantity: 2 })).ok).toBe(false);
+    expect((await org.issueComplimentary(U.organiser, vip, { name: "X", email: "bad", quantity: 1 })).ok).toBe(false);
+    const d = await org.eventForOrganiser(U.organiser, ev);
+    expect(d!.sales.orders).toBe(0);
+    expect(d!.orders.filter((x) => x.source === "complimentary")).toHaveLength(1);
+  });
+
+  it("attendee names go on each ticket in order; blanks fall back to the buyer", async () => {
+    expect(ticketing.cleanAttendeeNames(["  Amina ", "", "Otieno\u0007", "", ""])).toEqual(["Amina", "", "Otieno"]);
+    await db.asService((c) => c.query("update public.ticket_types set sales_end = null, sales_start = null where id = $1", [typeId]));
+    const r = await ticketing.createOrder({ uid: null, eventId, lines: [{ ticket_type_id: typeId, quantity: 3 }], email: "group@example.test", name: "Group Lead", attendees: ["Amina", "", "Otieno"] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    await db.asService((c) => c.query("select public.fulfil_ticket_order($1)", [r.orderId]));
+    const t = await db.asService((c) => db.many<{ holder_name: string }>(c, "select holder_name from public.tickets where order_id = $1 order by admission_index", [r.orderId]));
+    expect(t.map((x) => x.holder_name)).toEqual(["Amina", "Group Lead", "Otieno"]);
+  });
+
+  it("sales windows: a tier can't be bought before it opens or after it closes", async () => {
+    const early = (await db.asService((c) => db.one<{ id: string }>(c, "insert into public.ticket_types (event_id, name, price, currency, capacity, sales_start) values ($1, 'Later', 100000, 'KES', 10, now() + interval '1 day') returning id", [eventId])))!.id;
+    const late = (await db.asService((c) => db.one<{ id: string }>(c, "insert into public.ticket_types (event_id, name, price, currency, capacity, sales_end) values ($1, 'Early bird', 100000, 'KES', 10, now() - interval '1 minute') returning id", [eventId])))!.id;
+    for (const tt of [early, late]) {
+      const r = await ticketing.createOrder({ uid: null, eventId, lines: [{ ticket_type_id: tt, quantity: 1 }], email: "w@example.test", name: "Window" });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.message).toMatch(/not on sale/);
+    }
+    const moved = await org.setTicketSalesWindow(U.organiser, early, eventId, null, null);
+    expect(moved.ok).toBe(true);
+    expect((await ticketing.createOrder({ uid: null, eventId, lines: [{ ticket_type_id: early, quantity: 1 }], email: "w@example.test", name: "Window" })).ok).toBe(true);
+    expect((await org.setTicketSalesWindow(U.customer, late, eventId, null, null)).ok).toBe(false);
+  });
 });

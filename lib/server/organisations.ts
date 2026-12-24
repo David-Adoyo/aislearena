@@ -81,27 +81,40 @@ export function createEvent(uid: string, orgId: string, p: { slug: string; title
 export async function eventForOrganiser(uid: string, eventId: string) {
   if (!/^[0-9a-f-]{36}$/.test(eventId)) return null;
   return asUser(uid, async (c) => {
-    const e = await one<{ id: string; slug: string; title: string; status: string; starts_at: Date; ends_at: Date; capacity: number; sold: number; held: number; currency: string; fee_model: string; organisation_id: string; is_demo: boolean; sales_paused: boolean; review_note: string | null; allow_reentry: boolean; venue_name: string; city: string }>(c,
-      "select id, slug, title, status::text, starts_at, ends_at, capacity, sold, held, currency, fee_model::text, organisation_id, is_demo, sales_paused, review_note, allow_reentry, venue_name, city from public.public_events where id = $1 and public.is_org_member(organisation_id)", [eventId]);
+    const e = await one<{ id: string; slug: string; title: string; status: string; starts_at: Date; ends_at: Date; capacity: number; sold: number; held: number; currency: string; fee_model: string; organisation_id: string; is_demo: boolean; sales_paused: boolean; review_note: string | null; allow_reentry: boolean; venue_name: string; city: string; timezone: string }>(c,
+      "select id, slug, title, status::text, starts_at, ends_at, capacity, sold, held, currency, fee_model::text, organisation_id, is_demo, sales_paused, review_note, allow_reentry, venue_name, city, timezone from public.public_events where id = $1 and public.is_org_member(organisation_id)", [eventId]);
     if (!e) return null;
     const [types, gates, staff, promos, announcements, orders, devices] = await Promise.all([
-      many<{ id: string; name: string; price: number; capacity: number; sold: number; held: number; max_per_order: number; visibility: string; admissions_per_ticket: number; seats: number }>(c, "select id, name, price, capacity, sold, held, max_per_order, visibility, admissions_per_ticket, (select count(*)::int from public.seats s where s.ticket_type_id = tt.id) as seats from public.ticket_types tt where event_id = $1 order by position, price", [eventId]),
+      many<{ id: string; name: string; price: number; capacity: number; sold: number; held: number; max_per_order: number; visibility: string; admissions_per_ticket: number; seats: number; sales_start: Date | null; sales_end: Date | null }>(c, "select id, name, price, capacity, sold, held, max_per_order, visibility, admissions_per_ticket, sales_start, sales_end, (select count(*)::int from public.seats s where s.ticket_type_id = tt.id) as seats from public.ticket_types tt where event_id = $1 order by position, price", [eventId]),
       many<{ id: string; name: string }>(c, "select id, name from public.gates where event_id = $1 order by name", [eventId]),
       many<{ user_id: string; email: string; gate: string | null }>(c, "select s.user_id, p.email, g.name as gate from public.gate_staff s join public.profiles p on p.id = s.user_id left join public.gates g on g.id = s.gate_id where s.event_id = $1", [eventId]).catch(() => []),
       many<{ id: string; code: string; kind: string; value: number; used: number; max_uses: number | null }>(c, "select id, code, kind, value, used, max_uses from public.promo_codes where event_id = $1", [eventId]),
       many<{ id: string; title: string; body: string; recipients: number; created_at: Date }>(c, "select id, title, body, recipients, created_at from public.event_announcements where event_id = $1 order by created_at desc", [eventId]),
-      many<{ id: string; reference: string; buyer_name: string; buyer_email: string; total: number; status: string; created_at: Date; tickets: number }>(c,
-        "select o.id, o.reference, o.buyer_name, o.buyer_email, o.total, o.status::text, o.created_at, (select count(*)::int from public.tickets t where t.order_id = o.id) as tickets from public.ticket_orders o where o.event_id = $1 and o.status in ('fulfilled', 'paid', 'refunded', 'partially_refunded') order by o.created_at desc limit 200", [eventId]),
+      many<{ id: string; reference: string; buyer_name: string; buyer_email: string; total: number; status: string; created_at: Date; source: string; tickets: number }>(c,
+        "select o.id, o.reference, o.buyer_name, o.buyer_email, o.total, o.status::text, o.created_at, o.source, (select count(*)::int from public.tickets t where t.order_id = o.id) as tickets from public.ticket_orders o where o.event_id = $1 and o.status in ('fulfilled', 'paid', 'refunded', 'partially_refunded') order by o.created_at desc limit 200", [eventId]),
       many<{ id: string; label: string; pairing_code: string; paired_at: Date | null }>(c, "select id, label, pairing_code, paired_at from public.scanner_devices where event_id = $1 and revoked_at is null", [eventId]),
     ]);
-    const sales = await one<{ gross: number; fees: number; orders: number }>(c, "select coalesce(sum(total), 0)::bigint as gross, coalesce(sum(fee_total), 0)::bigint as fees, count(*)::int as orders from public.ticket_orders where event_id = $1 and status = 'fulfilled'", [eventId]);
+    const sales = await one<{ gross: number; fees: number; orders: number }>(c, "select coalesce(sum(total), 0)::bigint as gross, coalesce(sum(fee_total), 0)::bigint as fees, count(*)::int as orders from public.ticket_orders where event_id = $1 and status = 'fulfilled' and source = 'sale'", [eventId]);
     return { event: e, types, gates, staff, promos, announcements, orders, devices, sales: sales! };
   });
 }
 
-export function addTicketType(uid: string, eventId: string, p: { name: string; description: string; price: number; currency: string; capacity: number; maxPerOrder: number; admissions: number; visibility: string }) {
-  return attempt(() => asUser(uid, (c) => c.query(`insert into public.ticket_types (event_id, name, description, price, currency, capacity, max_per_order, admissions_per_ticket, visibility, position)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, (select count(*) from public.ticket_types where event_id = $1))`, [eventId, p.name, p.description, p.price, p.currency, p.capacity, p.maxPerOrder, p.admissions, p.visibility]).then(() => undefined)));
+export function addTicketType(uid: string, eventId: string, p: { name: string; description: string; price: number; currency: string; capacity: number; maxPerOrder: number; admissions: number; visibility: string; salesStart?: Date | null; salesEnd?: Date | null }) {
+  return attempt(() => asUser(uid, (c) => c.query(`insert into public.ticket_types (event_id, name, description, price, currency, capacity, max_per_order, admissions_per_ticket, visibility, sales_start, sales_end, position)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, (select count(*) from public.ticket_types where event_id = $1))`, [eventId, p.name, p.description, p.price, p.currency, p.capacity, p.maxPerOrder, p.admissions, p.visibility, p.salesStart ?? null, p.salesEnd ?? null]).then(() => undefined)));
+}
+
+/** Change when a ticket type goes on and off sale. Row-level security limits this to the event's team. */
+export function setTicketSalesWindow(uid: string, typeId: string, eventId: string, start: Date | null, end: Date | null) {
+  return attempt(() => asUser(uid, async (c) => {
+    const r = await c.query("update public.ticket_types set sales_start = $3, sales_end = $4 where id = $1 and event_id = $2", [typeId, eventId, start, end]);
+    if (!r.rowCount) throw new Error("Ticket type not found.");
+  }));
+}
+
+/** Complimentary tickets: free, no fees, issued straight to a guest. */
+export function issueComplimentary(uid: string, typeId: string, p: { name: string; email: string; quantity: number }) {
+  return attempt(() => asUser(uid, async (c) => (await one<{ id: string }>(c, "select public.issue_complimentary_tickets($1, $2, $3, $4) as id", [typeId, p.name, p.email, p.quantity]))!.id));
 }
 
 export function addSeatBlock(uid: string, typeId: string, b: { section: string; rows: number; perRow: number; accessibleRows: string[] }) {
@@ -264,7 +277,7 @@ export async function ticketSalesByEvent(uid: string, orgId: string): Promise<Ev
     const orders = await many<{ event_id: string; face_total: number; fee_total: number; discount_total: number; total: number; model: string | null; fee_bps: number | null }>(c,
       `select event_id, face_total::float8 as face_total, fee_total::float8 as fee_total, discount_total::float8 as discount_total, total::float8 as total,
               fee_rule->>'model' as model, (fee_rule->>'fee_bps')::int as fee_bps
-         from public.ticket_orders where event_id = any($1::uuid[]) and status in ('fulfilled', 'partially_refunded')`, [events.map((e) => e.id)]);
+         from public.ticket_orders where event_id = any($1::uuid[]) and status in ('fulfilled', 'partially_refunded') and source = 'sale'`, [events.map((e) => e.id)]);
     return events.map((e) => {
       const mine = orders.filter((o) => o.event_id === e.id);
       let commission = 0, sellerGets = 0, buyersPaid = 0;

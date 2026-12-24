@@ -44,6 +44,7 @@ export type TicketType = {
   capacity: number;
   sold: number;
   maxPerOrder: number;
+  salesStart?: string;
   salesEnd?: string;
 };
 

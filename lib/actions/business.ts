@@ -158,6 +158,15 @@ export async function createEventAction(form: FormData) {
 }
 
 /** "2026-03-14T19:00" in an IANA zone → UTC Date. */
+/** Optional "on sale from / until" fields, entered in the event's local time. */
+function salesWindow(form: FormData, tz: string): { start: Date | null; end: Date | null } | { error: string } {
+  const s = str(form, "sales_start"), en = str(form, "sales_end");
+  const start = s ? zonedToUtc(s, tz) : null, end = en ? zonedToUtc(en, tz) : null;
+  if ((start && Number.isNaN(start.getTime())) || (end && Number.isNaN(end.getTime()))) return { error: "Enter valid sales dates." };
+  if (start && end && !(end > start)) return { error: "Sales must close after they open." };
+  return { start, end };
+}
+
 function zonedToUtc(local: string, tz: string) {
   const guess = new Date(local + "Z");
   if (Number.isNaN(guess.getTime())) return new Date(NaN);
@@ -181,8 +190,21 @@ export async function eventAction(form: FormData) {
     const price = minor(form, "price", currencyExponent(e.event.currency));
     const capacity = num(form, "capacity") ?? 0;
     if (price === null || Number.isNaN(price) || price < 0 || capacity < 1) back(path, "error", "Enter a price (0 for free) and capacity.");
-    r = await O.addTicketType(v.id, eventId, { name: str(form, "name"), description: str(form, "description"), price, currency: e.event.currency, capacity, maxPerOrder: Math.max(1, Math.min(20, num(form, "max_per_order") ?? 10)), admissions: Math.max(1, Math.min(20, num(form, "admissions") ?? 1)), visibility: str(form, "visibility") === "hidden" ? "hidden" : "public" });
+    const win = salesWindow(form, e.event.timezone);
+    if ("error" in win) back(path, "error", win.error);
+    r = await O.addTicketType(v.id, eventId, { name: str(form, "name"), description: str(form, "description"), price, currency: e.event.currency, capacity, maxPerOrder: Math.max(1, Math.min(20, num(form, "max_per_order") ?? 10)), admissions: Math.max(1, Math.min(20, num(form, "admissions") ?? 1)), visibility: str(form, "visibility") === "hidden" ? "hidden" : "public", salesStart: win.start, salesEnd: win.end });
     msg = "Ticket type added.";
+  } else if (op === "sales_window") {
+    const typeId = uuid(str(form, "type"));
+    const win = salesWindow(form, e.event.timezone);
+    if ("error" in win) back(path, "error", win.error);
+    r = await O.setTicketSalesWindow(v.id, typeId, eventId, win.start, win.end);
+    msg = "Sales window updated.";
+  } else if (op === "comps") {
+    const typeId = uuid(str(form, "type"));
+    if (!e.types.some((t) => t.id === typeId)) back(path, "error", "Choose a ticket type.");
+    const d = await O.issueComplimentary(v.id, typeId, { name: str(form, "name"), email: str(form, "email").toLowerCase(), quantity: Math.floor(num(form, "quantity") ?? 1) });
+    r = d; if (d.ok) msg = "Complimentary tickets issued. The guest sees them under My tickets when they sign in with that email.";
   } else if (op === "seats") {
     const typeId = uuid(str(form, "type"));
     if (!e.types.some((t) => t.id === typeId)) back(path, "error", "Choose a ticket type.");

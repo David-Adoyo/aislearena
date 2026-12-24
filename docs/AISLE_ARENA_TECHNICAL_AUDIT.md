@@ -104,7 +104,7 @@ This audit follows section 3 of the masterplan prompt. Every status below was ch
 | # | Defect | Severity | Status |
 |---|---|---|---|
 | D1 | Vendor profile pages always say "no reviews yet", even when published reviews exist in the database | Medium | Fixed 24 Dec 2026 |
-| D2 | Ticket sales windows (`sales_start`/`sales_end`) are enforced by the database but cannot be set from the organiser screen | Medium | Open — Phase 5 |
+| D2 | Ticket sales windows (`sales_start`/`sales_end`) are enforced by the database but cannot be set from the organiser screen | Medium | Fixed 24 Dec 2026 |
 | D4 | Daily (not 5-minute) clean-up of expired holds and stuck payments, because of the free Vercel plan | Low | Open — needs Vercel Pro |
 
 ## Decisions that need the owner's approval

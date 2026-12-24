@@ -16,6 +16,12 @@ import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Manage event" };
 
+/** A UTC instant as the "YYYY-MM-DDTHH:mm" value a datetime-local input expects, in the event's time zone. */
+function localInput(d: Date, tz: string) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
 const tabs = [["overview", "Overview"], ["tickets", "Tickets"], ["seating", "Seating"], ["photos", "Photos"], ["after", "After the event"], ["gates", "Gates & staff"], ["promos", "Promo codes"], ["orders", "Orders"], ["attendance", "Live attendance"], ["announce", "Announcements"], ["danger", "Postpone / cancel"]] as const;
 type Tab = (typeof tabs)[number][0];
 
@@ -94,8 +100,21 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
       {tab === "tickets" && (
         <Card title="Ticket types">
           {typeCapacity > e.capacity && <div className="mb-4"><Notice tone="warning">Ticket type allocations ({typeCapacity}) exceed venue capacity ({e.capacity}). Sales always stop at venue capacity.</Notice></div>}
-          <Table head={["Name", "Price", "Buyer pays", "You receive", "Sold", "Held", "Allocation", "Per order", "Visibility"]} empty="No ticket types yet.">
-            {d.types.map((t) => <tr key={t.id}><Td className="font-bold">{t.name}{t.admissions_per_ticket > 1 ? ` (admits ${t.admissions_per_ticket})` : ""}</Td><Td>{t.price === 0 ? "Free" : money(t.price, e.currency)}</Td><Td>{money(ticketCost(t.price, e.fee_model as FeeModel, pricing.feeBps).buyerPays, e.currency)}</Td><Td className="font-bold">{money(ticketCost(t.price, e.fee_model as FeeModel, pricing.feeBps).sellerGets, e.currency)}</Td><Td>{t.sold}</Td><Td>{t.held}</Td><Td>{t.capacity}</Td><Td>{t.max_per_order}</Td><Td>{t.visibility}</Td></tr>)}
+          <Table head={["Name", "Price", "Buyer pays", "You receive", "Sold", "Held", "Allocation", "Per order", "Visibility", "On sale"]} empty="No ticket types yet.">
+            {d.types.map((t) => <tr key={t.id}><Td className="font-bold">{t.name}{t.admissions_per_ticket > 1 ? ` (admits ${t.admissions_per_ticket})` : ""}</Td><Td>{t.price === 0 ? "Free" : money(t.price, e.currency)}</Td><Td>{money(ticketCost(t.price, e.fee_model as FeeModel, pricing.feeBps).buyerPays, e.currency)}</Td><Td className="font-bold">{money(ticketCost(t.price, e.fee_model as FeeModel, pricing.feeBps).sellerGets, e.currency)}</Td><Td>{t.sold}</Td><Td>{t.held}</Td><Td>{t.capacity}</Td><Td>{t.max_per_order}</Td><Td>{t.visibility}</Td>
+              <Td>
+                <p className="whitespace-nowrap text-xs">{t.sales_start ? `From ${dateTime(t.sales_start, e.timezone)}` : "Now"}{t.sales_end ? ` · until ${dateTime(t.sales_end, e.timezone)}` : ""}</p>
+                {["draft", "in_review", "published", "postponed"].includes(e.status) && (
+                  <details className="mt-1 text-xs"><summary className="cursor-pointer font-bold text-navy underline">Change</summary>
+                    <Op org={org.slug} event={e.id} tab="tickets" op="sales_window" className="mt-2 grid gap-2">
+                      <input type="hidden" name="type" value={t.id} />
+                      <Field label="Opens"><Input type="datetime-local" name="sales_start" defaultValue={t.sales_start ? localInput(t.sales_start, e.timezone) : ""} /></Field>
+                      <Field label="Closes"><Input type="datetime-local" name="sales_end" defaultValue={t.sales_end ? localInput(t.sales_end, e.timezone) : ""} /></Field>
+                      <Submit variant="secondary" className="!h-8 !px-3 !text-xs">Save</Submit>
+                    </Op>
+                  </details>
+                )}
+              </Td></tr>)}
           </Table>
           {["draft", "in_review", "published", "postponed"].includes(e.status) && (
             <Op org={org.slug} event={e.id} tab="tickets" op="ticket_type" className="mt-5 grid items-end gap-3 rounded-xl bg-champagne/50 p-4 sm:grid-cols-4">
@@ -106,9 +125,29 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
               <Field label="Admits"><Input type="number" name="admissions" min={1} max={20} defaultValue={1} /></Field>
               <Field label="Visibility"><Select name="visibility"><option value="public">Public</option><option value="hidden">Hidden (link / promo only)</option></Select></Field>
               <Field label="Description" className="sm:col-span-2"><Input name="description" maxLength={300} /></Field>
+              <Field label="On sale from" hint="Optional. Event's local time."><Input type="datetime-local" name="sales_start" /></Field>
+              <Field label="On sale until" hint="Optional, e.g. early bird ends"><Input type="datetime-local" name="sales_end" /></Field>
               <Submit>Add ticket type</Submit>
               <TicketCosting className="sm:col-span-4" currency={e.currency} feeBps={pricing.feeBps} vatBps={pricing.vatBps} model={e.fee_model as FeeModel} watch={{ price: "price", quantity: "capacity" }} />
             </Op>
+          )}
+        </Card>
+      )}
+
+      {tab === "tickets" && d.types.length > 0 && ["draft", "in_review", "published", "postponed"].includes(e.status) && (
+        <Card title="Complimentary tickets" className="mt-6">
+          <p className="text-sm text-ink-2">Free tickets for guests, press or performers. No fees are charged and they count towards capacity. The guest sees them in their account when they sign in with this email.</p>
+          <Op org={org.slug} event={e.id} tab="tickets" op="comps" className="mt-4 grid items-end gap-3 sm:grid-cols-5">
+            <Field label="Ticket type"><Select name="type" required>{d.types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></Field>
+            <Field label="Guest name"><Input name="name" required minLength={2} maxLength={80} /></Field>
+            <Field label="Guest email"><Input type="email" name="email" required /></Field>
+            <Field label="Quantity"><Input type="number" name="quantity" min={1} max={50} defaultValue={1} required /></Field>
+            <Submit>Issue tickets</Submit>
+          </Op>
+          {d.orders.some((o) => o.source === "complimentary") && (
+            <ul className="mt-5 divide-y divide-sand text-sm">
+              {d.orders.filter((o) => o.source === "complimentary").map((o) => <li key={o.id} className="flex flex-wrap justify-between gap-2 py-2"><span><strong>{o.buyer_name}</strong> · {o.buyer_email}</span><span>{o.tickets} ticket{o.tickets === 1 ? "" : "s"} · {dateTime(o.created_at, e.timezone)}</span></li>)}
+            </ul>
           )}
         </Card>
       )}
@@ -210,7 +249,7 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
       {tab === "orders" && (
         <Card title={`Orders · ${d.orders.length}`}>
           <Table head={["Reference", "Buyer", "Tickets", "Total", "Status", "Placed"]} empty="No orders yet.">
-            {d.orders.map((o) => <tr key={o.id}><Td className="font-mono">{o.reference}</Td><Td>{o.buyer_name}<br /><span className="text-xs text-ink-3">{o.buyer_email}</span></Td><Td>{o.tickets}</Td><Td>{money(o.total, e.currency)}</Td><Td><Status value={o.status} /></Td><Td>{dateTime(o.created_at)}</Td></tr>)}
+            {d.orders.map((o) => <tr key={o.id}><Td className="font-mono">{o.reference}</Td><Td>{o.buyer_name}<br /><span className="text-xs text-ink-3">{o.buyer_email}</span></Td><Td>{o.tickets}</Td><Td>{o.source === "complimentary" ? "Complimentary" : money(o.total, e.currency)}</Td><Td><Status value={o.status} /></Td><Td>{dateTime(o.created_at)}</Td></tr>)}
           </Table>
         </Card>
       )}
