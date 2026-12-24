@@ -190,6 +190,12 @@ export const sw: Dictionary = {
     timezoneNote: "Muda umeonyeshwa kwa saa za eneo la tukio.", decrease: "Punguza", increase: "Ongeza",
   },
   vendor: {
+    availability: "Upatikanaji",
+    availabilityHint: "Tarehe zilizo wazi kwa miezi mitatu ijayo. Tuma ombi ili kushikilia tarehe — ukumbi utaithibitisha.",
+    availAvailable: "Ipo wazi",
+    availBooked: "Imeshawekwa",
+    availTentative: "Imeshikiliwa",
+    availBlocked: "Haipatikani",
     about: "Kuhusu", packages: "Vifurushi", policies: "Masharti", cancellation: "Kughairi", deposit: "Amana na malipo", travel: "Usafiri",
     serviceAreas: "Maeneo ya huduma", languages: "Lugha", responseTime: "Muda wa kujibu", reviews: "Maoni",
     reviewsEmpty: "Maoni huonekana baada ya huduma kukamilika. Hatuingizi wala kubuni ukadiriaji kamwe.",

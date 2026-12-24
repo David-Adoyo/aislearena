@@ -284,6 +284,12 @@ export const en = {
     increase: "Increase",
   },
   vendor: {
+    availability: "Availability",
+    availabilityHint: "Free dates for the next three months. Send an enquiry to hold one — the venue confirms it.",
+    availAvailable: "Available",
+    availBooked: "Booked",
+    availTentative: "On hold",
+    availBlocked: "Unavailable",
     about: "About",
     packages: "Packages",
     policies: "Policies",

@@ -584,4 +584,38 @@ describe.skipIf(!enabled)("platform integration", () => {
     expect(Array.isArray(r)).toBe(true);
     await expect(ticketing.lookupTickets(U.organiser, eventId, "Buyer")).resolves.toBeDefined();
   });
+
+  it("availability calendar: team edits, customers can't, public sees dates only", async () => {
+    const av = await import("@/lib/server/availability");
+    const venue = id("org:sample-karen-garden-estate");
+    const day = new Date(Date.now() + 200 * 86400000).toISOString().slice(0, 10);
+    // supply@ owns the sample venues; the customer and an unrelated vendor are refused.
+    expect((await av.setDays(U.customer, venue, [day], "blocked", "x")).ok).toBe(false);
+    expect((await av.setDays(U.vendor, venue, [day], "blocked", "x")).ok).toBe(false);
+    expect((await av.setDays(U.supply, venue, [day], "tentative", "Private note")).ok).toBe(true);
+    const own = await av.orgCalendar(U.supply, venue, day, day);
+    expect(own[day]).toMatchObject({ state: "tentative", note: "Private note" });
+    // Customers cannot read the business's notes directly.
+    const peek = await db.asUser(U.customer, (c) => db.many(c, "select note from public.availability_blocks where organisation_id = $1", [venue]));
+    expect(peek).toHaveLength(0);
+    // The public function returns only a date and a state.
+    const pub = await db.asUser(null, (c) => db.many<Record<string, unknown>>(c, "select * from public.public_busy_days('sample-karen-garden-estate', $1::date, $1::date)", [day]));
+    expect(pub).toEqual([{ day: expect.anything(), state: "tentative" }]);
+    expect((await av.setDays(U.supply, venue, [day], "available", "")).ok).toBe(true);
+    expect((await av.orgCalendar(U.supply, venue, day, day))[day]).toBeUndefined();
+    // Confirmed bookings count as booked on the public calendar.
+    // (Temporarily set an existing booking back to confirmed, bypassing the status-transition trigger, then roll back.)
+    const state = await db.asService(async (c) => {
+      await c.query("savepoint cal");
+      await c.query("set local session_replication_role = replica");
+      try {
+        const bk = await db.one<{ id: string; service_date: string; slug: string }>(c,
+          "select b.id, b.service_date::text, o.slug from public.bookings b join public.organisations o on o.id = b.organisation_id where b.service_date >= current_date limit 1");
+        expect(bk).toBeTruthy();
+        await c.query("update public.bookings set status = 'confirmed' where id = $1", [bk!.id]);
+        return (await db.one<{ state: string }>(c, "select state from public.public_busy_days($1, $2::date, $2::date)", [bk!.slug, bk!.service_date]))?.state;
+      } finally { await c.query("rollback to savepoint cal"); }
+    });
+    expect(state).toBe("booked");
+  });
 });

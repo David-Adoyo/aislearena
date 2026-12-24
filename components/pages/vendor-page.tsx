@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { vendorPath } from "@/lib/urls";
+import { isVenueCategory, vendorPath } from "@/lib/urls";
+import { publicBusyDays } from "@/lib/server/availability";
+import { AvailabilityLegend, AvailabilityMonth } from "@/components/availability-month";
+import { monthRange, shiftMonth, todayIn, type DayState } from "@/lib/calendar";
 import { Check, Clock, Globe2, MapPin, Users } from "lucide-react";
 import { getCategory } from "@/config/categories";
 import { getCity } from "@/config/markets";
@@ -47,7 +50,15 @@ export async function VendorPage({ params, at }: { params: VendorParams; at: str
   if (at !== path) permanentRedirect(L(path));
   const { city, country } = vendorCity(v);
   const category = getCategory(v.category)!;
-  const [photos, reviews] = await Promise.all([vendorPhotos(v.slug), v.isDemo ? Promise.resolve([]) : loadVendorReviews(v.slug)]);
+  const venue = isVenueCategory(v.category);
+  const today = todayIn(city.timezone);
+  const months = [0, 1, 2].map((i) => shiftMonth(+today.slice(0, 4), +today.slice(5, 7), i));
+  const [photos, reviews, busy] = await Promise.all([
+    vendorPhotos(v.slug),
+    v.isDemo ? Promise.resolve([]) : loadVendorReviews(v.slug),
+    venue ? publicBusyDays(v.slug, today, monthRange(months[2]!.y, months[2]!.m).to) : Promise.resolve({} as Record<string, DayState>),
+  ]);
+  const availLabels: Record<DayState, string> = { available: t.vendor.availAvailable, booked: t.vendor.availBooked, tentative: t.vendor.availTentative, blocked: t.vendor.availBlocked };
   const il = intlLocale(locale, country.code);
   const money = (n: number) => formatMoney({ amount: n, currency: v.currency }, il);
   const cheapest = v.packages.length ? v.packages.reduce((a, b) => (b.price < a.price ? b : a)) : undefined;
@@ -183,6 +194,16 @@ export async function VendorPage({ params, at }: { params: VendorParams; at: str
         </div>
 
         <aside id="enquire" className="h-fit overflow-hidden bg-white p-6 shadow-[0_24px_60px_-30px_rgba(7,13,34,0.45)] ring-2 ring-apricot lg:sticky lg:top-24">
+          {venue && dbConfigured && (
+            <section aria-labelledby="availability" className="mb-8 border-b border-sand pb-8">
+              <h2 id="availability" className="display text-2xl">{t.vendor.availability}</h2>
+              <p className="mb-4 mt-2 text-sm text-ink-2">{t.vendor.availabilityHint}</p>
+              <AvailabilityLegend labels={availLabels} />
+              <div className="mt-5 space-y-6">
+                {months.map((mo) => <AvailabilityMonth key={`${mo.y}-${mo.m}`} y={mo.y} m={mo.m} states={busy} today={today} locale={il} labels={availLabels} compact />)}
+              </div>
+            </section>
+          )}
           <h2 className="display text-2xl">{t.enquiry.title}</h2>
           <p className="mb-6 mt-2 text-sm text-ink-2">{t.enquiry.lead}</p>
           {dbConfigured ? (

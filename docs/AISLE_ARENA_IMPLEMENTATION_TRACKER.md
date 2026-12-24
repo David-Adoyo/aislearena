@@ -3,6 +3,7 @@
 *Updated 24 December 2026.*
 
 ## Completed (recent)
+- Availability calendar: businesses mark days unavailable or on hold (with private notes) and see bookings by date; venue profiles show free, booked, on-hold and unavailable days for the next three months, dates only (migration 0023)
 - Masterplan web addresses: /providers/{category}/{name}, /venues/{town}/{name}, /events/{town}/{name}; old /vendors/ and /event/ addresses redirect permanently (308); wrong category or town in an address redirects to the right one
 - Scanner name search fixed on fresh databases (migration 0022)
 - Hero: hanging lights and spinning sun removed
@@ -16,7 +17,7 @@
 - Ticket sales from provider accounts with costing and commission reporting
 
 ## In progress
-- Next: venue availability calendar, analytics dashboard
+- Next: analytics dashboard, notification preferences and reminders
 
 ## Pending
 - Phase 5 ticketing: event-level terms and conditions (group tickets already work via "admits N")

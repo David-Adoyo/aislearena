@@ -7,6 +7,8 @@ import { currencyExponent } from "@/lib/money";
 import * as B from "@/lib/server/bookings";
 import * as O from "@/lib/server/organisations";
 import * as F from "@/lib/server/finance";
+import * as A from "@/lib/server/availability";
+import { daysBetween } from "@/lib/calendar";
 import { back, minor, num, str } from "@/lib/server/flash";
 import { requireViewer } from "@/lib/server/session";
 import type { PolicyName } from "@/modules/refunds/calculator";
@@ -275,4 +277,20 @@ export async function saveVendorProfileAction(form: FormData) {
   const languages = str(form, "languages").toLowerCase().split(/[\s,]+/).filter((x) => /^[a-z]{2,3}$/.test(x)).slice(0, 10);
   const r = await O.saveVendorProfile(v.id, org.id, { about: about.slice(0, 4000), policy, deposit, responseHours: hours && hours > 0 ? Math.min(168, Math.round(hours)) : null, languages: languages.length ? languages : ["en"] });
   back(path, r.ok ? "ok" : "error", r.ok ? "Profile saved." : r.message);
+}
+
+// Availability calendar -----------------------------------------------------------
+export async function setAvailabilityAction(form: FormData) {
+  const { v, org, base } = await guard(form, "vendor");
+  const month = /^\d{4}-\d{2}$/.test(str(form, "m")) ? str(form, "m") : "";
+  const path = `${base}/calendar${month ? `?m=${month}` : ""}`;
+  const from = str(form, "from");
+  const days = daysBetween(from, str(form, "to") || from);
+  if (!days) back(path, "error", "Choose a start date and an end date no more than 92 days apart.");
+  const raw = str(form, "state");
+  const state = raw === "blocked" || raw === "tentative" ? raw : "available";
+  const r = await A.setDays(v.id, org.id, days!, state, str(form, "note"));
+  if (r.ok) revalidatePath("/[lang]/venues/[location]/[slug]", "page");
+  const label = state === "available" ? "marked available" : state === "blocked" ? "marked unavailable" : "marked provisional";
+  back(path, r.ok ? "ok" : "error", r.ok ? `${days!.length === 1 ? "1 day" : `${days!.length} days`} ${label}.` : r.message);
 }

@@ -1,3 +1,4 @@
+import { getCategory } from "@/config/categories";
 /**
  * Seed SAMPLE data into a local/preview database (masterplan A2.5). Every row is
  * flagged is_demo and the database rejects it in production. Run: npm run db:seed
@@ -66,6 +67,14 @@ async function main() {
     for (const [i, p] of v.packages.entries()) {
       await q("insert into public.packages (id, listing_id, name, price, currency, unit, includes, position) values ($1, $2, $3, $4, $5, $6, $7, $8) on conflict (id) do nothing",
         [id(`pkg:${v.slug}:${i}`), listing, p.name, p.price, v.currency, p.unit ?? null, p.includes, i]);
+    }
+    // Sample calendar for sample venues: a few weekends taken and one provisional hold, relative to today.
+    if (getCategory(v.category)?.group === "venues") {
+      const seedN = [...v.slug].reduce((n, ch) => n + ch.charCodeAt(0), 0);
+      for (const [i, days] of [[9, "blocked"], [16, "blocked"], [23, "tentative"], [37, "blocked"], [44, "blocked"], [58, "tentative"]].entries()) {
+        await q(`insert into public.availability_blocks (organisation_id, day, kind, note) values ($1, current_date + $2::int, $3, 'Sample') on conflict do nothing`,
+          [org, (days[0] as number) + (seedN % 5) + i, days[1]]);
+      }
     }
   }
   // Vendor payout account (no cool-off on first setup).
