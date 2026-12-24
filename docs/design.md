@@ -47,9 +47,10 @@ and heads are not cut off in wide frames.
 - Categories: none. On 24 Dec 2026 all 25 category heroes and the birthday occasion moved to
   real Pexels photographs (free commercial licence, credited per slot in `config/photos.ts`),
   chosen as wide scenes of the service being done rather than close-up portraits, because
-  portrait close-ups cropped badly in the wide heroes. Pexels had little Kenyan footage for some
-  services: the wedding photographer, videographer, florist, cake and car photos do not show
-  African people, and should be swapped for photos from real Kenyan vendors when available.
+  portrait close-ups cropped badly in the wide heroes. Every photo that shows people now shows
+  Kenyan or other African people (12 swapped the same day); photos with no people (venues, tent,
+  cake, décor, car, photo-booth props, lighting) stay as they are. Swap in photos from real Kenyan
+  vendors as they join.
 - Guides (4), towns (nairobi, mombasa, kisumu, nakuru, naivasha, eldoret, diani, nanyuki),
   organisers (sample-nairobi-sound-society, sample-coast-live, sample-summit-collective,
   sample-lakeside-arts), `how.planners`, `how.vendors`, `how.organisers`, `apply.vendor`,

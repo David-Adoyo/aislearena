@@ -69,38 +69,38 @@ export const slotPhotos: Record<string, Photo> = {
 
   // Service and occasion photos below are real photographs from Pexels (Pexels licence, free for
   // commercial use), chosen as wide scenes of the service itself so they crop well in wide heroes.
-  // Pexels photo 40437365
-  "category.wedding-planners": p("cat-wedding-planners", "A couple exchanging vows under a floral arch at an outdoor ceremony, guests looking on"),
-  // Pexels photo 7648051
-  "category.event-planners": p("cat-event-planners", "Two event planners laying out name badges at a conference registration desk"),
+  // Pexels photo 14988950
+  "category.wedding-planners": p("cat-wedding-planners-ke", "A bride and groom dancing as the MC leads their wedding reception"),
+  // Pexels photo 8761679
+  "category.event-planners": p("cat-event-planners-ke", "Three event organisers with name badges smiling at a corporate event"),
   // Pexels photo 16120243
   "category.corporate-event-planners": p("cat-corporate-event-planners", "A banquet hall set for a corporate gala, round tables facing a lit stage"),
   // Pexels photo 6544769
   "category.wedding-venues": p("cat-wedding-venues", "A garden wedding venue with a wooden arch and rows of benches under palm trees"),
-  // Pexels photo 9275222
-  "category.conference-venues": p("cat-conference-venues", "A full conference hall watching a speaker on a lit stage"),
-  // Pexels photo 10360901
-  "category.party-venues": p("cat-party-venues", "Guests dancing under string lights at an evening party"),
-  // Pexels photo 40776483
-  "category.wedding-photographers": p("cat-wedding-photographers", "A wedding photographer photographing a bride and groom on a beach"),
-  // Pexels photo 13521541
-  "category.event-photographers": p("cat-event-photographers", "A photographer with a flash taking pictures at an indoor event"),
-  // Pexels photo 5599289
-  "category.videographers": p("cat-videographers", "A videographer filming an event audience with a camera on a tripod"),
+  // Pexels photo 9182268
+  "category.conference-venues": p("cat-conference-venues-ke", "A packed auditorium watching a speaker on a lit stage"),
+  // Pexels photo 6192459
+  "category.party-venues": p("cat-party-venues-ke", "Women in African print outfits dancing at an evening party"),
+  // Pexels photo 39714855
+  "category.wedding-photographers": p("cat-wedding-photographers-ke", "A photographer directing a couple's portrait shoot in a lit studio"),
+  // Pexels photo 1109275
+  "category.event-photographers": p("cat-event-photographers-ke", "A photographer in Nairobi shooting with a long lens"),
+  // Pexels photo 32926964
+  "category.videographers": p("cat-videographers-ke", "A videographer filming a crowd at an outdoor event"),
   // Pexels photo 13788485
   "category.photo-booths": p("cat-photo-booths", "A wedding photo booth sign with props such as glasses and speech bubbles"),
   // Pexels photo 37976951
   "category.wedding-caterers": p("cat-wedding-caterers", "A wedding buffet laid out under a pergola with flowers and dishes"),
-  // Pexels photo 11157601
-  "category.private-chefs": p("cat-private-chefs", "A team of chefs preparing dishes across a kitchen counter"),
+  // Pexels photo 6947140
+  "category.private-chefs": p("cat-private-chefs-ke", "A chef preparing food in a bright home kitchen"),
   // Pexels photo 7856735
   "category.decorators": p("cat-decorators", "A wedding hall decorated with a flower-lined aisle, white chairs and draped ceiling"),
-  // Pexels photo 6913762
-  "category.florists": p("cat-florists", "A florist arranging hydrangeas and roses in a vase"),
-  // Pexels photo 13230484
-  "category.lighting-designers": p("cat-lighting-designers", "A stage lighting rig with blue and red beams above a concert stage"),
-  // Pexels photo 7715623
-  "category.djs": p("cat-djs", "A DJ playing to a crowd with hands in the air under stage lights"),
+  // Pexels photo 6720598
+  "category.florists": p("cat-florists-ke", "A florist arranging pink tulips for a customer"),
+  // Pexels photo 9009614
+  "category.lighting-designers": p("cat-lighting-designers-ke", "A drummer on stage under bright stage lights and haze"),
+  // Pexels photo 40804860
+  "category.djs": p("cat-djs-ke", "A DJ with headphones playing a set at an outdoor event"),
   // Pexels photo 8063134
   "category.mcs": p("cat-mcs", "An MC speaking to guests at a wedding reception in a decorated hall"),
   // Pexels photo 35427712
@@ -117,8 +117,8 @@ export const slotPhotos: Record<string, Photo> = {
   "category.event-security": p("cat-event-security", "A security steward in a high-visibility vest watching a crowd at an outdoor event"),
   // Pexels photo 37828108
   "category.guest-transport": p("cat-guest-transport", "A black wedding car decorated with flowers and ribbons"),
-  // Pexels photo 25809277
-  "category.caterers": p("cat-caterers", "A waiter carrying plated dishes through a busy banquet hall full of seated guests"),
+  // Pexels photo 28736724
+  "category.caterers": p("cat-caterers-ke", "A waiter serving a tray of appetisers at an event"),
   // Pexels photo 4262415
   "occasion.birthday": p("occ-birthday", "A family clapping around a birthday cake in a bright kitchen"),
 };
