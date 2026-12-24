@@ -12,6 +12,8 @@ import { pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 import { cn } from "@/lib/cn";
 import { ResultsMap, type MapPoint } from "@/components/results-map";
+import { RecentlyViewed } from "@/components/recently-viewed";
+import { filterEvents, filterVendors, parseFilters } from "@/lib/discover-filters";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/discover">): Promise<Metadata> {
   const { locale, t } = await resolveLocale(params);
@@ -30,8 +32,10 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
   const city = getCity(one(sp.city))?.slug ?? "";
   const kind = getEventType(one(sp.kind))?.slug ?? "";
 
-  const vendors = type === "events" ? [] : (await listVendors({ category: category || undefined, city: city || undefined, venuesOnly: type === "venues", q }));
-  const events = type === "services" || type === "venues" ? [] : (await listEvents({ city: city || undefined, type: kind || undefined, q }));
+  const filters = parseFilters({ budget: one(sp.budget), rating: one(sp.rating), verified: one(sp.verified), sort: one(sp.sort) });
+  const vendors = type === "events" ? [] : filterVendors(await listVendors({ category: category || undefined, city: city || undefined, venuesOnly: type === "venues", q }), filters);
+  const events = type === "services" || type === "venues" ? [] : filterEvents(await listEvents({ city: city || undefined, type: kind || undefined, q }), filters);
+  const hasFilters = filters.budget !== undefined || filters.minRating !== undefined || filters.verifiedOnly || filters.sort !== "recommended";
   const count = vendors.length + events.length;
   const view = one(sp.view) === "map" ? "map" : "list";
   const points: MapPoint[] = cities.flatMap((c) => {
@@ -104,8 +108,43 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
           </label>
           <button type="submit" className="h-12 rounded-full bg-navy px-7 text-sm font-semibold text-white transition-colors hover:bg-apricot hover:text-navy">{t.discover.apply}</button>
           <Link href={L("/discover")} className="inline-flex h-12 items-center justify-center px-3 text-sm font-semibold text-ink-2 underline underline-offset-4">{t.discover.clear}</Link>
+          <details className="sm:col-span-2 lg:col-span-5" open={hasFilters}>
+            <summary className="cursor-pointer text-sm font-semibold text-navy underline decoration-apricot decoration-2 underline-offset-4">{t.discover.moreFilters}</summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="block text-sm">
+                <span className="mb-1 block font-semibold">{t.discover.budget}</span>
+                <input name="budget" inputMode="numeric" defaultValue={one(sp.budget)} placeholder={t.discover.budgetHint} className={select} />
+              </label>
+              {type !== "events" && (
+                <label className="block text-sm">
+                  <span className="mb-1 block font-semibold">{t.discover.rating}</span>
+                  <select name="rating" defaultValue={one(sp.rating)} className={select}>
+                    <option value="">{t.discover.anyRating}</option>
+                    {[4.5, 4, 3].map((r) => <option key={r} value={r}>{r}+ ★</option>)}
+                  </select>
+                </label>
+              )}
+              <label className="block text-sm">
+                <span className="mb-1 block font-semibold">{t.discover.sort}</span>
+                <select name="sort" defaultValue={filters.sort} className={select}>
+                  <option value="recommended">{t.discover.sortRecommended}</option>
+                  <option value="price-asc">{t.discover.sortPriceAsc}</option>
+                  <option value="price-desc">{t.discover.sortPriceDesc}</option>
+                  {type !== "events" && <option value="rating">{t.discover.sortRating}</option>}
+                  {type !== "services" && type !== "venues" && <option value="soonest">{t.discover.sortSoonest}</option>}
+                </select>
+              </label>
+              {type !== "events" && (
+                <label className="flex items-center gap-3 self-end pb-3 text-sm font-semibold">
+                  <input type="checkbox" name="verified" value="1" defaultChecked={filters.verifiedOnly} className="h-5 w-5 accent-navy" />
+                  {t.discover.verifiedOnly}
+                </label>
+              )}
+            </div>
+          </details>
         </form>
 
+        <RecentlyViewed title={t.discover.recentlyViewed} className="mt-8" />
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-ink-3" role="status">{fill(t.discover.results, { n: count })}</p>
           <div className="flex gap-1 rounded-full bg-mist p-1 text-sm font-bold">

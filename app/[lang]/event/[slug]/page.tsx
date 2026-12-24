@@ -21,6 +21,8 @@ import { resolveLocale } from "@/lib/page";
 import { dbConfigured } from "@/lib/server/db";
 import { getEventBySlug } from "@/lib/server/ticketing";
 import { DbEventPage } from "@/components/app/db-event";
+import { RecordView } from "@/components/recently-viewed";
+import { SaveButton } from "@/components/save-button";
 
 /** Events created by organisers live only in the database. */
 async function dbEvent(slug: string) {
@@ -128,6 +130,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
 
       <Container className="mt-12 grid gap-10 lg:grid-cols-[1fr_420px] lg:gap-14">
         <div>
+          <RecordView item={{ kind: "event", slug: e.slug, name: e.title, href: L(`/event/${e.slug}`), photo: (e.cover ?? photos[0] ?? (e.isDemo ? slotPhoto(`event.${e.slug}`) : undefined))?.src }} />
           {photos.length > 1 && <div className="mb-10"><Thumbs photos={photos.slice(1)} /></div>}
           <dl className="grid gap-4 sm:grid-cols-2">
             <div className=" bg-navy p-6 text-white"><dt className="flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-apricot"><CalendarDays className="h-4 w-4" aria-hidden />{t.event.when}</dt><dd className="display mt-3 text-2xl">{formatEventDate(e.start, city.timezone, il)}</dd><dd className="mt-1 text-sm text-white/80"><Clock className="me-1 inline h-3.5 w-3.5" aria-hidden />{formatEventTime(e.start, city.timezone, il)} – {formatEventTime(e.end, city.timezone, il)}</dd></div>
@@ -138,6 +141,7 @@ export default async function EventPage({ params, searchParams }: PageProps<"/[l
           <div className="mt-6 flex flex-wrap gap-3">
             <AddToCalendar title={e.title} start={e.start} end={e.end} location={`${e.venueName}, ${e.address}`} description={e.summary} label={t.event.addToCalendar} />
             <ShareButton title={e.title} label={t.event.share} copied={t.event.copied} />
+            <SaveButton kind="event" slug={e.slug} labels={{ save: t.saved.save, saved: t.saved.saved, signIn: t.saved.signInToSave }} next={L(`/event/${e.slug}`)} />
           </div>
 
           {ended && recap.length > 0 && (

@@ -28,9 +28,10 @@ export function VendorCard({ vendor, locale, t }: { vendor: Vendor; locale: Loca
       {/* Sample listings have their own generated photo; real listings show only what they upload. */}
       <Plate photo={(vendor.cover ?? (vendor.isDemo ? slotPhoto(`vendor.${vendor.slug}`) : undefined))?.src} motif={vendor.motif} tone={vendor.tone} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className={`absolute inset-0 ${zoom}`} />
       <div className="photo-fade absolute inset-0" aria-hidden />
-      {(vendor.isDemo || vendor.sponsored) && (
+      {(vendor.isDemo || vendor.sponsored || vendor.verified) && (
         <span className="absolute start-5 top-5 flex flex-wrap gap-2">
           {vendor.sponsored && <Badge tone="dark">{t.common.sponsored}</Badge>}
+          {vendor.verified && <span className="inline-flex items-center rounded-full bg-apricot px-2.5 py-0.5 text-[0.72rem] font-semibold text-navy">✓ {t.vendor.verifiedBusiness}</span>}
           {vendor.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
         </span>
       )}
@@ -45,6 +46,9 @@ export function VendorCard({ vendor, locale, t }: { vendor: Vendor; locale: Loca
           <MapPin className="h-3.5 w-3.5" aria-hidden />
           {city.name}, {country.name}
         </p>
+        {vendor.rating && (
+          <p className="mt-1 text-sm text-white/85"><span className="text-apricot" aria-hidden>★</span> <span className="font-bold text-white">{vendor.rating.avg.toFixed(1)}</span> <span className="sr-only">/ 5,</span> ({vendor.rating.count} {t.vendor.reviewCount})</p>
+        )}
         {vendor.fromPrice !== undefined && (
           <p className="mt-1 text-sm text-white/85">
             {t.common.from}{" "}

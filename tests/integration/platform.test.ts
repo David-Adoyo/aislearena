@@ -494,4 +494,39 @@ describe.skipIf(!enabled)("platform integration", () => {
     expect((await d.accountMemberships(acc!.id)).map((m) => m.slug)).toContain("sample-lens-and-light-studio");
     expect(await d.getAccount("not-a-uuid")).toBeNull();
   });
+
+  it("saved favourites are private to each account", async () => {
+    const saved = await import("@/lib/server/saved");
+    expect(await saved.toggleSaved(U.customer, "vendor", "sample-lens-and-light-studio")).toBe(true);
+    expect(await saved.isSaved(U.customer, "vendor", "sample-lens-and-light-studio")).toBe(true);
+    expect(await saved.isSaved(U.vendor, "vendor", "sample-lens-and-light-studio")).toBe(false);
+    // Another account cannot read or delete it, even by asking directly.
+    const peek = await db.asUser(U.vendor, (c) => c.query("select * from public.saved_items where user_id = $1", [U.customer]));
+    expect(peek.rowCount).toBe(0);
+    await expect(db.asUser(U.vendor, (c) => c.query("insert into public.saved_items (user_id, kind, slug) values ($1, 'event', 'x')", [U.customer]))).rejects.toThrow(/row-level security/);
+    expect(await saved.isSaved(U.customer, "vendor", "bad slug!")).toBe(false);
+    expect(await saved.toggleSaved(U.customer, "vendor", "sample-lens-and-light-studio")).toBe(false);
+    expect(await saved.listSaved(U.customer)).toEqual([]);
+  });
+
+  it("public reviews show only published ones, with a first name and the business reply", async () => {
+    const cat = await import("@/lib/server/catalogue");
+    const row = await db.asService(async (c) => (await db.one<{ order_id: string; org_id: string; slug: string }>(c,
+      "select o.id as order_id, org.id as org_id, org.slug from public.ticket_orders o join public.public_events e on e.id = o.event_id join public.organisations org on org.id = e.organisation_id order by o.created_at limit 1"))!);
+    expect(row).toBeTruthy();
+    await db.asService(async (c) => {
+      const r = await db.one<{ id: string }>(c, "insert into public.reviews (author_id, organisation_id, ticket_order_id, rating, title, body) values ($1, $2, $3, 5, 'Lovely', 'Captured every moment of our day.') returning id", [U.customer, row.org_id, row.order_id]);
+      await c.query("insert into public.review_replies (review_id, author_id, body) values ($1, $2, 'Thank you!')", [r!.id, U.organiser]);
+    });
+    try {
+      const reviews = await cat.loadVendorReviews(row.slug);
+      const mine = reviews.find((r) => r.body.startsWith("Captured"));
+      expect(mine).toMatchObject({ rating: 5, kind: "ticket", reply: "Thank you!" });
+      expect(mine!.author).not.toContain("@");
+      await db.asService((c) => c.query("update public.reviews set status = 'hidden' where ticket_order_id = $1 and author_id = $2", [row.order_id, U.customer]));
+      expect((await cat.loadVendorReviews(row.slug)).some((r) => r.body.startsWith("Captured"))).toBe(false);
+    } finally {
+      await db.asService((c) => c.query("delete from public.reviews where ticket_order_id = $1 and author_id = $2", [row.order_id, U.customer]));
+    }
+  });
 });

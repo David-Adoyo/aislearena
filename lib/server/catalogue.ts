@@ -20,12 +20,15 @@ export type DbCatalogue = { vendors: Vendor[]; events: PublicEvent[]; organisers
 const tones: Tone[] = ["charcoal", "terracotta", "olive", "gold", "ink"];
 const toneFor = (s: string) => tones[[...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % tones.length]!;
 const motifForCategory = (cat: string): Motif => groups.find((g) => g.id === getCategory(cat)?.group)?.motif ?? "spark";
+/** Badge rule: the platform has checked business documents (see AISLE_ARENA_PRODUCT_REQUIREMENTS.md, Trust). */
+export const VERIFIED_LEVELS = new Set(["business", "professional", "track_record"]);
 const isVenueCategory = (cat: string) => getCategory(cat)?.group === "venues";
 
 type ListingRow = {
   org_slug: string; org_name: string; org_about: string; category: string; city: string; service_areas: string[]; title: string; summary: string; description: string;
   currency: string; from_price: number | null; price_unit: string | null; capacity: number | null; languages: string[] | null; response_time_hours: number | null;
   cancellation_policy: string | null; deposit_pct: number | null; is_demo: boolean; listing_id: string;
+  level: string | null; rating_avg: string | null; rating_count: number;
 };
 type EventRow = {
   id: string; slug: string; title: string; type: string; city: string; venue_name: string; address: string; starts_at: Date; ends_at: Date; currency: string;
@@ -40,9 +43,12 @@ export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue
     return await asService(async (c) => {
       const [listings, packages, events, types, organisers, media] = await Promise.all([
         many<ListingRow>(c, `select distinct on (o.id) o.slug as org_slug, o.name as org_name, o.about as org_about, l.category, l.city, l.service_areas, l.title, l.summary, l.description,
-              l.currency, l.from_price, l.price_unit, (l.attributes->>'capacity')::int as capacity, v.languages, v.response_time_hours, v.cancellation_policy, v.deposit_pct, l.is_demo, l.id as listing_id
+              l.currency, l.from_price, l.price_unit, (l.attributes->>'capacity')::int as capacity, v.languages, v.response_time_hours, v.cancellation_policy, v.deposit_pct, l.is_demo, l.id as listing_id,
+              v.verification_level::text as level, r.rating_avg::text, coalesce(r.rating_count, 0)::int as rating_count
             from public.listings l join public.organisations o on o.id = l.organisation_id and o.status = 'active'
             left join public.vendor_profiles v on v.organisation_id = o.id
+            left join lateral (select round(avg(rv.rating)::numeric, 1) as rating_avg, count(*) as rating_count from public.reviews rv
+                                where rv.organisation_id = o.id and rv.status = 'published') r on true
            where l.status = 'live' and ($1 or not l.is_demo) order by o.id, l.created_at`, [includeDemo]),
         many<{ listing_id: string; name: string; price: number; unit: string | null; includes: string[] }>(c,
           "select p.listing_id, p.name, p.price, p.unit, p.includes from public.packages p join public.listings l on l.id = p.listing_id where l.status = 'live' order by p.position"),
@@ -76,6 +82,8 @@ export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue
           faqs: [], motif: motifForCategory(l.category), tone: toneFor(l.org_slug),
           venue: isVenueCategory(l.category) && l.capacity ? { seated: l.capacity, standing: l.capacity, setting: "both", catering: "Ask the venue" } : undefined,
           cover: vendorPhotos?.[0], isDemo: l.is_demo,
+          rating: l.rating_count > 0 && l.rating_avg ? { avg: Number(l.rating_avg), count: l.rating_count } : undefined,
+          verified: VERIFIED_LEVELS.has(l.level ?? ""),
         } satisfies Vendor;
       });
       const mappedEvents: PublicEvent[] = events.map((e) => {
@@ -100,5 +108,23 @@ export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue
   } catch (e) {
     console.error("[catalogue] database read failed; serving sample content only", (e as Error).message);
     return null;
+  }
+}
+
+export type PublicReview = { id: string; rating: number; title: string; body: string; author: string; created_at: Date; reply: string | null; kind: "booking" | "ticket" };
+
+/** Latest published reviews for a business. Every review is tied to a completed booking or a ticket order. */
+export async function loadVendorReviews(orgSlug: string, limit = 12): Promise<PublicReview[]> {
+  if (!dbConfigured) return [];
+  try {
+    return await asService((c) => many<PublicReview>(c, `select r.id, r.rating, r.title, r.body, r.created_at, rr.body as reply,
+        case when r.booking_id is not null then 'booking' else 'ticket' end as kind,
+        coalesce(nullif(split_part(trim(p.display_name), ' ', 1), ''), 'A customer') as author
+      from public.reviews r join public.organisations o on o.id = r.organisation_id
+      left join public.review_replies rr on rr.review_id = r.id left join public.profiles p on p.id = r.author_id
+     where o.slug = $1 and r.status = 'published' order by r.created_at desc limit $2`, [orgSlug, limit]));
+  } catch (e) {
+    console.error("[catalogue] reviews read failed", (e as Error).message);
+    return [];
   }
 }

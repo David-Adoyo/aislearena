@@ -13,6 +13,10 @@ import { slotPhoto } from "@/config/photos";
 import { DetailHero, SectionTitle, Stub, Thumbs } from "@/components/detail-hero";
 import { Badge, Breadcrumbs, ButtonLink, Container } from "@/components/ui";
 import { getVendor, vendorCity, vendorPhotos } from "@/lib/data";
+import { loadVendorReviews } from "@/lib/server/catalogue";
+import { Stars } from "@/components/stars";
+import { RecordView } from "@/components/recently-viewed";
+import { SaveButton } from "@/components/save-button";
 import { formatMoney } from "@/lib/money";
 import { absoluteUrl, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
@@ -39,7 +43,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
   if (!v) notFound();
   const { city, country } = vendorCity(v);
   const category = getCategory(v.category)!;
-  const photos = await vendorPhotos(v.slug);
+  const [photos, reviews] = await Promise.all([vendorPhotos(v.slug), v.isDemo ? Promise.resolve([]) : loadVendorReviews(v.slug)]);
   const il = intlLocale(locale, country.code);
   const money = (n: number) => formatMoney({ amount: n, currency: v.currency }, il);
   const cheapest = v.packages.length ? v.packages.reduce((a, b) => (b.price < a.price ? b : a)) : undefined;
@@ -61,6 +65,7 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
     knowsLanguage: v.languages,
     currenciesAccepted: v.currency,
     ...(v.venue ? { maximumAttendeeCapacity: v.venue.standing } : {}),
+    ...(v.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: v.rating.avg, reviewCount: v.rating.count, bestRating: 5, worstRating: 1 } } : {}),
   };
 
   return (
@@ -78,13 +83,18 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
           {v.isDemo && <Badge tone="sample">{t.common.sample}</Badge>}
           <Badge tone="dark">{category.name[locale]}</Badge>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[0.72rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">{t.common.newOnPlatform}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[0.72rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">{t.common.verifiedPending}</span>
+          {v.verified
+            ? <span className="inline-flex items-center gap-1.5 rounded-full bg-apricot px-3 py-0.5 text-[0.72rem] font-semibold text-navy"><Check className="h-3.5 w-3.5" aria-hidden />{t.vendor.verifiedBusiness}</span>
+            : <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[0.72rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">{t.common.verifiedPending}</span>}
+          {v.rating && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[0.72rem] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">★ {v.rating.avg.toFixed(1)} · {v.rating.count} {t.vendor.reviewCount}</span>}
         </>}
         title={v.name}
         summary={v.tagline}
       />
       <Container className="grid gap-12 py-14 lg:grid-cols-[1fr_420px]">
         <div>
+          <RecordView item={{ kind: "vendor", slug: v.slug, name: v.name, href: L(`/vendors/${v.slug}`), photo: photos[0]?.src ?? (v.isDemo ? slotPhoto(`vendor.${v.slug}`)?.src : undefined) }} />
+          <div className="mb-8"><SaveButton kind="vendor" slug={v.slug} labels={{ save: t.saved.save, saved: t.saved.saved, signIn: t.saved.signInToSave }} next={L(`/vendors/${v.slug}`)} /></div>
           {photos.length > 1 && <div className="mb-10"><Thumbs photos={photos.slice(1)} /></div>}
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div className=" bg-navy p-5 text-white"><dt className="sr-only">{t.vendor.serviceAreas}</dt><dd className="relative ps-7"><MapPin className="absolute start-0 top-0.5 h-4 w-4 text-apricot" aria-hidden />{city.name}, {country.name} · {v.serviceAreas.map((s) => getCity(s)?.name).join(", ")}</dd></div>
@@ -134,8 +144,37 @@ export default async function VendorPage({ params }: PageProps<"/[lang]/vendors/
 
           <section className="mt-16 bg-navy p-8 text-white" aria-labelledby="reviews">
             <SectionTitle n={v.faqs.length > 0 ? "05" : "04"} id="reviews" dark>{t.vendor.reviews}</SectionTitle>
-            <p className="mt-4 font-semibold">{t.common.noReviewsYet}</p>
-            <p className="mt-1 text-white/80">{t.vendor.reviewsEmpty} <Link href={L("/trust")} className="text-apricot underline underline-offset-4">{t.trust.readMore}</Link></p>
+            {reviews.length === 0 ? (
+              <>
+                <p className="mt-4 font-semibold">{t.common.noReviewsYet}</p>
+                <p className="mt-1 text-white/80">{t.vendor.reviewsEmpty} <Link href={L("/trust")} className="text-apricot underline underline-offset-4">{t.trust.readMore}</Link></p>
+              </>
+            ) : (
+              <>
+                {v.rating && (
+                  <p className="mt-4 flex flex-wrap items-center gap-3">
+                    <span className="text-4xl font-bold text-apricot tabular">{v.rating.avg.toFixed(1)}</span>
+                    <Stars value={v.rating.avg} label={`${v.rating.avg.toFixed(1)} / 5`} />
+                    <span className="text-white/80">{v.rating.count} {t.vendor.reviewCount}</span>
+                  </p>
+                )}
+                <ul className="mt-6 divide-y divide-white/15">
+                  {reviews.map((r) => (
+                    <li key={r.id} className="py-5">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <Stars value={r.rating} label={`${r.rating} / 5`} />
+                        <span className="font-semibold">{r.author}</span>
+                        <span className="text-xs uppercase tracking-wide text-apricot">{r.kind === "booking" ? t.vendor.reviewVerifiedBooking : t.vendor.reviewTicketHolder}</span>
+                        <time className="text-sm text-white/70" dateTime={r.created_at.toISOString()}>{r.created_at.toLocaleDateString(il, { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" })}</time>
+                      </div>
+                      {r.title && <p className="mt-2 font-semibold">{r.title}</p>}
+                      <p className="mt-1 whitespace-pre-line text-white/90">{r.body}</p>
+                      {r.reply && <p className="mt-3 border-s-2 border-apricot ps-4 text-sm text-white/80"><span className="font-semibold text-white">{t.vendor.ownerReply}:</span> {r.reply}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
         </div>
 

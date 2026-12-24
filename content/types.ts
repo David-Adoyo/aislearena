@@ -27,6 +27,10 @@ export type Vendor = {
   cover?: { src: string; alt: string };
   /** Paid placement on this page: always labelled. */
   sponsored?: boolean;
+  /** Average of published, booking-verified reviews (database listings only). */
+  rating?: { avg: number; count: number };
+  /** Business documents checked by the platform (verification level business or higher). */
+  verified?: boolean;
   isDemo: boolean;
 };
 
