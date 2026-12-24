@@ -1,0 +1,48 @@
+# Aisle & Arena — Changelog
+
+Newest first. Each line is a commit on `claude/lucid-hamilton-8tsu08`; details are in the commit messages.
+
+- **2026-12-24** — Launch checklist: site email connected through Resend
+- **2026-12-24** — Remove stray screenshots from the repository root
+- **2026-12-24** — Hero event videos, Demo section, countdowns and a party mood
+- **2026-12-20** — Fix new account creation on Supabase
+- **2026-12-20** — Staff directory for super admins; staff codes never shown on screen; drop proverb
+- **2026-12-20** — Paystack card payments and post-event photo galleries
+- **2026-12-20** — Ticket sales inside service providers' business accounts
+- **2026-12-20** — Offer English and Kiswahili only
+- **2026-12-20** — Add an original soundtrack to the professionals video ads
+- **2026-12-20** — Add the professionals ad and rebuild the List your business page
+- **2026-12-20** — Keep every page within the screen on small phones
+- **2026-12-20** — Redesign the site as a festival-poster layout
+- **2026-12-20** — Use midnight navy for the logo instead of plum
+- **2026-12-20** — Revert "Switch the site's navy to the logo's deep plum"
+- **2026-12-20** — Switch the site's navy to the logo's deep plum
+- **2026-12-20** — Redesign the logo as a saffron script wordmark on plum
+- **2026-12-20** — Carry the lively style into the inner pages
+- **2026-12-20** — Replace apricot with saffron gold across the site
+- **2026-12-20** — Remove the notched corners so every card is a full rectangle
+- **2026-12-20** — Give the site a livelier, Kenyan-rooted personality
+- **2026-12-19** — Add 21 photos of Kenyan people and places, and an occasions section
+- **2026-12-18** — Fix accessibility issues and add the launch checklist
+- **2026-12-18** — Redesign the site in a bright white, Kümmerlein-style layout
+- **2026-12-18** — Give every photo one place and remove drawn artwork
+- **2026-12-18** — Launch in Kenya only
+- **2026-12-18** — Add a preview sheet of the new event photos
+- **2026-12-18** — Add seven photorealistic event photos and use them across the site
+- **2026-12-17** — Restyle the site in a dark, cinematic Umbrel-inspired layout
+- **2026-12-17** — Add three alternative homepage layout mock-ups
+- **2026-12-17** — Document the live Vercel deployment and database connection
+- **2026-12-17** — Add health check and Vercel config (Paris region, daily sweep cron)
+- **2026-12-17** — Lock down database functions for Supabase; document the Supabase project
+- **2026-12-17** — Navy and apricot only on #FFFEFD; branded email and confirmation templates
+- **2026-12-17** — Add phone and Google sign-in, staff two-step verification, plans and sponsored placements
+- **2026-12-17** — Add offline scanning, reserved seating, photos, map and vendor setup
+- **2026-12-17** — Document environment, stage report and add end-to-end journeys
+- **2026-12-17** — Add the grounded planning assistant at /plan/assistant
+- **2026-12-17** — Add customer, vendor, organiser, gate and admin portals
+- **2026-12-17** — Fix sign-in audit, transfer visibility and founding commission
+- **2026-12-17** — Add engine unit tests and database integration tests
+- **2026-12-17** — Add platform database, domain engines and server services
+- **2026-12-17** — Use #FAFCEE as the page background
+- **2026-12-17** — Redesign in a gallery-style layout with navy and burgundy palette
+- **2026-12-17** — Build premium global events planning, discovery and ticketing site
