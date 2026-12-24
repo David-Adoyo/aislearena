@@ -26,7 +26,7 @@ const englishOnly = (path: string, opts: Partial<Entry> = {}): Entry => ({ url: 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const out: Entry[] = [];
   out.push(...translated("/", { changeFrequency: "daily", priority: 1 }));
-  for (const p of ["/events", "/venues", "/locations", "/plan", "/plan/assistant", "/how-it-works", "/trust", "/pricing", "/become-a-vendor", "/organise"])
+  for (const p of ["/events", "/venues", "/locations", "/plan", "/plan/assistant", "/how-it-works", "/trust", "/pricing", "/become-a-vendor", "/sell-tickets"])
     out.push(...translated(p, { changeFrequency: "weekly", priority: 0.7 }));
   for (const p of ["/guides", "/inspiration", "/help", "/legal/terms", "/legal/privacy", "/legal/cookies", "/legal/refunds"])
     out.push(englishOnly(p, { changeFrequency: "monthly", priority: 0.4 }));

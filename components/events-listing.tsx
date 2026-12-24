@@ -24,7 +24,7 @@ export function EventsListing({ events, locale, t, active }: { events: PublicEve
         {events.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <div key={e.slug} className="lift"><EventCard event={e} locale={locale} t={t} /></div>)}</div>
         ) : (
-          <EmptyState title={t.discover.noResults} body={t.home.launchingBody} action={<span className="flex flex-wrap gap-3"><ButtonLink href={L("/organise")}>{t.home.joinOrganiser}</ButtonLink>{DEMO_ENABLED && <ButtonLink href={L("/demo#demo-events")} variant="secondary">{t.demo.teaserCta}</ButtonLink>}</span>} />
+          <EmptyState title={t.discover.noResults} body={t.home.launchingBody} action={<span className="flex flex-wrap gap-3"><ButtonLink href={L("/sell-tickets")}>{t.home.joinOrganiser}</ButtonLink>{DEMO_ENABLED && <ButtonLink href={L("/demo#demo-events")} variant="secondary">{t.demo.teaserCta}</ButtonLink>}</span>} />
         )}
       </div>
       <div className="mt-20 bg-apricot p-8 sm:p-10">

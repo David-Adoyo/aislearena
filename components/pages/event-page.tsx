@@ -74,7 +74,7 @@ export async function EventPage({ params, searchParams, at }: { params: EventPar
   const type = getEventType(e.type);
   const tickets = e.ticketTypes.map((tt) => {
     const b = ticketPrice({ amount: tt.price, currency: e.currency }, e.feeModel);
-    return { id: tt.id, name: tt.name, description: tt.description, face: b.face, fee: b.fee, allIn: b.allIn, maxPerOrder: tt.maxPerOrder,
+    return { id: tt.id, name: tt.name, description: tt.description, face: b.face, fee: b.fee, allIn: b.allIn, maxPerOrder: tt.maxPerOrder, salesStart: tt.salesStart,
       state: tt.salesStart && Date.parse(tt.salesStart) > Date.now() ? ("not_yet" as const) : tt.salesEnd && Date.parse(tt.salesEnd) < Date.now() ? ("closed" as const) : availability(tt) };
   });
   const more = (await listEvents({ organiser: e.organiser, demo: e.isDemo ? "include" : "exclude" })).filter((x) => x.slug !== e.slug).slice(0, 3);
@@ -102,8 +102,9 @@ export async function EventPage({ params, searchParams, at }: { params: EventPar
       name: tk.name,
       price: (tk.allIn / 10 ** (new Intl.NumberFormat("en", { style: "currency", currency: e.currency }).resolvedOptions().maximumFractionDigits ?? 2)).toFixed(2),
       priceCurrency: e.currency,
-      availability: tk.state === "sold_out" ? "https://schema.org/SoldOut" : tk.state === "few_left" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock",
+      availability: tk.state === "sold_out" ? "https://schema.org/SoldOut" : tk.state === "few_left" ? "https://schema.org/LimitedAvailability" : tk.state === "not_yet" ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
       url: absoluteUrl(L(path)),
+      ...(tk.salesStart ? { validFrom: tk.salesStart } : {}),
     })),
     ...(e.ageRestriction ? { typicalAgeRange: e.ageRestriction.replace(/[^\d+-]/g, "") || undefined } : {}),
   };

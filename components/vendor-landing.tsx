@@ -51,7 +51,7 @@ export function VendorLanding({ locale, t }: { locale: Locale; t: Dictionary }) 
         <Container className="max-w-5xl text-center">
           <h2 id="trades" className="eyebrow !text-navy">{x.tradesTitle}</h2>
           <p className="display caps mt-6 text-[1.6rem] leading-[1.15] min-[400px]:text-[2rem] sm:text-[2.8rem]">
-            {x.trades.map((w, i) => <span key={w}>{w}{i < x.trades.length - 1 && <span className="mx-2 text-navy/40 sm:mx-3">•</span>}</span>)}
+            {x.trades.map((w, i) => <span key={w}><span className="whitespace-nowrap">{w}{i < x.trades.length - 1 && <span className="ms-2 text-navy/40 sm:ms-3" aria-hidden>•</span>}</span>{i < x.trades.length - 1 && " "}</span>)}
           </p>
         </Container>
       </section>

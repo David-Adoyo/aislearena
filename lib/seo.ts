@@ -58,6 +58,10 @@ export function pageMetadata({ title, description, path, locale, translated = tr
 
 export type JsonLd = Record<string, unknown>;
 
+function confirmedSocial(): string[] {
+  return (process.env.NEXT_PUBLIC_SOCIAL_LINKS ?? "").split(",").map((u) => u.trim()).filter((u) => /^https:\/\//.test(u));
+}
+
 export function organizationLd(): JsonLd {
   return {
     "@context": "https://schema.org",
@@ -65,10 +69,16 @@ export function organizationLd(): JsonLd {
     "@id": `${site.url}/#organization`,
     name: site.name,
     url: site.url,
-    logo: `${site.url}/icon.svg`,
+    logo: { "@type": "ImageObject", url: `${site.url}/logo.png`, width: 512, height: 512 },
     slogan: site.tagline,
     email: site.email,
-    sameAs: Object.values(site.social),
+    areaServed: { "@type": "Country", name: "Kenya" },
+    contactPoint: [
+      { "@type": "ContactPoint", contactType: "customer support", email: site.supportEmail, areaServed: "KE", availableLanguage: ["English", "Swahili"] },
+      { "@type": "ContactPoint", contactType: "sales", email: site.email, areaServed: "KE", availableLanguage: ["English", "Swahili"] },
+    ],
+    // Only accounts the business has confirmed it owns (comma-separated URLs); never guessed handles.
+    ...(confirmedSocial().length ? { sameAs: confirmedSocial() } : {}),
   };
 }
 

@@ -104,7 +104,7 @@ export default async function CityPage({ params }: PageProps<"/[lang]/locations/
           {events.length > 0 ? (
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => <div key={e.slug} className="lift"><EventCard event={e} locale={locale} t={t} /></div>)}</div>
           ) : (
-            <p className="mt-6 max-w-xl text-white/80">{t.home.launchingBody} <Link href={L("/organise")} className="font-semibold text-apricot underline underline-offset-4">{t.home.joinOrganiser}</Link></p>
+            <p className="mt-6 max-w-xl text-white/80">{t.home.launchingBody} <Link href={L("/sell-tickets")} className="font-semibold text-apricot underline underline-offset-4">{t.home.joinOrganiser}</Link></p>
           )}
           <div className="mt-10"><ButtonLink href={L(`/venues/${city.slug}`)} variant="light">{fill(t.locations.venuesIn, { city: city.name })}</ButtonLink></div>
         </Container>

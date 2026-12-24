@@ -73,3 +73,7 @@ signature from the business; "Build" means it is code work.
 ## Reminders
 - [x] Migration `0024_reminders.sql` applied on Supabase (24 Dec 2026).
 - [ ] Reminders run with the daily job at 03:00 UTC (06:00 in Nairobi). Text-message reminders start once Africa's Talking is connected.
+
+## Search engines
+
+See `docs/seo-playbook.md`: verify Google Search Console and Bing, submit the sitemap, run `npx tsx scripts/indexnow.ts`, create a Google Business Profile, and set `NEXT_PUBLIC_SOCIAL_LINKS` once social accounts exist.

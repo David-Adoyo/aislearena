@@ -15,7 +15,7 @@ export default async function HowPage({ params }: PageProps<"/[lang]/how-it-work
   const rows = [
     { key: "planners", title: t.how.planners, motif: "ring" as const, tone: "terracotta" as const, cta: { href: L("/plan"), label: t.home.ctaPlan }, steps: [[t.how.p1t, t.how.p1b], [t.how.p2t, t.how.p2b], [t.how.p3t, t.how.p3b]] },
     { key: "vendors", title: t.how.vendors, motif: "lens" as const, tone: "olive" as const, cta: { href: L("/become-a-vendor"), label: t.home.joinVendor }, steps: [[t.how.v1t, t.how.v1b], [t.how.v2t, t.how.v2b], [t.how.v3t, t.how.v3b]] },
-    { key: "organisers", title: t.how.organisers, motif: "note" as const, tone: "charcoal" as const, cta: { href: L("/organise"), label: t.home.joinOrganiser }, steps: [[t.how.o1t, t.how.o1b], [t.how.o2t, t.how.o2b], [t.how.o3t, t.how.o3b]] },
+    { key: "organisers", title: t.how.organisers, motif: "note" as const, tone: "charcoal" as const, cta: { href: L("/sell-tickets"), label: t.home.joinOrganiser }, steps: [[t.how.o1t, t.how.o1b], [t.how.o2t, t.how.o2b], [t.how.o3t, t.how.o3b]] },
   ];
   return (
     <>

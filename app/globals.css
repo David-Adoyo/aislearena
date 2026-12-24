@@ -218,6 +218,10 @@
   }
 }
 
+/* Off-screen sections are not laid out or painted (and their animations don't run) until
+   they come near the viewport; the intrinsic size keeps the scrollbar steady. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
 @media (prefers-reduced-motion: no-preference) {
   .reveal {
     animation: reveal 700ms var(--ease-out-soft) both;

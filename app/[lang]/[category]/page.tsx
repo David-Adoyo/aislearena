@@ -16,9 +16,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[category]
   const c = getCategory((await params).category);
   if (!c) return {};
   const g = getGroup(c.group);
+  // One intro plus one plain line on what you can do here; the group text often restates the intro.
+  const description = locale === "sw"
+    ? `${g.description.sw} Linganisha ${c.name.sw.toLowerCase()} Nairobi, Mombasa na kote Kenya, omba nukuu na ulipe amana kwa M-Pesa.`
+    : `${c.intro} Compare ${c.name.en.toLowerCase()} across Kenya, request itemised quotes and pay deposits by M-Pesa.`;
   return pageMetadata({
-    title: `${c.name[locale]} — compare quotes in Kenya`,
-    description: `${c.intro} ${g.description[locale]}`.slice(0, 158),
+    title: locale === "sw" ? `${c.name.sw} Kenya — Linganisha Nukuu` : `${c.name.en} in Kenya — Compare Quotes`,
+    description: description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, "")}…` : description,
     path: `/${c.slug}`,
     locale,
   });

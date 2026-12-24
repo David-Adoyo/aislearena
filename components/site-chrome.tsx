@@ -37,7 +37,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const secondary = [
     { href: L("/guides"), label: t.nav.guides },
     { href: L("/become-a-vendor"), label: t.nav.listBusiness },
-    { href: L("/organise"), label: t.nav.sellTickets },
+    { href: L("/sell-tickets"), label: t.nav.sellTickets },
     { href: L("/locations"), label: t.nav.locations },
     { href: L("/help"), label: t.footer.help },
     { href: "/account", label: "Sign in / My account" },
@@ -103,7 +103,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
       title: t.footer.business,
       links: [
         { href: L("/become-a-vendor"), label: t.nav.listBusiness },
-        { href: L("/organise"), label: t.nav.sellTickets },
+        { href: L("/sell-tickets"), label: t.nav.sellTickets },
         { href: L("/pricing"), label: t.footer.pricing },
       ],
     },

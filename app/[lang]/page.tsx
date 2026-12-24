@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { preload } from "react-dom";
+import { homeSeo } from "@/content/home-seo";
+import { JsonLd } from "@/components/json-ld";
+import { faqLd } from "@/lib/seo";
 import { eventPath, vendorPath } from "@/lib/urls";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,8 +29,9 @@ import { cn } from "@/lib/cn";
 import { slotPhoto } from "@/config/photos";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
-  const { locale, t } = await resolveLocale(params);
-  return { ...pageMetadata({ title: t.meta.homeTitle, description: t.meta.homeDescription, path: "/", locale }), title: { absolute: t.meta.homeTitle } };
+  const { locale } = await resolveLocale(params);
+  const h = homeSeo[locale === "sw" ? "sw" : "en"];
+  return { ...pageMetadata({ title: h.title, description: h.description, path: "/", locale }), title: { absolute: h.title } };
 }
 
 /** A section's own photo (config/photos.ts), or a plain brand panel until it has one. */
@@ -53,7 +58,7 @@ function Pill({ href, children, tone = "saffron", className }: { href: string; c
 /** Shown where real listings will appear, until they do: a way into the Demo section. */
 function DemoTeaser({ title, body, cta, href, light }: { title: string; body: string; cta: string; href: string; light?: boolean }) {
   return (
-    <section className={cn("relative overflow-hidden py-20 text-center sm:py-24", light ? "bg-mist text-navy" : "paper bg-apricot text-navy")}>
+    <section className={cn("cv-auto relative overflow-hidden py-20 text-center sm:py-24", light ? "bg-mist text-navy" : "paper bg-apricot text-navy")}>
       <Container className="relative max-w-3xl">
         <h2 className="display caps text-[1.8rem] leading-none min-[400px]:text-[2.2rem] sm:text-[3.2rem]">{title}</h2>
         <p className={cn("mx-auto mt-5 max-w-xl leading-relaxed", light ? "text-ink-2" : "text-navy/85")}>{body}</p>
@@ -66,6 +71,10 @@ function DemoTeaser({ title, body, cta, href, light }: { title: string; body: st
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { locale, t, L } = await resolveLocale(params);
   const x = t.landing;
+  const h = homeSeo[locale === "sw" ? "sw" : "en"];
+  // The hero's first still is the largest thing on the first screen: fetch it before anything else.
+  const firstStill = heroClips[0]?.poster.replace(/\.jpg$/, "");
+  if (firstStill) preload(`${firstStill}-1280.webp`, { as: "image", fetchPriority: "high", imageSrcSet: `${firstStill}-800.webp 800w, ${firstStill}-1280.webp 1280w`, imageSizes: "100vw" });
   const vendors = (await withSponsoredVendors(await listVendors({}), "home")).slice(0, 8);
   const events = (await withSponsoredEvents((await listEvents({})).filter((e) => !isPast(e)), "home")).slice(0, 8);
   const now = Date.now();
@@ -85,9 +94,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Collage variant="hero" sheer />
         )}
         <Container className="relative flex min-h-[640px] flex-col items-center justify-center py-24 text-center sm:min-h-[720px]">
-          <p className="eyebrow !text-apricot">{x.posterTop}</p>
-          <h1 id="hero-title" className="display caps mt-6 [text-shadow:0_2px_24px_rgba(14,26,59,0.55)] text-[3.2rem] leading-[0.95] text-white min-[420px]:text-[3.8rem] sm:text-[6rem] lg:text-[8rem]">
-            {x.posterA}<br /><span className="text-apricot">{x.posterB}</span>
+          <h1 id="hero-title">
+            {/* What the site is, in the words people search for, then the poster line. */}
+            <span className="eyebrow block !text-apricot [text-shadow:0_1px_12px_rgba(14,26,59,0.7)]">{h.h1Lead}</span>
+            <span className="display caps mt-6 block [text-shadow:0_2px_24px_rgba(14,26,59,0.55)] text-[3.2rem] leading-[0.95] text-white min-[420px]:text-[3.8rem] sm:text-[6rem] lg:text-[8rem]">
+              {x.posterA}<br /><span className="text-apricot">{x.posterB}</span>
+            </span>
           </h1>
           <p className="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
             {occasions.slice(0, 6).map((o) => o.name[locale]).join(" • ")}
@@ -129,7 +141,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* 3 — Full-bleed photo with a centred title */}
-      <section aria-labelledby="market" className="relative">
+      <section aria-labelledby="market" className="cv-auto relative">
         <div className="relative flex min-h-[560px] items-center justify-center sm:min-h-[680px]">
           <SlotImage slot="home.sell" sizes="100vw" />
           <div className="absolute inset-0 bg-navy/55" aria-hidden />
@@ -144,7 +156,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* 4 — On sale: event titles set huge, in two columns, like a line-up */}
       {events.length > 0 ? (
-        <section aria-labelledby="lineup" className="paper confetti relative overflow-hidden bg-navy py-24 text-white sm:py-32">
+        <section aria-labelledby="lineup" className="cv-auto paper confetti relative overflow-hidden bg-navy py-24 text-white sm:py-32">
           <Festoon swags={5} />
           <Collage variant="band" />
           <Container className="relative">
@@ -173,7 +185,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       )}
 
       {/* 5 — Occasions as square photo tiles on saffron */}
-      <section aria-labelledby="celebrate" className="paper confetti bg-navy py-24 text-white sm:py-32">
+      <section aria-labelledby="celebrate" className="cv-auto paper confetti bg-navy py-24 text-white sm:py-32">
         <Container>
           <h2 id="celebrate" className="display caps mx-auto max-w-3xl text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.8rem]">{x.celebrateTitle}</h2>
           <p className="mx-auto mt-5 max-w-xl text-center leading-relaxed text-white/80">{x.celebrateLead}</p>
@@ -195,7 +207,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* 6 — Plan and venues, two plain photo panels */}
-      <section aria-labelledby="plan" className="py-24 sm:py-32">
+      <section aria-labelledby="plan" className="cv-auto py-24 sm:py-32">
         <Container>
           <h2 id="plan" className="display caps text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.6rem]">{x.introTitle}</h2>
           <div className="mt-14 grid gap-6 md:grid-cols-2">
@@ -219,7 +231,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* 7 — Professionals as square cards */}
       {vendors.length > 0 ? (
-        <section aria-labelledby="pros" className="bg-mist py-24 sm:py-32">
+        <section aria-labelledby="pros" className="cv-auto bg-mist py-24 sm:py-32">
           <Container>
             <h2 id="pros" className="display caps text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.6rem]">{x.hireSub}</h2>
             <p className="mx-auto mt-5 max-w-xl text-center leading-relaxed text-ink-2">{x.hireBody}</p>
@@ -250,7 +262,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       )}
 
       {/* 8 — Full-bleed pocket photo */}
-      <section aria-labelledby="pocket" className="relative">
+      <section aria-labelledby="pocket" className="cv-auto relative">
         <div className="relative flex min-h-[520px] items-center justify-center sm:min-h-[620px]">
           <SlotImage slot="home.pocket" sizes="100vw" className="object-[50%_30%]" />
           <div className="absolute inset-0 bg-navy/55" aria-hidden />
@@ -263,7 +275,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* 9 — Guides as a plain text list */}
-      <section aria-labelledby="guides" className="py-24 sm:py-32">
+      <section aria-labelledby="guides" className="cv-auto py-24 sm:py-32">
         <Container className="max-w-4xl">
           <h2 id="guides" className="display caps text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.4rem]">{x.guidesTitle}</h2>
           <ul className="mt-12 border-t-2 border-navy">
@@ -281,14 +293,42 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* 10 — Welcome line, on saffron */}
-      <section aria-labelledby="welcome" className="paper bg-apricot py-20 text-center sm:py-28">
+      <section aria-labelledby="welcome" className="cv-auto paper bg-apricot py-20 text-center sm:py-28">
         <Container className="max-w-4xl">
           <h2 id="welcome" className="display caps text-[1.7rem] leading-[1.05] min-[400px]:text-[2.1rem] sm:text-[3.4rem]">{x.welcomeLine}</h2>
         </Container>
       </section>
 
+      {/* Questions and popular searches: answers people look for, and links to the pages that answer them. */}
+      <section aria-labelledby="home-faq" className="cv-auto bg-mist py-24 sm:py-32">
+        <JsonLd data={faqLd(h.faqs.map(([q, a]) => ({ q: q!, a: a! })))} />
+        <Container className="grid gap-14 lg:grid-cols-[1fr_380px]">
+          <div>
+            <h2 id="home-faq" className="display caps text-[1.8rem] leading-none min-[400px]:text-[2.2rem] sm:text-[3.2rem]">{h.faqTitle}</h2>
+            <div className="mt-8 border-t-2 border-navy">
+              {h.faqs.map(([q, a]) => (
+                <details key={q} className="group border-b border-navy/20 py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+                    {q}<span className="text-xl transition-transform group-open:rotate-45" aria-hidden>+</span>
+                  </summary>
+                  <p className="mt-3 leading-relaxed text-ink-2">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+          <nav aria-labelledby="popular">
+            <h2 id="popular" className="eyebrow">{h.popularTitle}</h2>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {h.popular.map(([label, href]) => (
+                <li key={href}><Link href={L(href!)} className="inline-flex rounded-full border-2 border-navy bg-white px-4 py-2 text-sm font-semibold hover:bg-navy hover:text-white">{label}</Link></li>
+              ))}
+            </ul>
+          </nav>
+        </Container>
+      </section>
+
       {/* 11 — Join: photo and text, square */}
-      <section aria-labelledby="join" className="py-24 sm:py-32">
+      <section aria-labelledby="join" className="cv-auto py-24 sm:py-32">
         <Container>
           <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
             <div className="relative aspect-[4/5] overflow-hidden bg-navy">
@@ -301,7 +341,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <p className="mt-4 max-w-md leading-relaxed text-ink-2">{x.ticketsBody}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Pill href={L("/become-a-vendor")} tone="navy">{t.home.joinVendor}</Pill>
-                <Pill href={L("/organise")}>{t.home.joinOrganiser}</Pill>
+                <Pill href={L("/sell-tickets")}>{t.home.joinOrganiser}</Pill>
               </div>
             </div>
           </div>

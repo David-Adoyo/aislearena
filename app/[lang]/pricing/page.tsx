@@ -15,7 +15,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
   const plans = [
     { name: "For professionals", price: `${commercial.serviceCommissionPct}%`, unit: "commission on completed bookings", cta: { href: L("/become-a-vendor"), label: t.home.joinVendor },
       items: ["Free storefront with packages and portfolio", "Unlimited enquiries and structured quotations", "Deposits and milestone payments tracked for you", `Founding professionals: ${commercial.foundingVendorCommissionPct}% for the first ${commercial.foundingPeriodMonths} months`] },
-    { name: "For organisers", price: `${commercial.ticketFeePct}%`, unit: "per paid ticket · free events are free", cta: { href: L("/organise"), label: t.home.joinOrganiser }, featured: true,
+    { name: "For organisers", price: `${commercial.ticketFeePct}%`, unit: "per paid ticket · free events are free", cta: { href: L("/sell-tickets"), label: t.home.joinOrganiser }, featured: true,
       items: ["Choose who pays the fee: buyer, organiser, or fee-inclusive pricing", "Unlimited ticket types, promo codes and gates", "Secure QR tickets and multi-gate scanning on any phone", "Live sales and attendance dashboards"] },
     { name: "For planners", price: "Free", unit: "always", cta: { href: L("/plan"), label: t.home.ctaPlan },
       items: ["Checklist and budget planner", "Request and compare quotations", "Shared planning with your partner or family", "Clear payment schedules for every booking"] },

@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
-import { ApplicationPage } from "@/components/application-page";
-import { pageMetadata } from "@/lib/seo";
+import { permanentRedirect } from "next/navigation";
+import { localePath } from "@/i18n/config";
 import { resolveLocale } from "@/lib/page";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/organise">): Promise<Metadata> {
-  const { locale, t } = await resolveLocale(params);
-  return pageMetadata({ title: `${t.nav.sellTickets} — event ticketing with all-in pricing`, description: `${t.how.o1b} ${t.how.o2b}`.slice(0, 158), path: "/organise", locale });
-}
-
+/** The organiser page moved to /sell-tickets, the words people search for. */
 export default async function Organise({ params }: PageProps<"/[lang]/organise">) {
-  const { locale, t } = await resolveLocale(params);
-  return <ApplicationPage kind="organiser" locale={locale} t={t} title={t.nav.sellTickets} lead={t.how.o2b} points={[t.how.o1b, t.how.o2b, t.how.o3b]} />;
+  const { locale } = await resolveLocale(params);
+  permanentRedirect(localePath(locale, "/sell-tickets"));
 }
