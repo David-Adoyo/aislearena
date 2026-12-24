@@ -638,4 +638,38 @@ describe.skipIf(!enabled)("platform integration", () => {
     expect(days.reduce((n, d) => n + d.tickets, 0)).toBe(await q(
       "select count(*) as n from public.tickets t join public.ticket_orders o on o.id = t.order_id where o.event_id = $1 and o.source = 'sale' and o.paid_at is not null and o.status in ('paid','fulfilled','partially_refunded')", [eventId]));
   });
+
+  it("reminders: the day before an event, once only, never for sample data, and they respect preferences", async () => {
+    const rem = await import("@/lib/server/reminders");
+    delete process.env.RESEND_API_KEY; // never send real email from tests
+    const orgId = id("org:sample-nairobi-sound-society");
+    const ev = (await db.asService((c) => db.one<{ id: string; starts_at: string }>(c, `insert into public.public_events (organisation_id, slug, title, type, city, country_code, venue_name, timezone, starts_at, ends_at, currency, capacity, status, is_demo)
+      values ($1, 'test-reminders', 'Reminder Night (Test)', 'music', 'nairobi', 'KE', 'Test Hall', 'Africa/Nairobi', now() + interval '3 days', now() + interval '3 days 3 hours', 'KES', 100, 'published', false) returning id, starts_at`, [orgId])))!;
+    const tt = (await db.asService((c) => db.one<{ id: string }>(c, "insert into public.ticket_types (event_id, name, price, currency, capacity) values ($1, 'Regular', 100000, 'KES', 50) returning id", [ev.id])))!.id;
+    const buy = async (uid: string | null, email: string) => {
+      const r = await ticketing.createOrder({ uid, eventId: ev.id, lines: [{ ticket_type_id: tt, quantity: 2 }], email, name: "Amina Wanjiru" });
+      expect(r.ok).toBe(true);
+      await db.asService((c) => c.query("select public.fulfil_ticket_order($1)", [(r as { orderId: string }).orderId]));
+    };
+    await buy(null, "reminder-test@aislearena.co.ke");
+    await buy(U.customer, "optout-test@aislearena.co.ke");
+    await rem.savePrefs(U.customer, { ...rem.DEFAULT_PREFS, event_reminders: false });
+    expect((await rem.getPrefs(U.customer)).event_reminders).toBe(false);
+
+    const dayBefore = new Date(new Date(ev.starts_at).getTime() - 24 * 3600 * 1000);
+    const twoDaysBefore = new Date(new Date(ev.starts_at).getTime() - 48 * 3600 * 1000);
+    expect((await rem.runReminders(twoDaysBefore)).eventReminders).toBe(0); // too early
+    const first = await rem.runReminders(dayBefore);
+    expect(first.eventReminders).toBe(1);
+    const sentTo = await db.asService((c) => db.many<{ to_address: string }>(c, "select to_address from public.notifications where template_key = 'event_reminder.email' and subject like '%Reminder Night%'"));
+    expect(sentTo.map((x) => x.to_address)).toEqual(["reminder-test@aislearena.co.ke"]); // opted-out buyer skipped; demo events never included
+    expect((await rem.runReminders(dayBefore)).eventReminders).toBe(0); // never twice
+
+    // Turning reminders back on is saved; marketing consent changes are recorded.
+    await rem.savePrefs(U.customer, { ...rem.DEFAULT_PREFS, marketing_email: true });
+    expect((await rem.getPrefs(U.customer)).marketing_email).toBe(true);
+    expect(Number((await db.asService((c) => db.one<{ n: string }>(c, "select count(*) as n from public.consents where user_id = $1 and purpose = 'marketing_email' and granted", [U.customer])))!.n)).toBe(1);
+    await rem.savePrefs(U.customer, rem.DEFAULT_PREFS);
+    await db.asService((c) => c.query("update public.public_events set is_demo = true where id = $1", [ev.id]));
+  });
 });

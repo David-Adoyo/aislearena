@@ -76,6 +76,19 @@ export function contentFor(key: string, vars: Record<string, string | number | n
       return { preheader: subject, heading: "Booking confirmed", paragraphs: text.split(/\n\n/).slice(0, -2).flatMap((p) => p.split("\n")).filter(Boolean), cta: url ? { label: "View booking", url } : undefined };
     case "tickets_issued.email":
       return { preheader: subject, heading: "You're going", paragraphs: [`Hi ${v("name")},`, `Your order ${v("reference")} for ${v("event")} is confirmed. Your tickets are in your account — show the QR code at the gate.`], cta: url ? { label: "View my tickets", url } : undefined };
+    case "event_reminder.email":
+    case "payment_due.email":
+    case "booking_upcoming.email":
+    case "booking_upcoming_vendor.email": {
+      const label = { "event_reminder.email": "View my tickets", "payment_due.email": "Pay now", "booking_upcoming.email": "View booking", "booking_upcoming_vendor.email": "View booking" }[key];
+      const heading = { "event_reminder.email": "See you tomorrow", "payment_due.email": "A payment is due", "booking_upcoming.email": "Coming up soon", "booking_upcoming_vendor.email": "Coming up soon" }[key];
+      return {
+        preheader: subject, heading,
+        paragraphs: text.split(/\n+/).filter((l) => l && !l.includes(url || "\u0000") && l !== "— Aisle & Arena"),
+        cta: url ? { label, url } : undefined,
+        footnote: `You're getting this because reminders are on in your account. Change them any time: ${(process.env.APP_URL ?? "").replace(/\/$/, "")}/account/notifications`,
+      };
+    }
     default:
       return { preheader: subject, heading: subject, paragraphs: text.split(/\n+/).filter((l) => l && !l.includes(url || "\u0000")), cta: url ? { label: "Open", url } : undefined };
   }

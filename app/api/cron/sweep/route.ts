@@ -2,12 +2,14 @@ import { timingSafeEqual } from "node:crypto";
 import { asService, dbConfigured, many } from "@/lib/server/db";
 import { autoCompleteDue } from "@/lib/server/bookings";
 import { confirmIntent } from "@/lib/server/payments";
+import { runReminders } from "@/lib/server/reminders";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Scheduled sweeper (Vercel Cron or pg_cron): releases expired ticket holds, re-queries
- * payments stuck in "pending" (missed callbacks), and auto-completes delivered bookings.
+ * payments stuck in "pending" (missed callbacks), auto-completes delivered bookings,
+ * and sends the day's reminders (events tomorrow, payments due, services coming up).
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -22,5 +24,7 @@ export async function GET(req: Request) {
   await asService((c) => c.query("update public.payment_intents set status = 'timed_out', failure_reason = 'No response from provider' where status in ('pending', 'created') and created_at < now() - interval '2 days'"));
   const completed = await autoCompleteDue();
   const billing = await asService((c) => c.query("select public.sweep_billing() as r").then((r) => r.rows[0]?.r ?? {}));
-  return Response.json({ released, requeried: stuck.length, confirmed, completed, billing });
+  // Reminders never block the rest of the sweep (e.g. before their database change is applied).
+  const reminders = await runReminders().catch((e: Error) => ({ error: e.message.slice(0, 200) }));
+  return Response.json({ released, requeried: stuck.length, confirmed, completed, billing, reminders });
 }

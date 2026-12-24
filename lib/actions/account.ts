@@ -195,3 +195,12 @@ export async function reportAction(form: FormData) {
   const r = await fileReport(v.id, str(form, "entity_type"), str(form, "entity_id"), str(form, "reason") || "other", str(form, "detail").slice(0, 2000));
   back(path, r.ok ? "ok" : "error", r.ok ? "Thanks — our trust & safety team will review this." : r.message);
 }
+
+export async function notificationPrefsAction(form: FormData) {
+  const v = await requireViewer("/account/notifications");
+  const on = (k: string) => form.get(k) === "on";
+  const { savePrefs } = await import("@/lib/server/reminders");
+  await savePrefs(v.id, { email: on("email"), sms: on("sms"), event_reminders: on("event_reminders"), payment_reminders: on("payment_reminders"), booking_reminders: on("booking_reminders"), marketing_email: on("marketing_email") });
+  revalidatePath("/[lang]/account/notifications", "page");
+  back("/account/notifications", "ok", "Notification settings saved.");
+}

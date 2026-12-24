@@ -8,6 +8,7 @@ export function accountNav(active: string, v: Viewer): NavItem[] {
     { href: "/account/bookings", label: "Bookings" },
     { href: "/account/tickets", label: "Tickets" },
     { href: "/account/saved", label: "Saved" },
+    { href: "/account/notifications", label: "Notifications" },
     { href: "/account/security", label: "Security" },
   ];
   for (const o of v.orgs) {

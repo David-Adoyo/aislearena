@@ -128,7 +128,7 @@ export function PortalShell({ title, subtitle, nav, children, eyebrow, actions }
         {actions}
       </div>
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <nav aria-label={`${title} sections`} className="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+        <nav aria-label={`${title} sections`} className="-mx-5 min-w-0 overflow-x-auto px-5 lg:mx-0 lg:px-0">
           <ul className="flex gap-2 lg:flex-col lg:gap-1">
             {nav.map((n) => (
               <li key={n.href}>
