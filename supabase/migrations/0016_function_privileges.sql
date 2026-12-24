@@ -31,4 +31,4 @@ begin
   end loop;
 end $$;
 -- Everything else (create_ticket_order, fulfil_ticket_order, hold_order_seats, assign_order_seats,
--- release_expired_holds, reserve_stock, audit, auth_email, sweep_billing) is service-only.
+-- release_expired_holds, reserve_stock, audit, sweep_billing) is service-only. (auth_email: see 0025.)

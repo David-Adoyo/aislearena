@@ -1,22 +1,22 @@
 import type { NavItem } from "./ui";
 import type { Viewer } from "@/lib/server/auth";
 
-export function accountNav(active: string, v: Viewer): NavItem[] {
+export function accountNav(active: string, v: Viewer, T: (s: string) => string = (s) => s): NavItem[] {
   const items: NavItem[] = [
-    { href: "/account", label: "Overview" },
-    { href: "/account/events/new", label: "Plan an event" },
-    { href: "/account/bookings", label: "Bookings" },
-    { href: "/account/tickets", label: "Tickets" },
-    { href: "/account/saved", label: "Saved" },
-    { href: "/account/notifications", label: "Notifications" },
-    { href: "/account/security", label: "Security" },
+    { href: "/account", label: T("Overview") },
+    { href: "/account/events/new", label: T("Plan an event") },
+    { href: "/account/bookings", label: T("Bookings") },
+    { href: "/account/tickets", label: T("Tickets") },
+    { href: "/account/saved", label: T("Saved") },
+    { href: "/account/notifications", label: T("Notifications") },
+    { href: "/account/security", label: T("Security") },
   ];
   for (const o of v.orgs) {
-    if (o.capabilities.includes("vendor")) items.push({ href: `/business/${o.slug}`, label: `${o.name} · business` });
-    if (o.capabilities.includes("organiser")) items.push({ href: `/organiser/${o.slug}`, label: `${o.name} · events` });
+    if (o.capabilities.includes("vendor")) items.push({ href: `/business/${o.slug}`, label: `${o.name} · ${T("business")}` });
+    if (o.capabilities.includes("organiser")) items.push({ href: `/organiser/${o.slug}`, label: `${o.name} · ${T("events")}` });
   }
-  if (!v.orgs.length) items.push({ href: "/business", label: "List your business" });
-  if (v.staffRole) items.push({ href: "/admin", label: "Platform admin" });
+  if (!v.orgs.length) items.push({ href: "/business", label: T("List your business") });
+  if (v.staffRole) items.push({ href: "/admin", label: T("Platform admin") });
   return items.map((i) => ({ ...i, active: i.href === active }));
 }
 

@@ -13,6 +13,7 @@ import { eventSeats, getEventBySlug } from "@/lib/server/ticketing";
 import { getViewer } from "@/lib/server/session";
 import { demoTicketTypeId } from "@/lib/demo-ids";
 import { DbCheckout } from "@/components/app/db-checkout";
+import { translator } from "@/lib/app-i18n";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false } };
 
@@ -31,13 +32,13 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
         const qty = Math.floor(Number(q));
         return type && qty > 0 ? [{ type, quantity: Math.min(qty, type.max_per_order) }] : [];
       });
-      if (lines.length === 0) redirect(L(`/event/${slug}`));
+      if (lines.length === 0) redirect(L(eventPath(db.event)));
       const v = await getViewer();
       return (
         <Container className="py-10">
           <Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: db.event.title, href: L(eventPath(db.event)) }, { name: t.checkout.title }]} />
           <h1 className="display mb-8 mt-6 text-4xl">{t.checkout.title}</h1>
-          <DbCheckout event={db.event} lines={lines} sel={sel} sp={sp} viewer={v ? { name: v.name, email: v.email } : null}
+          <DbCheckout T={translator(locale)} event={db.event} lines={lines} sel={sel} sp={sp} viewer={v ? { name: v.name, email: v.email } : null}
             seats={lines.some((l) => l.type.seated) ? await eventSeats(db.event.id) : []} />
         </Container>
       );

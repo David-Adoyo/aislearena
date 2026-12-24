@@ -22,3 +22,6 @@ remaining translation work go into Kiswahili, starting with the signed-in screen
 - hreflang and the sitemap list English and Kiswahili only.
 - The routing still supports more prefixed languages: adding one means adding it to `locales` and adding a
   dictionary.
+
+## Update, 24 Dec 2026
+Signed-in customer screens are translated with a phrase book keyed on the English text (`i18n/app-sw.ts`, `lib/app-i18n.ts`), so English stays readable in the code and a missing phrase falls back to English. Account addresses stay unprefixed and follow a remembered-language cookie; business, organiser and admin portals remain English for now.

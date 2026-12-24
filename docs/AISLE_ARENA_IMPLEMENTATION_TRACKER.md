@@ -28,7 +28,7 @@
 - Venue commission as its own fee kind
 - Analytics dashboard
 - Notification preferences, event reminders
-- Kiswahili for signed-in screens, guides, help and legal pages
+- Kiswahili for guides, help and legal pages (customer account, sign-in, checkout and payment screens done 24 Dec 2026; business, organiser and admin portals stay English)
 - Load test, restore drill, Core Web Vitals
 
 ## Blocked
@@ -54,3 +54,10 @@
 3. Vercel Pro and Supabase Pro
 4. Payment provider go-live (Paystack activation, Daraja production)
 5. WhatsApp provider choice
+
+## 24 Dec 2026 — Kiswahili for signed-in customer screens
+- Account (overview, bookings, enquiries, tickets, saved, notifications, security, planning workspace), sign-in and two-step, checkout and payment pages now follow the visitor's language. Phrase book: `i18n/app-sw.ts`; translator: `lib/app-i18n.ts`; `tests/app-sw.test.ts` fails if any phrase lacks Kiswahili.
+- Unprefixed account addresses follow the remembered language (`aa_lang` cookie, set only on full page loads so background prefetches cannot change it).
+- Fixed: migration 0025 lets signed-in users call `auth_email()` again; 0016 had removed it, so any ticket list with a pending transfer failed. Applied on Supabase.
+- Fixed: booking, enquiry and workspace pages no longer overflow on phones; wide tables are keyboard-scrollable.
+- Kiswahili wording should be reviewed by a native speaker before launch.

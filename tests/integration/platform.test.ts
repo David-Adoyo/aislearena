@@ -168,6 +168,11 @@ describe.skipIf(!enabled)("platform integration", () => {
     const mine = labels[1]!;
     await db.asUser(U.customer, (c) => c.query("insert into public.ticket_transfers (ticket_id, from_user, to_email) values ($1, $2, 'vendor@demo.aisleandarena.test')", [mine.id, U.customer]));
     const tr = await db.asService((c) => db.one<{ id: string }>(c, "select id from public.ticket_transfers where ticket_id = $1", [mine.id]));
+    // With a transfer pending, both sides can still list their tickets and transfers (the read policy calls auth_email()).
+    const sent = await db.asUser(U.customer, (c) => db.many(c, "select id from public.ticket_transfers where status = 'pending'"));
+    expect(sent.length).toBeGreaterThan(0);
+    const incoming = await db.asUser(U.vendor, (c) => db.many<{ id: string }>(c, "select id from public.ticket_transfers where status = 'pending'"));
+    expect(incoming.map((x) => x.id)).toContain(tr!.id);
     const newId = await db.asUser(U.vendor, async (c) => (await db.one<{ id: string }>(c, "select public.accept_ticket_transfer($1) as id", [tr!.id]))!.id);
     const moved = await db.asService((c) => db.one<{ seat: string }>(c, "select public.seat_label(seat_id) as seat from public.tickets where id = $1", [newId]));
     expect(moved!.seat).toBe("Stalls · Row A · Seat 2");

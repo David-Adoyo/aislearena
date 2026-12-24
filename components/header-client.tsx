@@ -56,8 +56,12 @@ export function PreferencesButton({ locale, countries, regions, labels, compact 
     }
     setOpen(false);
     if (lang !== locale) {
+      // Remembered so signed-in screens (which use unprefixed addresses) follow the choice too.
+      writeCookie("aa_lang", lang);
       const { path } = stripLocale(pathname);
-      router.push(localePath(lang, path));
+      const target = localePath(lang, path);
+      if (target === pathname) router.refresh();
+      else router.push(target);
     }
   }
 

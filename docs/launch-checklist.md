@@ -35,7 +35,7 @@ signature from the business; "Build" means it is code work.
 
 - Logo and favicon redesign (Canva allowance resets 1 January 2027; a vector version can be drawn now).
 - Remaining photos: scheduled with Figma for 19 December (list in `docs/design.md`).
-- Languages: decided — English and Kiswahili only (ADR 0005). The signed-in screens, help, guides and legal pages are still English-only; translating them into Kiswahili is the remaining language work.
+- Languages: decided — English and Kiswahili only (ADR 0005). Customer account, sign-in, checkout and payment screens are in Kiswahili (24 Dec 2026); help, guides and legal pages are still English-only. Have a native Kiswahili speaker review `i18n/app-sw.ts` and the public dictionary before launch.
 
 ## 4. Switch to production (build, once 1 and 2 are done)
 
