@@ -221,7 +221,8 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
         </div>
       )}
 
-      {tab === "design" && (
+      {tab === "design" && !d.brandingReady && <Notice>Ticket design is being switched on. Your tickets use the standard Aisle &amp; Arena design until then; check back shortly.</Notice>}
+      {tab === "design" && d.brandingReady && (
         <>
           <Card title="Ticket design" className="mb-6">
             <p className="mb-6 max-w-2xl text-ink-2">Make tickets look like your event: your colours, your logo and a short note for guests. It&rsquo;s free, and it updates every ticket for this event straight away, including ones already sold. Buyers see it on their ticket in their account.</p>

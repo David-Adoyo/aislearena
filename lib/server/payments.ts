@@ -1,4 +1,5 @@
 import "server-only";
+import { brandCols } from "./ticket-branding";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { computeFee } from "@/modules/fees/engine";
@@ -204,7 +205,7 @@ async function applySuccess(intent: IntentRow, providerId: string, status: Provi
     if (intent.ticket_order_id) {
       const o = await one<{ id: string; event_id: string; org: string; country: string; face_total: number; fee_total: number; discount_total: number; total: number; fee_rule: { model: string; fee_bps: number }; buyer_email: string; buyer_id: string | null; buyer_name: string; reference: string; title: string; ticket_bg: string | null; ticket_accent: string | null; ticket_message: string; logo: string | null; starts_at: Date; venue_name: string; timezone: string }>(
         c, `select o.id, o.event_id, e.organisation_id as org, e.country_code as country, o.face_total, o.fee_total, o.discount_total, o.total, o.fee_rule,
-                   o.buyer_email, o.buyer_id, o.buyer_name, o.reference, e.title, e.ticket_bg, e.ticket_accent, e.ticket_message, e.starts_at, e.venue_name, e.timezone,
+                   o.buyer_email, o.buyer_id, o.buyer_name, o.reference, e.title, ${await brandCols(c)}, e.starts_at, e.venue_name, e.timezone,
                    (select m.id::text from public.media_assets m where m.event_id = e.id and m.gallery = 'ticket_logo' and m.storage_path <> 'pending' limit 1) as logo
               from public.ticket_orders o join public.public_events e on e.id = o.event_id where o.id = $1`, [intent.ticket_order_id]);
       await c.query("savepoint fulfil");

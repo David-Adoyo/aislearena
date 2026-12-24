@@ -1,4 +1,5 @@
 import "server-only";
+import { brandCols } from "./ticket-branding";
 import type { PoolClient } from "pg";
 import { resolveFeeRule, type FeeRule } from "@/modules/fees/engine";
 import { credentialHash, issueCredential, verifyCredential } from "@/modules/ticketing/credentials";
@@ -119,11 +120,11 @@ export type TicketView = {
 
 /** Holder-scoped by the WHERE clause; read with the service role because a transferred ticket's order belongs to someone else. */
 export async function myTickets(uid: string) {
-  return asService((c) => many<TicketView>(c, `select t.id, t.status::text, t.holder_name, t.credential_version, t.created_at, t.event_id, t.checked_in_at, tt.name as type_name,
+  return asService(async (c) => many<TicketView>(c, `select t.id, t.status::text, t.holder_name, t.credential_version, t.created_at, t.event_id, t.checked_in_at, tt.name as type_name,
       e.title as event_title, e.slug as event_slug, e.starts_at, e.venue_name, o.reference as order_reference, (tt.transferable and e.allow_transfers) as transferable, t.is_demo,
       (select to_email from public.ticket_transfers x where x.ticket_id = t.id and x.status = 'pending') as pending_transfer,
       public.seat_label(t.seat_id) as seat,
-      e.ticket_bg, e.ticket_accent, e.ticket_message, e.ticket_show_cover,
+      ${await brandCols(c)},
       (select m.id::text from public.media_assets m where m.event_id = e.id and m.gallery = 'ticket_logo' and m.storage_path <> 'pending' limit 1) as ticket_logo,
       (select m.id::text from public.media_assets m where m.event_id = e.id and m.gallery = 'promo' and m.storage_path <> 'pending' order by m.position, m.created_at limit 1) as cover,
       (select o.name from public.organisations o where o.id = e.organisation_id) as org_name
