@@ -24,7 +24,7 @@ const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? esc(u) : "#");
 const font = "font-family:Rubik,'Segoe UI',Helvetica,Arial,sans-serif";
 
 export function renderEmailHtml(c: EmailContent, opts: { siteUrl?: string; address?: string } = {}) {
-  const site = opts.siteUrl ?? "https://aisleandarena.com";
+  const site = opts.siteUrl ?? "https://aislearena.co.ke";
   const para = c.paragraphs.map((p) => `<p style="margin:0 0 16px;${font};font-size:16px;line-height:1.6;color:${NAVY}">${esc(p)}</p>`).join("");
   const code = c.code
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td style="background:${APRICOT};border-radius:12px;padding:18px 28px;${font};font-size:34px;font-weight:800;letter-spacing:10px;color:${NAVY}">${esc(c.code)}</td></tr></table>`

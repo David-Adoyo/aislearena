@@ -20,7 +20,7 @@ export async function deliverLead(kind: string, data: Record<string, unknown>): 
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.LEADS_FROM ?? "Aisle & Arena <noreply@aisleandarena.com>",
+      from: process.env.LEADS_FROM ?? "Aisle & Arena <hello@aislearena.co.ke>",
       to: [inbox],
       subject: `New ${kind} — Aisle & Arena`,
       html: `<table>${rows}</table>`,

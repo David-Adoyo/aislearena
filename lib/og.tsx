@@ -30,7 +30,7 @@ export async function ogCard({ eyebrow, title, meta }: { eyebrow: string; title:
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#FFE4BF" }}>
           <div>{meta ?? "Plan it. Book it. Live it."}</div>
-          <div>aisleandarena.com</div>
+          <div>aislearena.co.ke</div>
         </div>
       </div>
     ),

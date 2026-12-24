@@ -71,7 +71,7 @@ export function AddToCalendar({ title, start, end, location, description, label 
   const esc = (s: string) => s.replace(/[\\;,]/g, (m) => `\\${m}`).replace(/\n/g, "\\n");
   const ics = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aisle & Arena//Events//EN", "BEGIN:VEVENT",
-    `UID:${stamp(start)}-${title.length}@aisleandarena.com`, `DTSTAMP:${stamp(new Date().toISOString())}`,
+    `UID:${stamp(start)}-${title.length}@aislearena.co.ke`, `DTSTAMP:${stamp(new Date().toISOString())}`,
     `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`, `SUMMARY:${esc(title)}`, `LOCATION:${esc(location)}`, `DESCRIPTION:${esc(description)}`,
     "END:VEVENT", "END:VCALENDAR",
   ].join("\r\n");

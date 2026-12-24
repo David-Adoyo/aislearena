@@ -3,7 +3,7 @@
 ## Where things run
 | Piece | Service | Notes |
 |---|---|---|
-| Web app | Vercel project `aislearena` | Pushes to `claude/lucid-hamilton-8tsu08` deploy automatically to https://aislearena.vercel.app |
+| Web app | Vercel project `aislearena` | Pushes to `claude/lucid-hamilton-8tsu08` deploy automatically to https://aislearena.co.ke (www.aislearena.co.ke and aislearena.vercel.app forward there with a 308) |
 | Database | Supabase project `aislearenaevents` (`ihvexkvanmgfiwbwfxtt`, Paris) | Migrations in `supabase/migrations/` |
 | Email | Resend, domain aislearena.co.ke (verified) | Sender hello@aislearena.co.ke; DNS at HostPinnacle |
 | Domain | aislearena.co.ke | Not yet pointed at Vercel |

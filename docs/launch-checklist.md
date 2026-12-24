@@ -7,7 +7,7 @@ signature from the business; "Build" means it is code work.
 
 | Item | Why it blocks launch | Where it goes |
 |---|---|---|
-| Domain (e.g. aisleandarena.com or .co.ke) | Canonical URLs, sitemap, email sending domain | Vercel project → Domains; `NEXT_PUBLIC_SITE_URL` |
+| Domain: done — https://aislearena.co.ke (24 Dec 2026) | Canonical URLs, sitemap, email sending domain | www and aislearena.vercel.app forward to it; `NEXT_PUBLIC_SITE_URL` and `APP_URL` set |
 | Vercel Pro plan | Hobby is for non-commercial use only; ticket sales are commercial. Pro also allows the 5-minute sweep cron | Vercel billing; then set the cron in `vercel.json` to `*/5 * * * *` |
 | Supabase Pro plan | Free projects pause after a week without traffic and have no point-in-time backups | Supabase billing |
 | M-Pesa Daraja go-live | Real mobile-money payments | Safaricom shortcode + keys in Vercel env (`docs/env.md`) |

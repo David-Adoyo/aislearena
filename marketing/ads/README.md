@@ -30,13 +30,13 @@ Get paid by M-Pesa." → "Founding professionals pay 8% commission for 6 months"
 join, the founding rate) and the application form is always one tap away on phones. Use a tracking link per
 platform so applications can be traced to the ad:
 
-- Meta: `https://aislearena.vercel.app/become-a-vendor?utm_source=meta&utm_medium=paid_social&utm_campaign=pros_founding`
-- TikTok: `https://aislearena.vercel.app/become-a-vendor?utm_source=tiktok&utm_medium=paid_social&utm_campaign=pros_founding`
-- Google: `https://aislearena.vercel.app/become-a-vendor?utm_source=google&utm_medium=display&utm_campaign=pros_founding`
-- WhatsApp: `https://aislearena.vercel.app/become-a-vendor?utm_source=whatsapp&utm_medium=social&utm_campaign=pros_founding`
+- Meta: `https://aislearena.co.ke/become-a-vendor?utm_source=meta&utm_medium=paid_social&utm_campaign=pros_founding`
+- TikTok: `https://aislearena.co.ke/become-a-vendor?utm_source=tiktok&utm_medium=paid_social&utm_campaign=pros_founding`
+- Google: `https://aislearena.co.ke/become-a-vendor?utm_source=google&utm_medium=display&utm_campaign=pros_founding`
+- WhatsApp: `https://aislearena.co.ke/become-a-vendor?utm_source=whatsapp&utm_medium=social&utm_campaign=pros_founding`
 - Swahili page: replace `/become-a-vendor` with `/sw/become-a-vendor`
 
-Swap in the real domain once it's live, and re-render with `AD_URL_TEXT=yourdomain.co.ke/join`.
+The ads show aislearena.co.ke/become-a-vendor. To change the address shown, re-render with `AD_URL_TEXT=…`.
 
 ## Ad wording
 

@@ -70,10 +70,10 @@ for (const [name, t] of Object.entries(auth)) {
   writeFileSync(`supabase/templates/${name}.html`, withUrl(renderEmailHtml(t.content, { siteUrl: site }), t.url));
 }
 
-const sample = (c: EmailContent) => renderEmailHtml(c, { siteUrl: "https://aisleandarena.com" });
+const sample = (c: EmailContent) => renderEmailHtml(c, { siteUrl: "https://aislearena.co.ke" });
 const previews = [
-  sample({ ...auth.confirmation.content, code: "482913", cta: { label: "Confirm email", url: "https://aisleandarena.com/sign-in?step=code" } }),
-  sample({ preheader: "Booking confirmed", heading: "Booking confirmed", paragraphs: ["Hi Amina,", "Your booking AA-7Q2K with Lens & Light Studio is confirmed.", "Total: KES 85,000 · Paid so far: KES 25,500"], cta: { label: "View booking", url: "https://aisleandarena.com/account/bookings" } }),
+  sample({ ...auth.confirmation.content, code: "482913", cta: { label: "Confirm email", url: "https://aislearena.co.ke/sign-in?step=code" } }),
+  sample({ preheader: "Booking confirmed", heading: "Booking confirmed", paragraphs: ["Hi Amina,", "Your booking AA-7Q2K with Lens & Light Studio is confirmed.", "Total: KES 85,000 · Paid so far: KES 25,500"], cta: { label: "View booking", url: "https://aislearena.co.ke/account/bookings" } }),
 ];
 writeFileSync("docs/email-preview.html", `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Email previews</title></head><body style="margin:0;background:#eee">${previews.map((h) => `<iframe srcdoc="${h.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" style="display:block;width:640px;height:760px;margin:24px auto;border:0;background:#fff"></iframe>`).join("")}</body></html>`);
 console.log("Wrote supabase/templates/*.html and docs/email-preview.html");

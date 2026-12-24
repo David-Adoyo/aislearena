@@ -65,7 +65,7 @@ Sample businesses and events exist only so the design can be reviewed. They are 
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Canonical origin (default `https://aisleandarena.com`) |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin (default and live: `https://aislearena.co.ke`) |
 | `NEXT_PUBLIC_DEMO_CONTENT` | `on` / `off` to override sample-content gating |
 | `RESEND_API_KEY`, `LEADS_INBOX` | Deliver enquiries, applications and sign-ups by email. Without them, they are logged on the server |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Search console verification |

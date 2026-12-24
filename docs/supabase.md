@@ -22,7 +22,7 @@ region eu-west-3, organisation "aislearena", free plan).
 ## Live deployment
 
 - Vercel team "aislearena", project `aislearena`, linked to this GitHub repository; every push to
-  `claude/lucid-hamilton-8tsu08` deploys to https://aislearena.vercel.app (region cdg1, Paris).
+  `claude/lucid-hamilton-8tsu08` deploys to https://aislearena.co.ke (region cdg1, Paris); aislearena.vercel.app forwards there.
 - `DATABASE_URL` uses the transaction pooler (port 6543). The database password was reset through the
   Management API and written straight into Vercel; it is not stored anywhere else. To rotate it, reset it
   again in Supabase (Project Settings → Database) and update `DATABASE_URL` in Vercel.

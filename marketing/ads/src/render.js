@@ -19,7 +19,7 @@ const CUTS = [
   { src: P('v-benga-roots.jpg'), label: 'Live bands', pos: 'center 30%' },
   { src: P('c-wedding-venues.jpg'), label: 'Venues', pos: 'center 50%' },
 ];
-const URLTEXT = process.env.AD_URL_TEXT || 'aislearena.vercel.app/become-a-vendor';
+const URLTEXT = process.env.AD_URL_TEXT || 'aislearena.co.ke/become-a-vendor';
 const FPS = 30;
 // Original soundtrack (music.py), levelled to -14 LUFS when it's added to each video.
 const SOUND = process.env.AD_NO_MUSIC ? null : path.join(tmp, 'soundtrack.wav');
