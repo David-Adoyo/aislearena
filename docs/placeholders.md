@@ -3,7 +3,7 @@
 | Item | Where | Notes |
 |---|---|---|
 | Production domain | `NEXT_PUBLIC_SITE_URL`, `config/site.ts` | Assumed `aisleandarena.com` |
-| Contact email | `config/site.ts` (`site.email`) | Must be a monitored inbox |
+| Contact email | `config/site.ts` (`site.email` hello@aislearena.co.ke, `site.supportEmail` support@aislearena.co.ke) | Set; both inboxes must be monitored |
 | Social profiles | `config/site.ts` (`site.social`) | Only list profiles that exist (used in `sameAs`) |
 | Commercial terms | `config/site.ts` (`commercial`) | 12% service commission, 6% ticket fee, founding 8% for 6 months: confirm |
 | Legal documents | `app/[lang]/legal/[doc]` | Plain-language commitments only. Full text needs counsel per market |

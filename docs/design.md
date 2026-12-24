@@ -78,3 +78,11 @@ footer with an underline-only subscribe field. None of that site's logo, art, ph
 - Homepage: poster hero → wordmark intro and search → marketplace photo band → "On sale now" line-up
   → occasion tiles on saffron → plan and venues → professionals → tickets photo band → guides list →
   welcome line → join.
+
+## Hero videos, demo section and party mood (24 Dec 2026)
+
+- **Hero:** six short, muted clips (traditional ceremony, wedding, conference, cultural dance, party night, birthday) play in turn under the cut-paper art, which is now sheer (34% opacity, screen blend) and gently moving: the sun bobs and its rays turn, leaf sprays sway, clouds drift. Clips are real footage from Pexels (free commercial licence, no attribution needed); sources are recorded in `config/hero-videos.ts`. People who ask for reduced motion or use data saver see a still poster. No Kenyan ruracio footage was available on Pexels; replace the ceremony clip with real ruracio footage when you have it.
+- **Demo section (`/demo`):** sample listings appear only there (and on their own pages, marked Sample and hidden from search). Public lists, the homepage and category pages show real listings only; where none exist yet, the homepage shows a short panel linking to the demo.
+- **Countdown:** event cards and the homepage line-up show days, hours and minutes to the start, plus the venue, town and date.
+- **Occasions section** is now dark navy with confetti flecks, so the photos stand out.
+- **Party touches:** a string of glowing party bulbs across the hero and the events band, confetti flecks on dark bands. All motion stops for reduced-motion users.

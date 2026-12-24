@@ -12,6 +12,7 @@ import { formatMoney } from "@/lib/money";
 import { slotPhoto } from "@/config/photos";
 import { Plate } from "./plate";
 import { Badge } from "./ui";
+import { Countdown } from "./countdown";
 
 export const intlLocale = (locale: Locale, country: string) => `${locale}-${country}`;
 
@@ -56,6 +57,8 @@ export function VendorCard({ vendor, locale, t }: { vendor: Vendor; locale: Loca
   );
 }
 
+export const countdownLabels = (t: Dictionary) => ({ days: t.common.days, hours: t.common.hours, minutes: t.common.minutes, live: t.common.live, label: t.common.countdownLabel });
+
 export function EventCard({ event, locale, t, size = "md" }: { event: PublicEvent; locale: Locale; t: Dictionary; size?: "md" | "lg" }) {
   const { city, country } = eventCity(event);
   const href = localePath(locale, `/event/${event.slug}`);
@@ -75,8 +78,10 @@ export function EventCard({ event, locale, t, size = "md" }: { event: PublicEven
         {fewLeft && <Badge tone="dark">{t.common.fewLeft}</Badge>}
       </div>
       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+        <Countdown to={event.start} renderedAt={Date.now()} labels={countdownLabels(t)} className="mb-3" />
         <p className="text-sm text-white/90">
-          {formatEventDate(event.start, city.timezone, il)} · {city.name}
+          <MapPin className="me-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
+          {city.name} · {formatEventDate(event.start, city.timezone, il)}
         </p>
         <h3 className="mt-1 text-lg font-semibold leading-tight">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">

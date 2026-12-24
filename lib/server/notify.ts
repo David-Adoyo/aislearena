@@ -24,7 +24,7 @@ export async function sendNotification(p: { to: string; userId?: string | null; 
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "Aisle & Arena <noreply@aisleandarena.com>", to: [p.to], subject, text: body, html: renderEmailHtml(contentFor(p.templateKey, p.vars, subject, body), { siteUrl: process.env.APP_URL }) }),
+        body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "Aisle & Arena <hello@aislearena.co.ke>", to: [p.to], subject, text: body, html: renderEmailHtml(contentFor(p.templateKey, p.vars, subject, body), { siteUrl: process.env.APP_URL }) }),
       });
       const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string };
       status = r.ok ? "sent" : "failed";

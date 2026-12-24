@@ -20,7 +20,7 @@ export default async function OrganiserPage({ params }: PageProps<"/[lang]/organ
   const { locale, t, L } = await resolveLocale(params);
   const o = (await getOrganiser((await params).slug));
   if (!o) notFound();
-  const events = (await listEvents({ organiser: o.slug }));
+  const events = (await listEvents({ organiser: o.slug, demo: o.isDemo ? "include" : "exclude" }));
   return (
     <Container className="py-8">
       <Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.nav.events, href: L("/events") }, { name: o.name }]} />

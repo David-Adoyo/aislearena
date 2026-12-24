@@ -64,7 +64,7 @@ Card processing fees are booked to `psp_fees_expense` (the platform carries them
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Canonical origin (default `https://aisleandarena.com`) |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin (default `https://aisleandarena.com`; set to `https://aislearena.co.ke` once the domain points at Vercel) |
 | `NEXT_PUBLIC_DEMO_CONTENT` | `on` / `off` override for sample catalogue content (default: on except Vercel production) |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Search console verification |
 

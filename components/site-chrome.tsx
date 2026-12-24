@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DEMO_ENABLED } from "@/lib/demo";
 import { cities, countries, regions } from "@/config/markets";
 import { localeMeta, localePath, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
@@ -31,6 +32,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
     { href: L("/discover?type=services"), label: t.nav.services },
     { href: L("/venues"), label: t.nav.venues },
     { href: L("/events"), label: t.nav.events },
+    ...(DEMO_ENABLED ? [{ href: L("/demo"), label: t.nav.demo }] : []),
   ];
   const secondary = [
     { href: L("/guides"), label: t.nav.guides },
@@ -94,6 +96,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
         { href: L("/events"), label: t.nav.events },
         { href: L("/inspiration"), label: t.footer.inspiration },
         { href: L("/guides"), label: t.nav.guides },
+        ...(DEMO_ENABLED ? [{ href: L("/demo"), label: t.nav.demo }] : []),
       ],
     },
     {

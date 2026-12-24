@@ -1,6 +1,6 @@
 /**
  * Site-wide configuration. Unconfirmed values are tracked in /docs/placeholders.md.
- * {{DOMAIN}} — preferred aisleandarena.com (confirm availability and registration).
+ * Domain: aislearena.co.ke (email sending through Resend once its DNS records verify).
  */
 export const site = {
   name: "Aisle & Arena",
@@ -9,7 +9,10 @@ export const site = {
   tagline: "From the aisle to the arena.",
   supportingLine: "Plan it. Book it. Ticket it.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://aisleandarena.com").replace(/\/$/, ""),
-  email: "hello@aisleandarena.com",
+  /** General enquiries, partnerships and the "from" address on site email. */
+  email: "hello@aislearena.co.ke",
+  /** Help with bookings, tickets, payments and accounts. */
+  supportEmail: "support@aislearena.co.ke",
   social: {
     instagram: "https://www.instagram.com/aisleandarena",
     x: "https://x.com/aisleandarena",

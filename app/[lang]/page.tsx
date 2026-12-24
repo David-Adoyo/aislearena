@@ -7,6 +7,12 @@ import { eventTypes, occasions } from "@/config/occasions";
 import { guides } from "@/content/guides";
 import { HeroSearch } from "@/components/hero-search";
 import { Collage } from "@/components/collage";
+import { Countdown } from "@/components/countdown";
+import { countdownLabels } from "@/components/cards";
+import { Festoon } from "@/components/festoon";
+import { HeroReel } from "@/components/hero-reel";
+import { heroClips } from "@/config/hero-videos";
+import { DEMO_ENABLED } from "@/lib/demo";
 import { Wordmark } from "@/components/brand";
 import { Plate } from "@/components/plate";
 import { Container } from "@/components/ui";
@@ -43,26 +49,50 @@ function Pill({ href, children, tone = "saffron", className }: { href: string; c
   );
 }
 
+/** Shown where real listings will appear, until they do: a way into the Demo section. */
+function DemoTeaser({ title, body, cta, href, light }: { title: string; body: string; cta: string; href: string; light?: boolean }) {
+  return (
+    <section className={cn("relative overflow-hidden py-20 text-center sm:py-24", light ? "bg-mist text-navy" : "paper bg-apricot text-navy")}>
+      <Container className="relative max-w-3xl">
+        <h2 className="display caps text-[1.8rem] leading-none min-[400px]:text-[2.2rem] sm:text-[3.2rem]">{title}</h2>
+        <p className={cn("mx-auto mt-5 max-w-xl leading-relaxed", light ? "text-ink-2" : "text-navy/85")}>{body}</p>
+        {DEMO_ENABLED && <Pill href={href} tone="navy" className="mt-8">{cta}</Pill>}
+      </Container>
+    </section>
+  );
+}
+
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { locale, t, L } = await resolveLocale(params);
   const x = t.landing;
   const vendors = (await withSponsoredVendors(await listVendors({}), "home")).slice(0, 8);
   const events = (await withSponsoredEvents((await listEvents({})).filter((e) => !isPast(e)), "home")).slice(0, 8);
+  const now = Date.now();
 
   return (
     <div className="bg-white text-navy">
       {/* 1 — Poster hero: cut-paper collage, huge caps title, three info columns */}
       <section aria-labelledby="hero-title" className="paper relative overflow-hidden bg-navy text-white">
-        <Collage variant="hero" />
+        {heroClips.length > 0 ? (
+          <>
+            <HeroReel clips={heroClips} locale={locale} />
+            {/* Tint for legible text: darker at the centre line, clear at the edges. */}
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(14,26,59,0.62)_0%,rgba(14,26,59,0.38)_55%,rgba(14,26,59,0.18)_100%)]" aria-hidden />
+            <Collage variant="hero" sheer />
+          </>
+        ) : (
+          <Collage variant="hero" sheer />
+        )}
+        <Festoon />
         <Container className="relative flex min-h-[640px] flex-col items-center justify-center py-24 text-center sm:min-h-[720px]">
           <p className="eyebrow !text-apricot">{x.posterTop}</p>
-          <h1 id="hero-title" className="display caps mt-6 text-[3.2rem] leading-[0.95] text-white min-[420px]:text-[3.8rem] sm:text-[6rem] lg:text-[8rem]">
+          <h1 id="hero-title" className="display caps mt-6 [text-shadow:0_2px_24px_rgba(14,26,59,0.55)] text-[3.2rem] leading-[0.95] text-white min-[420px]:text-[3.8rem] sm:text-[6rem] lg:text-[8rem]">
             {x.posterA}<br /><span className="text-apricot">{x.posterB}</span>
           </h1>
           <p className="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
             {occasions.slice(0, 6).map((o) => o.name[locale]).join(" • ")}
           </p>
-          <dl className="relative z-10 mt-12 grid w-full max-w-3xl grid-cols-1 border-t border-white/40 bg-navy pb-2 pt-6 text-center sm:grid-cols-3">
+          <dl className="relative z-10 mt-12 grid w-full max-w-3xl grid-cols-1 border-t border-white/40 bg-navy/70 pb-2 pt-6 text-center backdrop-blur-sm sm:grid-cols-3">
             {[[x.infoWhereLabel, x.infoWhere], [x.infoWhatLabel, x.infoWhat], [x.infoPayLabel, x.infoPay]].map(([k, v]) => (
               <div key={k} className="py-2">
                 <dt className="eyebrow !text-white/60">{k}</dt>
@@ -113,8 +143,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* 4 — On sale: event titles set huge, in two columns, like a line-up */}
-      {events.length > 0 && (
-        <section aria-labelledby="lineup" className="paper relative overflow-hidden bg-navy py-24 text-white sm:py-32">
+      {events.length > 0 ? (
+        <section aria-labelledby="lineup" className="paper confetti relative overflow-hidden bg-navy py-24 text-white sm:py-32">
+          <Festoon swags={5} />
           <Collage variant="band" />
           <Container className="relative">
             <h2 id="lineup" className="eyebrow text-center !text-apricot">{x.onSale}</h2>
@@ -125,10 +156,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   <li key={e.slug}>
                     <Link href={L(`/event/${e.slug}`)} className="group block">
                       <span className="display caps block text-[1.6rem] leading-[1.02] transition-colors group-hover:text-apricot min-[400px]:text-[1.9rem] sm:text-[2.6rem]">{e.title}</span>
-                      <span className="mt-2 block text-sm text-white/70">
-                        {formatEventDate(e.start, city.timezone)} · {city.name}{e.isDemo && <> · {t.common.sample}</>}
+                      <span className="mt-2 block text-sm text-white/80">
+                        {e.venueName} · {city.name} · {formatEventDate(e.start, city.timezone)}
                       </span>
                     </Link>
+                    <Countdown to={e.start} renderedAt={now} labels={countdownLabels(t)} className="mt-3 justify-center" />
                   </li>
                 );
               })}
@@ -136,23 +168,25 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <div className="mt-14 text-center"><Pill href={L("/events")}>{t.home.ctaEvents}</Pill></div>
           </Container>
         </section>
+      ) : (
+        <DemoTeaser title={t.demo.teaserTitle} body={t.demo.teaserBody} cta={t.demo.teaserCta} href={L("/demo")} />
       )}
 
       {/* 5 — Occasions as square photo tiles on saffron */}
-      <section aria-labelledby="celebrate" className="paper bg-apricot py-24 sm:py-32">
+      <section aria-labelledby="celebrate" className="paper confetti bg-navy py-24 text-white sm:py-32">
         <Container>
           <h2 id="celebrate" className="display caps mx-auto max-w-3xl text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.8rem]">{x.celebrateTitle}</h2>
-          <p className="mx-auto mt-5 max-w-xl text-center leading-relaxed text-navy/80">{x.celebrateLead}</p>
+          <p className="mx-auto mt-5 max-w-xl text-center leading-relaxed text-white/80">{x.celebrateLead}</p>
           <ul className="mt-14 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {occasions.map((o) => (
               <li key={o.slug}>
                 <Link href={L(`/plan?occasion=${o.slug}`)} className="group block">
-                  <div className="relative aspect-square overflow-hidden bg-navy">
+                  <div className="relative aspect-square overflow-hidden bg-navy ring-2 ring-white/10 transition-shadow group-hover:ring-apricot">
                     <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.05]">
                       <SlotImage slot={`occasion.${o.slug}`} sizes="(min-width: 1024px) 25vw, 50vw" />
                     </div>
                   </div>
-                  <h3 className="display caps mt-4 text-center text-base leading-tight min-[400px]:text-lg sm:text-xl">{o.name[locale]}</h3>
+                  <h3 className="display caps mt-4 text-center text-base leading-tight text-white transition-colors group-hover:text-apricot min-[400px]:text-lg sm:text-xl">{o.name[locale]}</h3>
                 </Link>
               </li>
             ))}
@@ -184,7 +218,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* 7 — Professionals as square cards */}
-      {vendors.length > 0 && (
+      {vendors.length > 0 ? (
         <section aria-labelledby="pros" className="bg-mist py-24 sm:py-32">
           <Container>
             <h2 id="pros" className="display caps text-center text-[1.8rem] leading-none min-[400px]:text-[2.4rem] sm:text-[3.6rem]">{x.hireSub}</h2>
@@ -211,6 +245,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <div className="mt-14 text-center"><Pill href={L("/discover?type=services")} tone="navy">{x.marketCta}</Pill></div>
           </Container>
         </section>
+      ) : (
+        <DemoTeaser title={t.demo.prosTeaserTitle} body={t.demo.prosTeaserBody} cta={t.demo.teaserCta} href={L("/demo#demo-pros")} light />
       )}
 
       {/* 8 — Full-bleed pocket photo */}

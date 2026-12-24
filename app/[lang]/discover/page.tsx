@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEMO_ENABLED } from "@/lib/demo";
 import Link from "next/link";
 import { categories, getCategory } from "@/config/categories";
 import { cities, cityCountry, getCity } from "@/config/markets";
@@ -120,7 +121,7 @@ export default async function Discover({ params, searchParams }: PageProps<"/[la
           </div>
         ) : count === 0 ? (
           <div className="mt-6">
-            <EmptyState title={t.discover.noResults} body={t.discover.noResultsBody} action={<ButtonLink href={L("/plan")}>{t.home.ctaPlan}</ButtonLink>} />
+            <EmptyState title={t.discover.noResults} body={t.discover.noResultsBody} action={<span className="flex flex-wrap gap-3"><ButtonLink href={L("/plan")}>{t.home.ctaPlan}</ButtonLink>{DEMO_ENABLED && <ButtonLink href={L("/demo")} variant="secondary">{t.demo.teaserCta}</ButtonLink>}</span>} />
           </div>
         ) : (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

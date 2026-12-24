@@ -35,7 +35,7 @@ export default async function HelpPage({ params }: PageProps<"/[lang]/help">) {
             </details>
           ))}
         </div>
-        <p className="mt-10 text-ink-2">Still need help? Email <a href={`mailto:${site.email}`} className="font-semibold underline underline-offset-4">{site.email}</a>.</p>
+        <p className="mt-10 text-ink-2">Still need help? Email <a href={`mailto:${site.supportEmail}`} className="font-semibold underline underline-offset-4">{site.supportEmail}</a>.</p>
       </Container>
     </div>
   );

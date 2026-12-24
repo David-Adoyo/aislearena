@@ -85,9 +85,9 @@ function Kanga({ x, y, s, fill }: { x: number; y: number; s: number; fill: strin
  * The hero composition: shapes crowd the edges and leave the middle clear for a centred headline.
  * `variant` reshuffles the arrangement so bands on the same page don't repeat.
  */
-export function Collage({ variant = "hero", className }: { variant?: "hero" | "band" | "slim"; className?: string }) {
+export function Collage({ variant = "hero", className, sheer = false }: { variant?: "hero" | "band" | "slim"; className?: string; sheer?: boolean }) {
   return (
-    <svg aria-hidden viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className={cn("pointer-events-none absolute inset-0 h-full w-full", className)}>
+    <svg data-sheer={sheer || undefined} aria-hidden viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className={cn("pointer-events-none absolute inset-0 h-full w-full", className)}>
       <defs>
         {/* Hand-cut edges: a gentle wobble on every shape. */}
         <filter id={`cut-${variant}`} x="-5%" y="-5%" width="110%" height="110%">
@@ -104,14 +104,16 @@ export function Collage({ variant = "hero", className }: { variant?: "hero" | "b
       <g filter={`url(#cut-${variant})`}>
         {variant === "hero" && (
           <>
-            <path d={scallop(150, 760, 230, 14)} fill={C.slate} />
-            <circle cx="1390" cy="170" r="150" fill={C.saffron} />
-            <path d={rays(1390, 170, 170, 250, 18)} fill={C.amber} />
-            <circle cx="1390" cy="170" r="62" fill={C.navy} />
-            <Spray x={-40} y={170} s={1.5} rot={18} fill={C.sky} />
-            <Spray x={1640} y={720} s={1.4} rot={200} fill={C.saffron} />
+            <g className="cl-cloud"><path d={scallop(150, 760, 230, 14)} fill={C.slate} /></g>
+            <g className="cl-sun">
+              <circle cx="1390" cy="170" r="150" fill={C.saffron} />
+              <g className="cl-rays"><path d={rays(1390, 170, 170, 250, 18)} fill={C.amber} /></g>
+              <circle cx="1390" cy="170" r="62" fill={C.navy} />
+            </g>
+            <g className="cl-sway"><Spray x={-40} y={170} s={1.5} rot={18} fill={C.sky} /></g>
+            <g className="cl-sway cl-sway-b"><Spray x={1640} y={720} s={1.4} rot={200} fill={C.saffron} /></g>
             <Acacia x={1330} y={760} s={1.05} fill={C.slate} />
-            <path d={scallop(560, 930, 150, 11)} fill={C.amber} />
+            <g className="cl-cloud cl-cloud-b"><path d={scallop(560, 930, 150, 11)} fill={C.amber} /></g>
             <Kanga x={70} y={40} s={1.3} fill={C.cream} />
             <circle cx="1090" cy="830" r="44" fill={C.cream} />
             <circle cx="330" cy="420" r="26" fill={C.saffron} />
@@ -138,7 +140,7 @@ export function Collage({ variant = "hero", className }: { variant?: "hero" | "b
           </>
         )}
       </g>
-      <rect width="1600" height="900" fill="#000" filter={`url(#grain-${variant})`} opacity="0.6" />
+      {!sheer && <rect width="1600" height="900" fill="#000" filter={`url(#grain-${variant})`} opacity="0.6" />}
     </svg>
   );
 }

@@ -90,9 +90,18 @@ export async function eventRecapPhotos(slug: string) {
   return (await catalogue()).photos.get(`recap-slug:${slug}`) ?? [];
 }
 
-export async function listVendors(filter: { category?: string; group?: string; city?: string; country?: string; venuesOnly?: boolean; q?: string } = {}) {
+/**
+ * Sample listings live only in the Demo section (/demo). Public lists leave them out unless a
+ * caller asks for them: "include" (a sample organiser's own page) or "only" (the Demo section).
+ */
+export type DemoScope = "exclude" | "include" | "only";
+const inScope = (x: { isDemo?: boolean }, demo: DemoScope = "exclude") =>
+  demo === "include" || (demo === "only" ? !!x.isDemo : !x.isDemo);
+
+export async function listVendors(filter: { category?: string; group?: string; city?: string; country?: string; venuesOnly?: boolean; q?: string; demo?: DemoScope } = {}) {
   const q = filter.q?.trim().toLowerCase();
   return (await vendors()).filter((v) => {
+    if (!inScope(v, filter.demo)) return false;
     if (filter.category && v.category !== filter.category) return false;
     if (filter.group && getCategory(v.category)?.group !== filter.group) return false;
     if (filter.city && v.city !== filter.city && !v.serviceAreas.includes(filter.city)) return false;
@@ -111,10 +120,11 @@ export function isPast(e: PublicEvent, now = Date.now()) {
   return new Date(e.end).getTime() < now;
 }
 
-export async function listEvents(filter: { city?: string; country?: string; type?: string; organiser?: string; includePast?: boolean; q?: string } = {}) {
+export async function listEvents(filter: { city?: string; country?: string; type?: string; organiser?: string; includePast?: boolean; q?: string; demo?: DemoScope } = {}) {
   const q = filter.q?.trim().toLowerCase();
   return (await events())
     .filter((e) => {
+      if (!inScope(e, filter.demo)) return false;
       if (!filter.includePast && isPast(e)) return false;
       if (filter.city && e.city !== filter.city) return false;
       if (filter.country && getCity(e.city)?.country !== filter.country) return false;
@@ -133,8 +143,8 @@ export async function getEvent(slug: string) {
 export async function getOrganiser(slug: string) {
   return (await organisers()).find((o) => o.slug === slug);
 }
-export async function listOrganisers() {
-  return organisers();
+export async function listOrganisers(demo: DemoScope = "exclude") {
+  return (await organisers()).filter((o) => inScope(o, demo));
 }
 
 /** Live, non-demo listings — the only count that may unlock indexing (thin-page rule). */
@@ -167,6 +177,6 @@ export function availability(t: { capacity: number; sold: number }) {
 }
 
 export async function categoriesWithListings() {
-  const all = await vendors();
+  const all = (await vendors()).filter((v) => !v.isDemo);
   return categories.filter((c) => all.some((v) => v.category === c.slug));
 }
