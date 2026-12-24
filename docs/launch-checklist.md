@@ -12,7 +12,7 @@ signature from the business; "Build" means it is code work.
 | Supabase Pro plan | Free projects pause after a week without traffic and have no point-in-time backups | Supabase billing |
 | M-Pesa Daraja go-live | Real mobile-money payments | Safaricom shortcode + keys in Vercel env (`docs/env.md`) |
 | Paystack account (cards) | Wired in; needs the business activated by Paystack | `PAYSTACK_SECRET_KEY` in Vercel (test key first, then live) and the webhook URL in the Paystack dashboard (`docs/env.md`) |
-| Resend API key + verified sending domain | Sign-in codes are shown on screen instead of emailed | `RESEND_API_KEY`, `EMAIL_FROM`, `LEADS_INBOX` |
+| ~~Resend API key + verified sending domain~~ **Done 24 Dec 2026** | aislearena.co.ke verified in Resend; a sending-only key is in Vercel; mail goes from hello@aislearena.co.ke (test sign-in code delivered) | `RESEND_API_KEY`, `EMAIL_FROM`, `LEADS_INBOX` set in Vercel |
 | Africa's Talking account | Phone sign-in codes and SMS notices | `AT_USERNAME`, `AT_API_KEY` |
 | Google OAuth client | "Continue with Google" | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 | Contact inbox and real social profiles | Shown on the site and in search data | `config/site.ts` |
