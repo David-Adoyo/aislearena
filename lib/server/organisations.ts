@@ -81,8 +81,14 @@ export function createEvent(uid: string, orgId: string, p: { slug: string; title
 export async function eventForOrganiser(uid: string, eventId: string) {
   if (!/^[0-9a-f-]{36}$/.test(eventId)) return null;
   return asUser(uid, async (c) => {
-    const e = await one<{ id: string; slug: string; title: string; status: string; starts_at: Date; ends_at: Date; capacity: number; sold: number; held: number; currency: string; fee_model: string; organisation_id: string; is_demo: boolean; sales_paused: boolean; review_note: string | null; allow_reentry: boolean; venue_name: string; city: string; timezone: string }>(c,
-      "select id, slug, title, status::text, starts_at, ends_at, capacity, sold, held, currency, fee_model::text, organisation_id, is_demo, sales_paused, review_note, allow_reentry, venue_name, city, timezone from public.public_events where id = $1 and public.is_org_member(organisation_id)", [eventId]);
+    const e = await one<{ id: string; slug: string; title: string; status: string; starts_at: Date; ends_at: Date; capacity: number; sold: number; held: number; currency: string; fee_model: string; organisation_id: string; is_demo: boolean; sales_paused: boolean; review_note: string | null; allow_reentry: boolean; venue_name: string; city: string; timezone: string;
+      ticket_bg: string | null; ticket_accent: string | null; ticket_message: string; ticket_show_cover: boolean; ticket_logo: string | null; cover: string | null; org_name: string }>(c,
+      `select id, slug, title, status::text, starts_at, ends_at, capacity, sold, held, currency, fee_model::text, organisation_id, is_demo, sales_paused, review_note, allow_reentry, venue_name, city, timezone,
+         ticket_bg, ticket_accent, ticket_message, ticket_show_cover,
+         (select m.id::text from public.media_assets m where m.event_id = e.id and m.gallery = 'ticket_logo' and m.storage_path <> 'pending' limit 1) as ticket_logo,
+         (select m.id::text from public.media_assets m where m.event_id = e.id and m.gallery = 'promo' and m.storage_path <> 'pending' order by m.position, m.created_at limit 1) as cover,
+         (select o.name from public.organisations o where o.id = e.organisation_id) as org_name
+       from public.public_events e where id = $1 and public.is_org_member(organisation_id)`, [eventId]);
     if (!e) return null;
     const [types, gates, staff, promos, announcements, orders, devices] = await Promise.all([
       many<{ id: string; name: string; price: number; capacity: number; sold: number; held: number; max_per_order: number; visibility: string; admissions_per_ticket: number; seats: number; sales_start: Date | null; sales_end: Date | null }>(c, "select id, name, price, capacity, sold, held, max_per_order, visibility, admissions_per_ticket, sales_start, sales_end, (select count(*)::int from public.seats s where s.ticket_type_id = tt.id) as seats from public.ticket_types tt where event_id = $1 order by position, price", [eventId]),
@@ -184,7 +190,7 @@ export type PhotoRow = { id: string; alt: string; position: number; width: numbe
 const MAX_PHOTOS = 12;
 /** Post-event (recap) gallery size per event. */
 export const MAX_RECAP_PHOTOS = 60;
-export type Gallery = "promo" | "recap";
+export type Gallery = "promo" | "recap" | "ticket_logo";
 
 /** Upload a photo for a listing or an event the viewer manages (owner, admin or staff). */
 export async function addPhoto(uid: string, orgId: string, target: { listingId?: string; eventId?: string }, file: File, alt: string, gallery: Gallery = "promo") {
@@ -194,12 +200,16 @@ export async function addPhoto(uid: string, orgId: string, target: { listingId?:
     return await attempt(() => asService(async (c) => {
       const member = await one<{ ok: boolean }>(c, "select exists (select 1 from public.memberships where organisation_id = $1 and user_id = $2 and role in ('owner', 'admin', 'staff')) as ok", [orgId, uid]);
       if (!member?.ok) throw new Error("not authorised");
-      if (gallery === "recap" && !target.eventId) throw new Error("not found");
+      if (gallery !== "promo" && !target.eventId) throw new Error("not found");
       const owned = target.listingId
         ? await one<{ ok: boolean; started: boolean; status: string }>(c, "select true as ok, true as started, 'live' as status from public.listings where id = $1 and organisation_id = $2", [target.listingId, orgId])
         : await one<{ ok: boolean; started: boolean; status: string }>(c, "select true as ok, starts_at <= now() as started, status::text as status from public.public_events where id = $1 and organisation_id = $2", [target.eventId, orgId]);
       if (!owned?.ok) throw new Error("not found");
       if (gallery === "recap" && (!owned.started || ["draft", "in_review", "cancelled"].includes(owned.status))) throw new Error("Post-event photos can be added once the event has started.");
+      // A ticket logo replaces the previous one (one per event).
+      const replaced = gallery === "ticket_logo"
+        ? await many<{ storage_path: string }>(c, "delete from public.media_assets where event_id = $1 and gallery = 'ticket_logo' returning storage_path", [target.eventId])
+        : [];
       const n = await one<{ n: number }>(c, "select count(*)::int as n from public.media_assets where (listing_id = $1 or event_id = $2) and gallery = $3", [target.listingId ?? null, target.eventId ?? null, gallery]);
       const max = gallery === "recap" ? MAX_RECAP_PHOTOS : MAX_PHOTOS;
       if ((n?.n ?? 0) >= max) throw new Error(`You can add up to ${max} photos.`);
@@ -210,6 +220,10 @@ export async function addPhoto(uid: string, orgId: string, target: { listingId?:
         [id, orgId, target.listingId ?? null, target.eventId ?? null, alt.slice(0, 200), n?.n ?? 0, img.type, img.data.length, img.width, img.height, uid, gallery]);
       const path = await putImage(c, id, img.data, img.type);
       await c.query("update public.media_assets set storage_path = $2 where id = $1", [id, path]);
+      if (replaced.length) {
+        const { removeImage } = await import("./storage");
+        await Promise.all(replaced.filter((r) => r.storage_path !== "pending").map((r) => removeImage(r.storage_path).catch(() => undefined)));
+      }
       return id;
     }));
   } catch (e) {
@@ -232,6 +246,14 @@ export async function makeCoverPhoto(uid: string, orgId: string, mediaId: string
     if (!row) throw new Error("Photo not found.");
     await c.query("update public.media_assets set position = position + 1 where (listing_id = $1 or event_id = $2) and gallery = $4 and id <> $3", [row.listing_id, row.event_id, mediaId, row.gallery]);
     await c.query("update public.media_assets set position = 0 where id = $1", [mediaId]);
+  }));
+}
+
+/** Save an event's ticket design. Members who can edit the event (owner, admin, staff) may change it. */
+export function saveTicketDesign(uid: string, eventId: string, d: { bg: string | null; accent: string | null; message: string; showCover: boolean }) {
+  return attempt(() => asUser(uid, async (c) => {
+    const r = await c.query("update public.public_events set ticket_bg = $2, ticket_accent = $3, ticket_message = $4, ticket_show_cover = $5 where id = $1", [eventId, d.bg, d.accent, d.message, d.showCover]);
+    if (!r.rowCount) throw new Error("Only the event's owners, admins and staff can change the ticket design.");
   }));
 }
 

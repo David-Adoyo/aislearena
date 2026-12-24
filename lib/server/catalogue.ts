@@ -62,7 +62,7 @@ export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue
             where o.status = 'active' and exists (select 1 from public.public_events e where e.organisation_id = o.id and e.status in ('published', 'postponed', 'ended')) and ($1 or not o.is_demo)`, [includeDemo]),
         many<MediaRow>(c, `select m.id, m.listing_id, m.event_id, m.alt, m.gallery from public.media_assets m
             left join public.listings l on l.id = m.listing_id left join public.public_events e on e.id = m.event_id
-           where (l.status = 'live' or e.status in ('published', 'postponed', 'ended')) order by m.position, m.created_at`),
+           where m.gallery in ('promo', 'recap') and (l.status = 'live' or e.status in ('published', 'postponed', 'ended')) order by m.position, m.created_at`),
       ]);
       const photos = new Map<string, Photo[]>();
       for (const m of media) {

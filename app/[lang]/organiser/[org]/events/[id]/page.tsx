@@ -17,6 +17,9 @@ import { BarChart } from "@/components/app/bar-chart";
 import { eventSalesByDay } from "@/lib/server/analytics";
 import { daysBetween, todayIn } from "@/lib/calendar";
 import { eventPath } from "@/lib/urls";
+import QRCode from "qrcode";
+import { TicketDesigner } from "@/components/app/ticket-designer";
+import { photoAction } from "@/lib/actions/business";
 
 export const metadata = { title: "Manage event" };
 
@@ -26,7 +29,7 @@ function localInput(d: Date, tz: string) {
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
 
-const tabs = [["overview", "Overview"], ["tickets", "Tickets"], ["seating", "Seating"], ["photos", "Photos"], ["after", "After the event"], ["gates", "Gates & staff"], ["promos", "Promo codes"], ["orders", "Orders"], ["attendance", "Live attendance"], ["announce", "Announcements"], ["danger", "Postpone / cancel"]] as const;
+const tabs = [["overview", "Overview"], ["tickets", "Tickets"], ["design", "Ticket design"], ["seating", "Seating"], ["photos", "Photos"], ["after", "After the event"], ["gates", "Gates & staff"], ["promos", "Promo codes"], ["orders", "Orders"], ["attendance", "Live attendance"], ["announce", "Announcements"], ["danger", "Postpone / cancel"]] as const;
 type Tab = (typeof tabs)[number][0];
 
 function Op({ org, event, tab, op, children, className }: { org: string; event: string; tab: Tab; op: string; children: ReactNode; className?: string }) {
@@ -218,6 +221,37 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
         </div>
       )}
 
+      {tab === "design" && (
+        <>
+          <Card title="Ticket design" className="mb-6">
+            <p className="mb-6 max-w-2xl text-ink-2">Make tickets look like your event: your colours, your logo and a short note for guests. It&rsquo;s free, and it updates every ticket for this event straight away, including ones already sold. Buyers see it on their ticket in their account.</p>
+            <Op org={org.slug} event={e.id} tab="design" op="design">
+              <TicketDesigner
+                initial={{ bg: e.ticket_bg, accent: e.ticket_accent, message: e.ticket_message, showCover: e.ticket_show_cover, logo: e.ticket_logo, cover: e.cover }}
+                event={{ title: e.title, when: dateTime(e.starts_at, e.timezone), venue: e.venue_name, typeName: d.types[0]?.name ?? "General admission", orgName: e.org_name }}
+                sampleQr={await QRCode.toString("SAMPLE-NOT-A-TICKET", { type: "svg", margin: 1 })} />
+              <div className="mt-6 flex flex-wrap gap-3"><Submit>Save ticket design</Submit></div>
+            </Op>
+            <Op org={org.slug} event={e.id} tab="design" op="design" className="mt-3"><input type="hidden" name="reset" value="1" /><button className="text-sm font-bold text-navy underline">Reset to the Aisle &amp; Arena default</button></Op>
+          </Card>
+          <Card title="Logo on the ticket">
+            {e.ticket_logo ? (
+              <div className="mb-4 flex items-center gap-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/media/${e.ticket_logo}`} alt={`${e.org_name} logo`} className="h-16 w-16 rounded-lg bg-white object-contain p-1 ring-1 ring-line" />
+                <form action={photoAction}><input type="hidden" name="org" value={org.slug} /><input type="hidden" name="portal" value="organiser" /><input type="hidden" name="event" value={e.id} /><input type="hidden" name="gallery" value="ticket_logo" /><input type="hidden" name="op" value="remove" /><input type="hidden" name="media" value={e.ticket_logo} />
+                  <button className="text-sm font-bold text-error underline">Remove logo</button></form>
+              </div>
+            ) : <p className="mb-4 text-ink-2">No logo yet. A square logo on a plain background looks best; it sits on a small white tile.</p>}
+            <form action={photoAction} className="grid items-end gap-3 rounded-xl bg-champagne/50 p-4 sm:grid-cols-[1fr_auto]">
+              <input type="hidden" name="org" value={org.slug} /><input type="hidden" name="portal" value="organiser" /><input type="hidden" name="event" value={e.id} /><input type="hidden" name="gallery" value="ticket_logo" /><input type="hidden" name="op" value="add" />
+              <input type="hidden" name="alt" value={`${e.org_name} logo`} />
+              <Field label={e.ticket_logo ? "Replace logo" : "Upload logo"} hint="PNG, JPEG or WebP, up to 5 MB. Use your own logo or one you have permission to use."><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required className="block w-full text-sm" /></Field>
+              <Submit>Upload</Submit>
+            </form>
+          </Card>
+        </>
+      )}
       {tab === "photos" && <Card title="Event photos"><PhotoManager org={org.slug} portal="organiser" eventId={e.id} photos={photos} /></Card>}
       {tab === "after" && (
         <Card title="Photos from the event">

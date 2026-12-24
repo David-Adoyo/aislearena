@@ -305,6 +305,7 @@ export const sw: Record<string, string> = {
   "Browse events": "Vinjari matukio",
   "Entry QR code for {event}": "Msimbo wa QR wa kuingia: {event}",
   "Order {ref}": "Oda {ref}",
+  "{org} logo": "Nembo ya {org}",
   "Sample ticket — not valid for entry.": "Tiketi ya mfano — haifai kuingilia.",
   "Offered to {email}": "Imetolewa kwa {email}",
   "Cancel transfer": "Ghairi uhamisho",

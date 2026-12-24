@@ -202,9 +202,10 @@ async function applySuccess(intent: IntentRow, providerId: string, status: Provi
     if (status.pspFee) await postJournal(c, J.pspFee({ paymentId: ins.id, currency: intent.currency, provider: cashProvider, amount: status.pspFee }));
 
     if (intent.ticket_order_id) {
-      const o = await one<{ id: string; event_id: string; org: string; country: string; face_total: number; fee_total: number; discount_total: number; total: number; fee_rule: { model: string; fee_bps: number }; buyer_email: string; buyer_id: string | null; buyer_name: string; reference: string; title: string }>(
+      const o = await one<{ id: string; event_id: string; org: string; country: string; face_total: number; fee_total: number; discount_total: number; total: number; fee_rule: { model: string; fee_bps: number }; buyer_email: string; buyer_id: string | null; buyer_name: string; reference: string; title: string; ticket_bg: string | null; ticket_accent: string | null; ticket_message: string; logo: string | null; starts_at: Date; venue_name: string; timezone: string }>(
         c, `select o.id, o.event_id, e.organisation_id as org, e.country_code as country, o.face_total, o.fee_total, o.discount_total, o.total, o.fee_rule,
-                   o.buyer_email, o.buyer_id, o.buyer_name, o.reference, e.title
+                   o.buyer_email, o.buyer_id, o.buyer_name, o.reference, e.title, e.ticket_bg, e.ticket_accent, e.ticket_message, e.starts_at, e.venue_name, e.timezone,
+                   (select m.id::text from public.media_assets m where m.event_id = e.id and m.gallery = 'ticket_logo' and m.storage_path <> 'pending' limit 1) as logo
               from public.ticket_orders o join public.public_events e on e.id = o.event_id where o.id = $1`, [intent.ticket_order_id]);
       await c.query("savepoint fulfil");
       try {
@@ -230,7 +231,11 @@ async function applySuccess(intent: IntentRow, providerId: string, status: Provi
       }));
       await issueTicketCredentials(c, o!.id);
       const order = o!;
-      notify = () => sendNotification({ to: order.buyer_email, userId: order.buyer_id, templateKey: "tickets_issued.email", vars: { name: order.buyer_name, event: order.title, reference: order.reference, url: `${appUrl()}/account/tickets` } });
+      notify = () => sendNotification({ to: order.buyer_email, userId: order.buyer_id, templateKey: "tickets_issued.email", vars: {
+        name: order.buyer_name, event: order.title, reference: order.reference, url: `${appUrl()}/account/tickets`,
+        when: new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "short", timeZone: order.timezone }).format(order.starts_at), venue: order.venue_name,
+        brand_bg: order.ticket_bg, brand_accent: order.ticket_accent, brand_message: order.ticket_message, brand_logo: order.logo ? `${appUrl()}/media/${order.logo}` : null,
+      } });
       return "succeeded" as const;
     }
 

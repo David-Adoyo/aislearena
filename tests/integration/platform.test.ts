@@ -677,4 +677,23 @@ describe.skipIf(!enabled)("platform integration", () => {
     await rem.savePrefs(U.customer, rem.DEFAULT_PREFS);
     await db.asService((c) => c.query("update public.public_events set is_demo = true where id = $1", [ev.id]));
   });
+  it("ticket design: the event team can brand tickets, others can't, and bad colours are refused", async () => {
+    const d = { bg: "#111111", accent: "#d4af37", message: "Dress code: all white", showCover: false };
+    expect((await org.saveTicketDesign(U.customer, eventId, d)).ok).toBe(false);
+    expect((await org.saveTicketDesign(U.organiser, eventId, { ...d, bg: "red" })).ok).toBe(false);
+    expect((await org.saveTicketDesign(U.organiser, eventId, { ...d, message: "x".repeat(141) })).ok).toBe(false);
+    expect((await org.saveTicketDesign(U.organiser, eventId, d)).ok).toBe(true);
+    const e = await org.eventForOrganiser(U.organiser, eventId);
+    expect([e!.event.ticket_bg, e!.event.ticket_accent, e!.event.ticket_message, e!.event.ticket_show_cover]).toEqual(["#111111", "#d4af37", "Dress code: all white", false]);
+    // Holders see the design on tickets already sold.
+    const held = (await ticketing.myTickets(U.customer)).filter((t) => t.event_id === eventId);
+    for (const t of held) expect([t.ticket_bg, t.ticket_message]).toEqual(["#111111", "Dress code: all white"]);
+    // One logo per event, kept out of the public gallery.
+    const orgId = id("org:sample-nairobi-sound-society");
+    const logo = (n: number) => db.asService((c) => c.query("insert into public.media_assets (organisation_id, event_id, storage_path, alt, gallery) values ($1, $2, $3, 'logo', 'ticket_logo')", [orgId, eventId, `test/logo-${n}`]));
+    await logo(1);
+    await expect(logo(2)).rejects.toThrow();
+    await db.asService((c) => c.query("delete from public.media_assets where event_id = $1 and gallery = 'ticket_logo'", [eventId]));
+    await org.saveTicketDesign(U.organiser, eventId, { bg: null, accent: null, message: "", showCover: true });
+  });
 });

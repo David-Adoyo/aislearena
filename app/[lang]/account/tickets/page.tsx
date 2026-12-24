@@ -8,6 +8,7 @@ import { accountNav } from "@/components/app/nav";
 import { Card, dateTime, Flash, Input, PortalShell, SampleTag, Status } from "@/components/app/ui";
 import { pageT } from "@/lib/app-i18n";
 import { Submit } from "@/components/app/client";
+import { TicketCard } from "@/components/ticket-card";
 
 export const metadata = { title: "My tickets" };
 
@@ -42,13 +43,9 @@ export default async function Tickets({ params, searchParams }: PageProps<"/[lan
       {upcoming.length === 0 && <Card><p className="text-ink-2">{T("No upcoming tickets.")} <Link href={T.L("/events")} className="font-bold text-navy underline decoration-apricot decoration-2 underline-offset-4 hover:decoration-navy">{T("Browse events")}</Link></p></Card>}
       <div className="grid gap-6 md:grid-cols-2">
         {upcoming.map((t) => (
-          <article key={t.id} className="overflow-hidden rounded-[var(--radius-lg)] bg-white ring-1 ring-line">
-            <header className="bg-navy p-5 text-white">
-              <p className="text-xs font-medium tracking-wide text-apricot">{t.type_name}<SampleTag show={t.is_demo} T={T} /></p>
-              <h2 className="display mt-1 text-xl"><Link href={T.L(`/event/${t.event_slug}`)}>{t.event_title}</Link></h2>
-              <p className="mt-1 text-sm text-white/80">{dateTime(t.starts_at, undefined, lc)} · {t.venue_name}</p>
-            </header>
-            <div className="p-5">
+          <TicketCard key={t.id} design={{ bg: t.ticket_bg, accent: t.ticket_accent, message: t.ticket_message, showCover: t.ticket_show_cover, logo: t.ticket_logo, cover: t.cover }}
+            typeName={t.type_name} badge={<SampleTag show={t.is_demo} T={T} />} title={<Link href={T.L(`/event/${t.event_slug}`)}>{t.event_title}</Link>}
+            when={dateTime(t.starts_at, undefined, lc)} venue={t.venue_name} logoAlt={T("{org} logo", { org: t.org_name })}>
               {qr.has(t.id) ? (
                 <div className="mx-auto w-56" role="img" aria-label={T("Entry QR code for {event}", { event: t.event_title })} dangerouslySetInnerHTML={{ __html: qr.get(t.id)! }} />
               ) : <p className="py-6 text-center"><Status value={t.status} T={T} /></p>}
@@ -63,8 +60,7 @@ export default async function Tickets({ params, searchParams }: PageProps<"/[lan
                     <Input type="email" name="email" required placeholder={T("Friend's email")} aria-label={T("Recipient email")} className="!h-10" /><Submit variant="secondary" className="!h-10">{T("Transfer")}</Submit></form>
                 )
               )}
-            </div>
-          </article>
+          </TicketCard>
         ))}
       </div>
       {past.length > 0 && (

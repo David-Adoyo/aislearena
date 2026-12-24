@@ -1,3 +1,4 @@
+import { ticketTheme } from "../../lib/ticket-theme";
 /**
  * Branded HTML email (navy #0E1A3B + saffron gold #F6B72F on #FFFEFD). Table layout with
  * inline styles so it renders in Gmail, Outlook and Apple Mail; every email also keeps
@@ -12,6 +13,8 @@ export type EmailContent = {
   code?: string;
   cta?: { label: string; url: string };
   footnote?: string;
+  /** An event card in the organiser's ticket colours (tickets emails). Colours are pre-resolved for contrast. */
+  eventCard?: { title: string; when: string; venue: string; message: string; bg: string; fg: string; muted: string; accent: string; logoUrl?: string };
 };
 
 const NAVY = "#0E1A3B";
@@ -33,6 +36,16 @@ export function renderEmailHtml(c: EmailContent, opts: { siteUrl?: string; addre
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td style="background:${NAVY};border-radius:12px"><a href="${safeUrl(c.cta.url)}" style="display:inline-block;padding:15px 28px;${font};font-size:14px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;color:${APRICOT};text-decoration:none">${esc(c.cta.label)}</a></td></tr></table>
        <p style="margin:0 0 16px;${font};font-size:13px;line-height:1.5;color:${INK}">Button not working? Paste this link into your browser:<br><a href="${safeUrl(c.cta.url)}" style="color:${NAVY};word-break:break-all">${esc(c.cta.url)}</a></p>`
     : "";
+  const ec = c.eventCard;
+  const card = ec
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;border-radius:14px;overflow:hidden"><tr><td style="background:${esc(ec.bg)};padding:20px 22px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:top">
+          <p style="margin:0;${font};font-size:20px;font-weight:800;line-height:1.25;text-transform:uppercase;color:${esc(ec.fg)}">${esc(ec.title)}</p>
+          <p style="margin:6px 0 0;${font};font-size:14px;line-height:1.5;color:${esc(ec.muted)}">${esc(ec.when)}<br>${esc(ec.venue)}</p>
+          ${ec.message ? `<p style="margin:10px 0 0;${font};font-size:14px;font-weight:700;line-height:1.5;color:${esc(ec.fg)}">${esc(ec.message)}</p>` : ""}
+        </td>${ec.logoUrl ? `<td style="vertical-align:top;width:64px;padding-left:12px"><img src="${safeUrl(ec.logoUrl)}" width="56" height="56" alt="" style="display:block;width:56px;height:56px;object-fit:contain;background:#FFFFFF;border-radius:10px;padding:4px"></td>` : ""}</tr></table>
+      </td></tr><tr><td style="background:${esc(ec.accent)};height:8px;line-height:8px;font-size:0">&nbsp;</td></tr></table>`
+    : "";
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(c.heading)}</title></head>
 <body style="margin:0;padding:0;background:${GROUND}">
@@ -45,7 +58,7 @@ export function renderEmailHtml(c: EmailContent, opts: { siteUrl?: string; addre
     <tr><td style="background:${APRICOT};height:6px;line-height:6px;font-size:0">&nbsp;</td></tr>
     <tr><td style="background:#FFFFFF;border:1px solid #f3dc9c;border-top:0;border-radius:0 0 20px 20px;padding:36px 32px 28px">
       <h1 style="margin:0 0 20px;${font};font-size:26px;line-height:1.2;font-weight:800;text-transform:uppercase;color:${NAVY}">${esc(c.heading)}</h1>
-      ${para}${code}${cta}
+      ${para}${card}${code}${cta}
       ${c.footnote ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #f3dc9c;${font};font-size:13px;line-height:1.5;color:${INK}">${esc(c.footnote)}</p>` : ""}
     </td></tr>
     <tr><td style="padding:22px 8px;text-align:center;${font};font-size:12px;line-height:1.6;color:${INK}">
@@ -74,8 +87,14 @@ export function contentFor(key: string, vars: Record<string, string | number | n
       };
     case "booking_confirmed.email":
       return { preheader: subject, heading: "Booking confirmed", paragraphs: text.split(/\n\n/).slice(0, -2).flatMap((p) => p.split("\n")).filter(Boolean), cta: url ? { label: "View booking", url } : undefined };
-    case "tickets_issued.email":
-      return { preheader: subject, heading: "You're going", paragraphs: [`Hi ${v("name")},`, `Your order ${v("reference")} for ${v("event")} is confirmed. Your tickets are in your account — show the QR code at the gate.`], cta: url ? { label: "View my tickets", url } : undefined };
+    case "tickets_issued.email": {
+      const th = ticketTheme(vars.brand_bg as string | null, vars.brand_accent as string | null);
+      return {
+        preheader: subject, heading: "You're going", paragraphs: [`Hi ${v("name")},`, `Your order ${v("reference")} for ${v("event")} is confirmed. Your tickets are in your account — show the QR code at the gate.`],
+        eventCard: v("when") ? { title: v("event"), when: v("when"), venue: v("venue"), message: v("brand_message"), bg: th.bg, fg: th.fg, muted: th.fg === "#ffffff" ? "#E7E9F0" : th.fg, accent: th.accent, logoUrl: v("brand_logo") || undefined } : undefined,
+        cta: url ? { label: "View my tickets", url } : undefined,
+      };
+    }
     case "event_reminder.email":
     case "payment_due.email":
     case "booking_upcoming.email":

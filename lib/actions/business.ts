@@ -1,4 +1,5 @@
 "use server";
+import { DEFAULT_TICKET_ACCENT, DEFAULT_TICKET_BG, MAX_TICKET_MESSAGE, normaliseHex } from "@/lib/ticket-theme";
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -188,7 +189,15 @@ export async function eventAction(form: FormData) {
   const op = str(form, "op");
   let r: { ok: boolean; message?: string } = { ok: false, message: "Unknown action." };
   let msg = "Saved.";
-  if (op === "ticket_type") {
+  if (op === "design") {
+    const bg = normaliseHex(str(form, "bg")), accent = normaliseHex(str(form, "accent"));
+    const reset = str(form, "reset") === "1";
+    r = await O.saveTicketDesign(v.id, eventId, {
+      bg: reset || bg === DEFAULT_TICKET_BG ? null : bg, accent: reset || accent === DEFAULT_TICKET_ACCENT ? null : accent,
+      message: reset ? "" : str(form, "message").replace(/\s+/g, " ").slice(0, MAX_TICKET_MESSAGE), showCover: reset ? true : form.get("show_cover") === "on",
+    });
+    msg = reset ? "Ticket design reset to the Aisle & Arena default." : "Ticket design saved. Every ticket for this event now uses it, including tickets already sold.";
+  } else if (op === "ticket_type") {
     const price = minor(form, "price", currencyExponent(e.event.currency));
     const capacity = num(form, "capacity") ?? 0;
     if (price === null || Number.isNaN(price) || price < 0 || capacity < 1) back(path, "error", "Enter a price (0 for free) and capacity.");
@@ -245,8 +254,9 @@ export async function photoAction(form: FormData) {
   const { v, org, base } = await guard(form, portal);
   const listingId = str(form, "listing") ? uuid(str(form, "listing")) : undefined;
   const eventId = str(form, "event") ? uuid(str(form, "event")) : undefined;
-  const gallery = str(form, "gallery") === "recap" && eventId ? "recap" : "promo";
-  const path = dest(form, portal === "organiser" ? `${base}/events/${eventId}?tab=${gallery === "recap" ? "after" : "photos"}` : `${base}/listings?edit=${listingId}`);
+  const g = str(form, "gallery");
+  const gallery = eventId && (g === "recap" || g === "ticket_logo") ? g : "promo";
+  const path = dest(form, portal === "organiser" ? `${base}/events/${eventId}?tab=${gallery === "recap" ? "after" : gallery === "ticket_logo" ? "design" : "photos"}` : `${base}/listings?edit=${listingId}`);
   const op = str(form, "op");
   let r: { ok: boolean; message?: string };
   if (op === "remove") r = await O.removePhoto(v.id, org.id, uuid(str(form, "media")));
@@ -263,7 +273,8 @@ export async function photoAction(form: FormData) {
     invalidateCatalogue();
     if (slug) revalidatePath("/[lang]/events/[facet]/[slug]", "page");
   }
-  back(path, r.ok ? "ok" : "error", r.ok ? (op === "remove" ? "Photo removed." : op === "cover" ? "Cover photo set." : "Photo added.") : r.message ?? "Something went wrong.");
+  const done = gallery === "ticket_logo" ? (op === "remove" ? "Logo removed from your tickets." : "Logo added to your tickets.") : op === "remove" ? "Photo removed." : op === "cover" ? "Cover photo set." : "Photo added.";
+  back(path, r.ok ? "ok" : "error", r.ok ? done : r.message ?? "Something went wrong.");
 }
 
 export async function saveVendorProfileAction(form: FormData) {
