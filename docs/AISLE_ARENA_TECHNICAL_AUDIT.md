@@ -27,13 +27,13 @@ This audit follows section 3 of the masterplan prompt. Every status below was ch
 | Area | Current status | Identified gap | Priority | Recommended action |
 |---|---|---|---|---|
 | Authentication | ✅ Working | Email codes, phone codes, Google sign-in, staff two-step verification all built. Email verified live. SMS (Africa's Talking) and Google keys not connected, so those two methods are untested. | High | Connect Africa's Talking and Google keys; keep email as the default. |
-| Service marketplace | 🟡 Incomplete | Listings, profiles, packages, enquiries and quotes work. Missing: budget, rating, verification and availability filters; sorting; search suggestions; saved favourites; recently viewed; public reviews on profiles; SEO URL pattern `/providers/{category}/{name}`. | High | Phase 3 below. |
+| Service marketplace | 🟡 Incomplete | Listings, profiles, packages, enquiries and quotes work. Missing: budget, rating, verification and availability filters; sorting; search suggestions; saved favourites; recently viewed; public reviews on profiles; (SEO URL pattern `/providers/{category}/{name}` done 24 Dec 2026.) | High | Phase 3 below. |
 | Venue booking | 🟡 Incomplete | Venues are listings with capacity. Database has `resources` and `resource_blocks` with a no-overlap constraint, but owners have no availability calendar, amenities editor or directions; no venue-specific commission. | High | Venue profile fields + availability calendar (Phase 3). |
 | Ticketing | 🟡 Incomplete | Strong core: inventory holds, no overselling, signed QR codes, single-use scans, offline scanning, reserved seating, transfers, refunds, promo codes, hidden tiers. Missing in the organiser UI: sales opening/closing dates (the database supports them), complimentary tickets, group tickets, per-attendee names at checkout, event-level terms. | High | Phase 5 items. |
 | Payments | 🟡 Incomplete | Provider abstraction, server-side verification before marking paid, double-entry ledger, reconciliation, refunds. M-Pesa Daraja code written but never run against Safaricom; Paystack built and tested only against a simulated Paystack; no live key in Vercel. Card and M-Pesa run in test mode only. | Critical | Add Paystack test key; Daraja sandbox run; then live keys and one real KSh 10 purchase and refund. |
 | Admin dashboard | 🟡 Incomplete | Operations overview, verification, disputes, refunds, payouts, ledger, reconciliation, fees, promotions, audit log, and the new account/organisation/booking/order directory. Missing: analytics dashboards (marketplace, financial, growth), category management, review moderation queue, campaign management. | High | Analytics dashboard (Phase 7). |
 | Security | ✅ Working, with follow-ups | RLS on every table; payment and ticket functions restricted to the server; staff two-step verification; staff codes never shown on screen; webhook signatures checked. Follow-ups: secrets rotation before launch, a Default environment variable holds a Supabase password in plain text. | Critical | See security review. |
-| SEO | ✅ Working | Canonicals, hreflang (en/sw), sitemap, structured data, noindex for samples and thin pages, share images. Gap: masterplan URL patterns differ from current (`/vendors/{slug}`, `/event/{slug}`); English-only guides, help and legal. | Medium | Add masterplan URLs with permanent redirects from the old ones. |
+| SEO | ✅ Working | Canonicals, hreflang (en/sw), sitemap, structured data, noindex for samples and thin pages, share images. Masterplan URL patterns in place since 24 Dec 2026, old addresses redirect permanently. Gap: English-only guides, help and legal. | Medium | Translate guides, help and legal. |
 
 ## Detailed findings by area
 
@@ -94,7 +94,7 @@ This audit follows section 3 of the masterplan prompt. Every status below was ch
 ### 16. Mobile responsiveness — ✅ Working
 - No horizontal overflow on phone widths across checked pages; sticky actions on key pages.
 
-### 17. SEO and discoverability — ✅ Working (URL patterns differ from the masterplan)
+### 17. SEO and discoverability — ✅ Working (masterplan URL patterns adopted 24 Dec 2026)
 
 ### 18. Performance and accessibility — ✅ Accessibility / 🟡 performance unmeasured
 - axe: no violations on 21 pages. No load test or Core Web Vitals measurement yet; hero clips total ~5.7 MB but only the first preloads.
@@ -110,7 +110,7 @@ This audit follows section 3 of the masterplan prompt. Every status below was ch
 ## Decisions that need the owner's approval
 
 1. **Commission rates.** The site uses 12% services, 6% tickets, 8% founding. The masterplan suggests 10% services, 8–10% venues, 5–8% tickets. Both are assumptions; the rates are already configurable in the admin Fees screen, but the defaults must be chosen.
-2. **URL change.** Moving to `/providers/{category}/{name}`, `/venues/{town}/{name}` and `/events/{town}/{name}` (with permanent redirects). Safe before launch; recommended.
+2. **URL change — approved and done 24 Dec 2026.** Moved to `/providers/{category}/{name}`, `/venues/{town}/{name}` and `/events/{town}/{name}` (with permanent redirects). Safe before launch; recommended.
 3. **Paid plans.** Vercel Pro (commercial use, frequent clean-up job) and Supabase Pro (no pausing, backups).
 4. **Payment go-live.** Safaricom Daraja production approval; Paystack business activation.
 5. **WhatsApp.** Requires a WhatsApp Business account and a provider (Meta Cloud API or a reseller) with message-template approval.

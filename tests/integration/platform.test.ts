@@ -578,4 +578,10 @@ describe.skipIf(!enabled)("platform integration", () => {
     expect((await ticketing.createOrder({ uid: null, eventId, lines: [{ ticket_type_id: early, quantity: 1 }], email: "w@example.test", name: "Window" })).ok).toBe(true);
     expect((await org.setTicketSalesWindow(U.customer, late, eventId, null, null)).ok).toBe(false);
   });
+
+  it("gate staff can search ticket holders by name or email (extension functions stay callable)", async () => {
+    const r = await ticketing.lookupTickets(U.organiser, eventId, "example.test");
+    expect(Array.isArray(r)).toBe(true);
+    await expect(ticketing.lookupTickets(U.organiser, eventId, "Buyer")).resolves.toBeDefined();
+  });
 });

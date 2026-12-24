@@ -1,3 +1,4 @@
+import { eventPath, vendorPath } from "@/lib/urls";
 import type { MetadataRoute } from "next";
 import { categories } from "@/config/categories";
 import { cities } from "@/config/markets";
@@ -42,8 +43,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if ((await listEvents({ city: city.slug })).some((e) => !e.isDemo)) out.push(...translated(`/events/${city.slug}`, { changeFrequency: "daily", priority: 0.7 }));
   }
   for (const t of eventTypes) if ((await listEvents({ type: t.slug })).some((e) => !e.isDemo)) out.push(...translated(`/events/${t.slug}`, { changeFrequency: "daily", priority: 0.7 }));
-  for (const v of (await listVendors())) if (!v.isDemo) out.push(...translated(`/vendors/${v.slug}`, { changeFrequency: "weekly", priority: 0.6 }));
-  for (const e of (await listEvents())) if (!e.isDemo) out.push(...translated(`/event/${e.slug}`, { changeFrequency: "daily", priority: 0.8 }));
+  for (const v of (await listVendors())) if (!v.isDemo) out.push(...translated(vendorPath(v), { changeFrequency: "weekly", priority: 0.6 }));
+  for (const e of (await listEvents())) if (!e.isDemo) out.push(...translated(eventPath(e), { changeFrequency: "daily", priority: 0.8 }));
   for (const o of (await listOrganisers())) if (!o.isDemo) out.push(...translated(`/organisers/${o.slug}`, { changeFrequency: "weekly", priority: 0.5 }));
   return out;
 }

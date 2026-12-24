@@ -1,4 +1,5 @@
 import { selectTicketsAction } from "@/lib/actions/tickets";
+import { eventPath } from "@/lib/urls";
 import type { DbEvent, DbTicketType } from "@/lib/server/ticketing";
 import { JsonLd } from "@/components/json-ld";
 import { Breadcrumbs, Container } from "@/components/ui";
@@ -18,7 +19,7 @@ export function DbEventPage({ e, types, sp, home }: { e: DbEvent; types: DbTicke
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: { "@type": "Place", name: e.venue_name, address: { "@type": "PostalAddress", streetAddress: e.address, addressLocality: city?.name ?? e.city, addressCountry: e.country_code } },
     organizer: { "@type": "Organization", name: e.org_name },
-    offers: visible.map((t) => ({ "@type": "Offer", name: t.name, price: (t.price / 100).toFixed(2), priceCurrency: e.currency, availability: t.sold + t.held >= t.capacity ? "https://schema.org/SoldOut" : "https://schema.org/InStock", url: absoluteUrl(`/event/${e.slug}`) })),
+    offers: visible.map((t) => ({ "@type": "Offer", name: t.name, price: (t.price / 100).toFixed(2), priceCurrency: e.currency, availability: t.sold + t.held >= t.capacity ? "https://schema.org/SoldOut" : "https://schema.org/InStock", url: absoluteUrl(eventPath(e)) })),
   };
   return (
     <Container className="py-10">

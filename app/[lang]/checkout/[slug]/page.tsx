@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { eventPath } from "@/lib/urls";
 import { notFound, redirect } from "next/navigation";
 import { commercial } from "@/config/site";
 import { Checkout } from "@/components/checkout";
@@ -34,7 +35,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
       const v = await getViewer();
       return (
         <Container className="py-10">
-          <Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: db.event.title, href: L(`/event/${slug}`) }, { name: t.checkout.title }]} />
+          <Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: db.event.title, href: L(eventPath(db.event)) }, { name: t.checkout.title }]} />
           <h1 className="display mb-8 mt-6 text-4xl">{t.checkout.title}</h1>
           <DbCheckout event={db.event} lines={lines} sel={sel} sp={sp} viewer={v ? { name: v.name, email: v.email } : null}
             seats={lines.some((l) => l.type.seated) ? await eventSeats(db.event.id) : []} />
@@ -44,7 +45,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
   }
   const e = (await getEvent(slug));
   if (!e) notFound();
-  const eventHref = L(`/event/${e.slug}`);
+  const eventHref = L(eventPath(e));
   if (isPast(e) || e.status === "cancelled") redirect(eventHref);
   const raw = sp.sel;
   const sel = (Array.isArray(raw) ? raw[0] : raw) ?? "";

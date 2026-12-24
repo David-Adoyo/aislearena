@@ -3,6 +3,9 @@
 *Updated 24 December 2026.*
 
 ## Completed (recent)
+- Masterplan web addresses: /providers/{category}/{name}, /venues/{town}/{name}, /events/{town}/{name}; old /vendors/ and /event/ addresses redirect permanently (308); wrong category or town in an address redirects to the right one
+- Scanner name search fixed on fresh databases (migration 0022)
+- Hero: hanging lights and spinning sun removed
 - Phase 5 ticketing: sales open/close times per ticket type (fixes D2), complimentary tickets (team only, no fees, within capacity, excluded from sales figures), a name on each ticket at checkout
 - Phase 3 discovery: real reviews and ratings on profiles (fixes D1), Verified badge (business documents checked), budget/rating/verified filters and sorting, saved favourites (`/account/saved`), recently viewed (on-device only)
 - Technical audit and masterplan documents
@@ -13,7 +16,7 @@
 - Ticket sales from provider accounts with costing and commission reporting
 
 ## In progress
-- Next: masterplan URL structure (needs approval), venue availability calendar, analytics dashboard
+- Next: venue availability calendar, analytics dashboard
 
 ## Pending
 - Phase 5 ticketing: event-level terms and conditions (group tickets already work via "admits N")

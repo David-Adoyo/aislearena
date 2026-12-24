@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { eventPath, vendorPath } from "@/lib/urls";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin } from "lucide-react";
 import { getCategory } from "@/config/categories";
@@ -22,7 +23,7 @@ const zoom = "h-full w-full transition-transform duration-700 ease-[var(--ease-o
 export function VendorCard({ vendor, locale, t }: { vendor: Vendor; locale: Locale; t: Dictionary }) {
   const { city, country } = vendorCity(vendor);
   const category = getCategory(vendor.category);
-  const href = localePath(locale, `/vendors/${vendor.slug}`);
+  const href = localePath(locale, vendorPath(vendor));
   return (
     <article className={`group ${cardFrame} aspect-[4/5]`}>
       {/* Sample listings have their own generated photo; real listings show only what they upload. */}
@@ -65,7 +66,7 @@ export const countdownLabels = (t: Dictionary) => ({ days: t.common.days, hours:
 
 export function EventCard({ event, locale, t, size = "md" }: { event: PublicEvent; locale: Locale; t: Dictionary; size?: "md" | "lg" }) {
   const { city, country } = eventCity(event);
-  const href = localePath(locale, `/event/${event.slug}`);
+  const href = localePath(locale, eventPath(event));
   const il = intlLocale(locale, country.code);
   const min = lowestPrice(event);
   const allIn = ticketPrice({ amount: min, currency: event.currency }, event.feeModel).allIn;

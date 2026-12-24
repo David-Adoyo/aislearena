@@ -259,7 +259,7 @@ export async function photoAction(form: FormData) {
   if (r.ok && eventId) {
     const slug = await O.eventSlug(org.id, eventId);
     invalidateCatalogue();
-    if (slug) for (const lang of ["en", "sw"]) revalidatePath(`/${lang}/event/${slug}`);
+    if (slug) revalidatePath("/[lang]/events/[facet]/[slug]", "page");
   }
   back(path, r.ok ? "ok" : "error", r.ok ? (op === "remove" ? "Photo removed." : op === "cover" ? "Cover photo set." : "Photo added.") : r.message ?? "Something went wrong.");
 }

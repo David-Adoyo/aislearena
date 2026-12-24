@@ -105,11 +105,6 @@ export function Collage({ variant = "hero", className, sheer = false }: { varian
         {variant === "hero" && (
           <>
             <g className="cl-cloud"><path d={scallop(150, 760, 230, 14)} fill={C.slate} /></g>
-            <g className="cl-sun">
-              <circle cx="1390" cy="170" r="150" fill={C.saffron} />
-              <g className="cl-rays"><path d={rays(1390, 170, 170, 250, 18)} fill={C.amber} /></g>
-              <circle cx="1390" cy="170" r="62" fill={C.navy} />
-            </g>
             <g className="cl-sway"><Spray x={-40} y={170} s={1.5} rot={18} fill={C.sky} /></g>
             <g className="cl-sway cl-sway-b"><Spray x={1640} y={720} s={1.4} rot={200} fill={C.saffron} /></g>
             <Acacia x={1330} y={760} s={1.05} fill={C.slate} />

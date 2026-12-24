@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { vendorPath } from "@/lib/urls";
 import Link from "next/link";
 import { getCategory } from "@/config/categories";
 import { cities, cityCountry, getCity } from "@/config/markets";
@@ -46,7 +47,7 @@ export default async function AssistantPage({ params, searchParams }: PageProps<
       id: v.slug, name: v.name, category: v.category, city: v.city, serviceAreas: v.serviceAreas,
       fromPrice: v.fromPrice ?? null, currency: v.currency, capacity: v.venue?.standing ?? null,
       verified: false, // verification is only shown once it comes from the database
-      href: L(`/vendors/${v.slug}`),
+      href: L(vendorPath(v)),
     }));
     result = plan({ occasion: parsed.occasion ?? "wedding", city: parsed.city, guests: parsed.guests, budget, currency, text: brief }, listings);
   }

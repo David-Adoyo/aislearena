@@ -10,7 +10,7 @@ export function CreateOrgForm({ capability }: { capability: "vendor" | "organise
       <form action={createOrgAction} className="grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="capability" value={capability} />
         <Field label={capability === "vendor" ? "Business name" : "Organiser or brand name"} className="sm:col-span-2"><Input name="name" required minLength={2} maxLength={120} /></Field>
-        <Field label="Web address" hint="aisleandarena.com/vendors/your-name — letters, numbers and dashes"><Input name="slug" pattern="[a-z0-9-]{3,60}" maxLength={60} placeholder="your-business" /></Field>
+        <Field label="Web address" hint="aislearena.co.ke/providers/your-service/your-name — letters, numbers and dashes"><Input name="slug" pattern="[a-z0-9-]{3,60}" maxLength={60} placeholder="your-business" /></Field>
         {capability === "vendor" && (
           <Field label="Main service"><Select name="category" defaultValue="wedding-photographers">{categories.map((c) => <option key={c.slug} value={c.slug}>{c.name.en}</option>)}</Select></Field>
         )}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { eventPath, vendorPath } from "@/lib/urls";
 import Image from "next/image";
 import Link from "next/link";
 import { categories } from "@/config/categories";
@@ -83,7 +84,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         ) : (
           <Collage variant="hero" sheer />
         )}
-        <Festoon />
         <Container className="relative flex min-h-[640px] flex-col items-center justify-center py-24 text-center sm:min-h-[720px]">
           <p className="eyebrow !text-apricot">{x.posterTop}</p>
           <h1 id="hero-title" className="display caps mt-6 [text-shadow:0_2px_24px_rgba(14,26,59,0.55)] text-[3.2rem] leading-[0.95] text-white min-[420px]:text-[3.8rem] sm:text-[6rem] lg:text-[8rem]">
@@ -154,7 +154,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 const { city } = eventCity(e);
                 return (
                   <li key={e.slug}>
-                    <Link href={L(`/event/${e.slug}`)} className="group block">
+                    <Link href={L(eventPath(e))} className="group block">
                       <span className="display caps block text-[1.6rem] leading-[1.02] transition-colors group-hover:text-apricot min-[400px]:text-[1.9rem] sm:text-[2.6rem]">{e.title}</span>
                       <span className="mt-2 block text-sm text-white/80">
                         {e.venueName} · {city.name} · {formatEventDate(e.start, city.timezone)}
@@ -229,7 +229,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 const cat = categories.find((c) => c.slug === v.category);
                 return (
                   <li key={v.slug}>
-                    <Link href={L(`/vendors/${v.slug}`)} className="group block bg-white">
+                    <Link href={L(vendorPath(v))} className="group block bg-white">
                       <div className="relative aspect-square overflow-hidden bg-navy">
                         {ph ? <Image src={ph.src} alt={ph.alt ?? v.name} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" /> : <Plate className="absolute inset-0" />}
                       </div>

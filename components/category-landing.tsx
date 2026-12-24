@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { vendorPath } from "@/lib/urls";
 import { Check, HelpCircle } from "lucide-react";
 import { categoriesInGroup, getGroup, type Category } from "@/config/categories";
 import { cities, citiesInRegion, cityCountry, type City } from "@/config/markets";
@@ -32,7 +33,7 @@ export async function CategoryLanding({ category, city, locale, t, indexable }: 
 
   return (
     <>
-      <JsonLd data={[breadcrumbLd(crumbs), ...(indexable ? [faqLd(group.faqs)] : []), ...(vendors.some((v) => !v.isDemo) ? [itemListLd(title, vendors.filter((v) => !v.isDemo).map((v) => ({ name: v.name, path: L(`/vendors/${v.slug}`) })))] : [])]} />
+      <JsonLd data={[breadcrumbLd(crumbs), ...(indexable ? [faqLd(group.faqs)] : []), ...(vendors.some((v) => !v.isDemo) ? [itemListLd(title, vendors.filter((v) => !v.isDemo).map((v) => ({ name: v.name, path: L(vendorPath(v)) })))] : [])]} />
       <Container className="pt-8"><Breadcrumbs items={crumbs.map((c) => ({ name: c.name, href: c.path }))} /></Container>
       <DetailHero
         className="mt-6"
