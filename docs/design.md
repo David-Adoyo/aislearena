@@ -86,3 +86,7 @@ footer with an underline-only subscribe field. None of that site's logo, art, ph
 - **Countdown:** event cards and the homepage line-up show days, hours and minutes to the start, plus the venue, town and date.
 - **Occasions section** is now dark navy with confetti flecks, so the photos stand out.
 - **Party touches:** a string of glowing party bulbs across the hero and the events band, confetti flecks on dark bands. All motion stops for reduced-motion users.
+
+## Hero videos, audience-first (24 Dec 2026)
+
+The hero reel now sells the experience from the audience's side, in premium settings: a packed arena concert, wedding guests dancing under chandeliers, the traditional dance (kept), a full conference hall, a candlelit table set-up at dusk, the traditional ceremony (kept) and a cheering concert crowd. Seven clips, 6 seconds each, 1280×720, muted, real Pexels footage (free commercial licence); sources in `config/hero-videos.ts`. Replaced: the earlier wedding couple, small conference, party night and birthday clips.
