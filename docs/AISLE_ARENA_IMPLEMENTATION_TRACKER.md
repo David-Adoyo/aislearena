@@ -3,7 +3,7 @@
 *Updated 24 December 2026.*
 
 ## Completed (recent)
-- Reminders and notification settings: event reminder the day before, payment reminders (3 days before and on the due day), booking reminders 2 days before (customer and business owners/admins); each sent once; never to sample data; Account → Notifications with per-reminder and per-channel choices, marketing consent recorded, and a log of recent messages. Migration 0024 must be applied on Supabase (pending: the saved Supabase key now belongs to another account)
+- Reminders and notification settings: event reminder the day before, payment reminders (3 days before and on the due day), booking reminders 2 days before (customer and business owners/admins); each sent once; never to sample data; Account → Notifications with per-reminder and per-channel choices, marketing consent recorded, and a log of recent messages. Migration 0024 applied on Supabase 24 Dec 2026
 - Analytics: admin dashboard (marketplace, money, growth; 30 days / 90 days / 12 months / all time; last-12-months charts; sample data excluded unless asked for outside production) and a sales-over-time chart on each event's Tickets tab; figures tested against the ledger
 - Availability calendar: businesses mark days unavailable or on hold (with private notes) and see bookings by date; venue profiles show free, booked, on-hold and unavailable days for the next three months, dates only (migration 0023)
 - Masterplan web addresses: /providers/{category}/{name}, /venues/{town}/{name}, /events/{town}/{name}; old /vendors/ and /event/ addresses redirect permanently (308); wrong category or town in an address redirects to the right one
@@ -19,7 +19,7 @@
 - Ticket sales from provider accounts with costing and commission reporting
 
 ## In progress
-- Next: apply migration 0024 on Supabase; WhatsApp channel once a provider is chosen
+- Next: WhatsApp channel once a provider is chosen
 
 ## Pending
 - Phase 5 ticketing: event-level terms and conditions (group tickets already work via "admits N")

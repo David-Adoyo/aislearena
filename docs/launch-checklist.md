@@ -71,5 +71,5 @@ signature from the business; "Build" means it is code work.
 - Nonce-based CSP (today scripts are allowed inline; switching makes every page dynamic, so it is a trade-off).
 
 ## Reminders
-- [ ] Migration `0024_reminders.sql` applied on Supabase (reminders and notification settings stay switched off until it is).
+- [x] Migration `0024_reminders.sql` applied on Supabase (24 Dec 2026).
 - [ ] Reminders run with the daily job at 03:00 UTC (06:00 in Nairobi). Text-message reminders start once Africa's Talking is connected.
