@@ -43,7 +43,7 @@ export function Plate({
   if (photo)
     return (
       <div className={cn(pos, "overflow-hidden bg-navy", className)}>
-        <Image src={photo} alt={label ?? ""} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image src={photo} alt={label ?? ""} fill sizes={sizes} priority={priority} className="object-cover object-[50%_30%]" />
       </div>
     );
   return (

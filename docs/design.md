@@ -39,10 +39,17 @@ shows a plain brand panel with a small camera mark — never drawn artwork. Real
 their owners' uploads.
 
 Every file was checked at full size; anything that looked illustrated was discarded.
+Photos crop towards their upper third (`object-[50%_30%]` in `components/plate.tsx`) so faces
+and heads are not cut off in wide frames.
 
 ### Slots still waiting for a photo
 - Homepage, occasions and events: none.
-- Categories (14): photo-booths, private-chefs, decorators, florists, lighting-designers, djs, mcs, live-bands, sound-and-lighting, tent-and-furniture-hire, cake-designers, makeup-artists, event-security, guest-transport.
+- Categories: none. On 24 Dec 2026 all 25 category heroes and the birthday occasion moved to
+  real Pexels photographs (free commercial licence, credited per slot in `config/photos.ts`),
+  chosen as wide scenes of the service being done rather than close-up portraits, because
+  portrait close-ups cropped badly in the wide heroes. Pexels had little Kenyan footage for some
+  services: the wedding photographer, videographer, florist, cake and car photos do not show
+  African people, and should be swapped for photos from real Kenyan vendors when available.
 - Guides (4), towns (nairobi, mombasa, kisumu, nakuru, naivasha, eldoret, diani, nanyuki),
   organisers (sample-nairobi-sound-society, sample-coast-live, sample-summit-collective,
   sample-lakeside-arts), `how.planners`, `how.vendors`, `how.organisers`, `apply.vendor`,

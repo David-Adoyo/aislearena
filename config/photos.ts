@@ -27,7 +27,6 @@ export const slotPhotos: Record<string, Photo> = {
 
   // Occasions
   "occasion.wedding": p("occ-wedding", "A bride and groom laughing together in a garden at golden hour"),
-  "occasion.birthday": p("birthday", "A grandmother about to blow out the candles on her birthday cake with family"),
 
   // Sample businesses (vendor.<slug>)
   "vendor.sample-karen-garden-estate": p("v-garden-estate", "A couple walking across a garden lawn with a glass pavilion behind them"),
@@ -67,18 +66,61 @@ export const slotPhotos: Record<string, Photo> = {
   "occasion.private-dinner": p("occ-private-dinner", "A couple at a candlelit dinner on a deck overlooking a lake at dusk"),
 
   // Category pages (category.<slug>)
-  "category.event-planners": p("c-event-planners", "An event planner briefing her crew over a floor plan in an event hall"),
-  "category.wedding-venues": p("c-wedding-venues", "An outdoor wedding venue with white chairs and a floral arch under jacaranda trees"),
-  "category.conference-venues": p("c-conference-venues", "A hotel conference room set theatre-style facing a stage and screen"),
-  "category.party-venues": p("c-party-venues", "A loft party venue with lounge sofas, candles and city windows at dusk"),
-  "category.wedding-planners": p("c-wedding-planners", "A wedding planner with an earpiece checking the timeline on her clipboard"),
-  "category.corporate-event-planners": p("c-corporate-planners", "A corporate events manager shaking a guest's hand at a hotel gala"),
-  "category.event-photographers": p("c-event-photographers", "An event photographer checking a shot on her camera at an evening party"),
-  "category.wedding-photographers": p("c-wedding-photographers", "A wedding photographer smiling with his camera in a garden of bougainvillea"),
-  "category.videographers": p("c-videographers", "A videographer filming a wedding reception with a camera on a gimbal"),
-  // Pexels photo 25809277 (Pexels licence, free for commercial use): a real photograph, not generated.
-  "category.caterers": p("c-caterers-banquet", "A waiter carrying plated dishes through a busy banquet hall full of seated guests"),
-  "category.wedding-caterers": p("c-wedding-caterers", "A waitress carrying canapés and champagne at a wedding reception"),
+
+  // Service and occasion photos below are real photographs from Pexels (Pexels licence, free for
+  // commercial use), chosen as wide scenes of the service itself so they crop well in wide heroes.
+  // Pexels photo 40437365
+  "category.wedding-planners": p("cat-wedding-planners", "A couple exchanging vows under a floral arch at an outdoor ceremony, guests looking on"),
+  // Pexels photo 7648051
+  "category.event-planners": p("cat-event-planners", "Two event planners laying out name badges at a conference registration desk"),
+  // Pexels photo 16120243
+  "category.corporate-event-planners": p("cat-corporate-event-planners", "A banquet hall set for a corporate gala, round tables facing a lit stage"),
+  // Pexels photo 6544769
+  "category.wedding-venues": p("cat-wedding-venues", "A garden wedding venue with a wooden arch and rows of benches under palm trees"),
+  // Pexels photo 9275222
+  "category.conference-venues": p("cat-conference-venues", "A full conference hall watching a speaker on a lit stage"),
+  // Pexels photo 10360901
+  "category.party-venues": p("cat-party-venues", "Guests dancing under string lights at an evening party"),
+  // Pexels photo 40776483
+  "category.wedding-photographers": p("cat-wedding-photographers", "A wedding photographer photographing a bride and groom on a beach"),
+  // Pexels photo 13521541
+  "category.event-photographers": p("cat-event-photographers", "A photographer with a flash taking pictures at an indoor event"),
+  // Pexels photo 5599289
+  "category.videographers": p("cat-videographers", "A videographer filming an event audience with a camera on a tripod"),
+  // Pexels photo 13788485
+  "category.photo-booths": p("cat-photo-booths", "A wedding photo booth sign with props such as glasses and speech bubbles"),
+  // Pexels photo 37976951
+  "category.wedding-caterers": p("cat-wedding-caterers", "A wedding buffet laid out under a pergola with flowers and dishes"),
+  // Pexels photo 11157601
+  "category.private-chefs": p("cat-private-chefs", "A team of chefs preparing dishes across a kitchen counter"),
+  // Pexels photo 7856735
+  "category.decorators": p("cat-decorators", "A wedding hall decorated with a flower-lined aisle, white chairs and draped ceiling"),
+  // Pexels photo 6913762
+  "category.florists": p("cat-florists", "A florist arranging hydrangeas and roses in a vase"),
+  // Pexels photo 13230484
+  "category.lighting-designers": p("cat-lighting-designers", "A stage lighting rig with blue and red beams above a concert stage"),
+  // Pexels photo 7715623
+  "category.djs": p("cat-djs", "A DJ playing to a crowd with hands in the air under stage lights"),
+  // Pexels photo 8063134
+  "category.mcs": p("cat-mcs", "An MC speaking to guests at a wedding reception in a decorated hall"),
+  // Pexels photo 35427712
+  "category.live-bands": p("cat-live-bands", "A band in suits singing and playing keyboards at an outdoor event"),
+  // Pexels photo 34623187
+  "category.sound-and-lighting": p("cat-sound-and-lighting", "A sound engineer at the mixing desk facing a lit stage and audience"),
+  // Pexels photo 33115768
+  "category.tent-and-furniture-hire": p("cat-tent-and-furniture-hire", "A white marquee tent set with chairs for an outdoor wedding"),
+  // Pexels photo 29388914
+  "category.cake-designers": p("cat-cake-designers", "A tiered wedding cake on a dessert table between flower arrangements"),
+  // Pexels photo 39490367
+  "category.makeup-artists": p("cat-makeup-artists", "A make-up artist applying make-up to a bride in Nairobi"),
+  // Pexels photo 34585117
+  "category.event-security": p("cat-event-security", "A security steward in a high-visibility vest watching a crowd at an outdoor event"),
+  // Pexels photo 37828108
+  "category.guest-transport": p("cat-guest-transport", "A black wedding car decorated with flowers and ribbons"),
+  // Pexels photo 25809277
+  "category.caterers": p("cat-caterers", "A waiter carrying plated dishes through a busy banquet hall full of seated guests"),
+  // Pexels photo 4262415
+  "occasion.birthday": p("occ-birthday", "A family clapping around a birthday cake in a bright kitchen"),
 };
 
 /** The photo for a slot, if it has one yet. */

@@ -54,10 +54,10 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           <Link href={L("/")} className="shrink-0" aria-label={`${site.name} — ${t.common.home}`}>
             <LogoBlock />
           </Link>
-          <nav aria-label={t.nav.menu} className="ms-auto hidden items-center gap-7 text-[0.92rem] text-navy lg:flex">
+          <nav aria-label={t.nav.menu} className="ms-auto hidden items-center gap-4 text-[0.86rem] text-navy lg:flex xl:gap-7 xl:text-[0.92rem]">
             {links.map((l) => <Link key={l.href} href={l.href} className="underline-offset-[6px] hover:underline">{l.label}</Link>)}
           </nav>
-          <div className="ms-auto flex items-center justify-end gap-1.5 lg:ms-4">
+          <div className="ms-auto flex shrink-0 items-center justify-end gap-1.5 lg:ms-3 xl:ms-4">
             <Link href={L("/discover")} className="hidden h-9 w-9 items-center justify-center rounded-full text-navy/80 hover:bg-mist hover:text-navy md:inline-flex" aria-label={t.nav.search}>
               <Search className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
             </Link>

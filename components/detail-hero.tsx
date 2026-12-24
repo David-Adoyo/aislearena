@@ -36,7 +36,7 @@ export function DetailHero({
         {stub && <div className="absolute start-5 top-5 sm:start-8 sm:top-8">{stub}</div>}
         <div className={cn("relative p-6 sm:p-10 lg:p-14", stub ? "pt-48 sm:pt-52" : "pt-40")}>
           {eyebrow && <div className="flex flex-wrap items-center gap-2">{eyebrow}</div>}
-          <h1 className="display caps mt-4 max-w-4xl text-[2rem] lg:max-w-[46%] leading-[1.02] text-white min-[400px]:text-[2.6rem] sm:text-[4rem] lg:text-[5rem]">{title}</h1>
+          <h1 className="display caps mt-4 max-w-4xl text-[2rem] leading-[1.02] text-white [overflow-wrap:normal] min-[400px]:text-[2.6rem] sm:text-[4rem] lg:max-w-[60%] lg:text-[3.5rem] xl:text-[4.5rem] 2xl:text-[5rem]">{title}</h1>
           {summary && <p className="mt-4 max-w-2xl text-base lg:max-w-[40%] leading-relaxed text-white/85 sm:text-lg">{summary}</p>}
           {children}
         </div>
