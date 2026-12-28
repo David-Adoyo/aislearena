@@ -10,7 +10,7 @@ Three ads share one renderer (`src/render.js`, `src/ad.html`, `src/static.html`,
 
 Render one with `AD=pros|organisers|customers node marketing/ads/src/render.js`. Each ad's copy lives in
 the `ADS` table in `render.js`; every claim must match `config/site.ts` and `content/organiser-pitch.ts`.
-Each soundtrack is the same original groove in its own key (the customers ad uses a brighter major
+Type matches the site: Bricolage Grotesque headings, Inter text. Each soundtrack is the same original groove in its own key (the customers ad uses a brighter major
 progression), so the three sound related but not identical.
 
 Run the ticket and M-Pesa ads once live payments are switched on (Safaricom Daraja go-live, or Paystack).

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Aisle & Arena — professionals ad</title>
 <style>
-@font-face{font-family:Disp;src:url(../../../app/fonts/righteous-latin-400-normal.woff2)}
-@font-face{font-family:Body;src:url(../../../app/fonts/poppins-latin-600-normal.woff2);font-weight:600}
-@font-face{font-family:Body;src:url(../../../app/fonts/poppins-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Disp;src:url(../../../app/fonts/bricolage-grotesque-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Body;src:url(../../../app/fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Body;src:url(../../../app/fonts/inter-latin-400-normal.woff2);font-weight:400}
 :root{--navy:#0E1A3B;--saf:#F6B72F;--cream:#FFF6E0}
 *{margin:0;box-sizing:border-box}
 html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--navy)}
 .scene{position:absolute;inset:0;display:none;overflow:hidden}
-.caps{font-family:Disp;text-transform:uppercase;line-height:.95}
+.caps{font-family:Disp;font-weight:800;letter-spacing:-.025em;line-height:1}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .photo{position:absolute;inset:0;background-size:cover;background-position:center 30%}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,59,.55) 0%,transparent 28%,transparent 55%,rgba(14,26,59,.85) 100%)}
@@ -38,20 +38,20 @@ svg.deco{position:absolute;pointer-events:none}
   <svg class="deco" id="sunB" viewBox="-100 -100 200 200" style="width:calc(var(--H)*.3);right:calc(var(--H)*-.09);top:calc(var(--H)*-.07)"></svg>
   <svg class="deco" id="leafB" viewBox="0 0 200 200" style="width:calc(var(--H)*.2);left:calc(var(--H)*-.05);bottom:calc(var(--H)*-.03)"></svg>
   <div style="position:relative;padding:0 6%">
-    <span class="line caps" id="b1" style="font-size:calc(var(--W)*.125)">Your next</span>
-    <span class="line caps" id="b2" style="font-size:calc(var(--W)*.125)">booking</span>
-    <span class="line caps" id="b3" style="font-size:calc(var(--W)*.125);color:var(--saf)">is planning</span>
-    <span class="line caps" id="b4" style="font-size:calc(var(--W)*.125);color:var(--saf)">right now.</span>
+    <span class="line caps" id="b1" style="font-size:calc(var(--W)*.14)">Your next</span>
+    <span class="line caps" id="b2" style="font-size:calc(var(--W)*.14)">booking</span>
+    <span class="line caps" id="b3" style="font-size:calc(var(--W)*.14);color:var(--saf)">is planning</span>
+    <span class="line caps" id="b4" style="font-size:calc(var(--W)*.14);color:var(--saf)">right now.</span>
   </div>
 </div>
 <!-- Scene C: the three reasons -->
 <div id="C_" class="scene center paper" style="background:var(--saf);color:var(--navy)">
   <div style="position:relative;padding:0 7%">
-    <span class="line caps" id="c1" style="font-size:calc(var(--W)*.105)">Free to list.</span>
+    <span class="line caps" id="c1" style="font-size:calc(var(--W)*.115)">Free to list.</span>
     <span class="line" style="height:calc(var(--W)*.05)"></span>
-    <span class="line caps" id="c2" style="font-size:calc(var(--W)*.105)">Quote line<br>by line.</span>
+    <span class="line caps" id="c2" style="font-size:calc(var(--W)*.115)">Quote line<br>by line.</span>
     <span class="line" style="height:calc(var(--W)*.05)"></span>
-    <span class="line caps" id="c3" style="font-size:calc(var(--W)*.105)">Get paid<br>by M-Pesa.</span>
+    <span class="line caps" id="c3" style="font-size:calc(var(--W)*.115)">Get paid<br>by M-Pesa.</span>
   </div>
 </div>
 <!-- Scene D: the founding offer -->
@@ -95,7 +95,7 @@ if(C){const set=(el,h)=>{if(h!=null)el.innerHTML=h};
 // a scene whose lines together are too tall for a square frame shrinks as a whole.
 let fitted=false;
 function fitAll(){if(fitted||!C)return;fitted=true;
-  for(const [els,base,box] of [[[b1,b2,b3,b4],.125,B],[[c1,c2,c3],.105,C_]]){
+  for(const [els,base,box] of [[[b1,b2,b3,b4],.145,B],[[c1,c2,c3],.12,C_]]){
     for(const e of els){e.style.display='table';e.style.margin='0 auto';e.style.whiteSpace='nowrap';e.style.fontSize=(W*base)+'px'}
     box.style.display='flex';
     let scale=1;for(const e of els){const f=W*.88/e.offsetWidth;if(f<scale)scale=f}
