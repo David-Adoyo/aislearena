@@ -10,7 +10,7 @@ import { asService, dbConfigured, one } from "./db";
  * Africa's Talking when AT_USERNAME and AT_API_KEY are set ({{SMS_PROVIDER}};
  * implemented, untested with a live account); otherwise it is logged only.
  */
-export async function sendNotification(p: { to: string; userId?: string | null; templateKey: string; vars: Record<string, string | number | null | undefined> }) {
+export async function sendNotification(p: { to: string; userId?: string | null; templateKey: string; vars: Record<string, string | number | null | undefined>; headers?: Record<string, string> }) {
   if (!dbConfigured) return { status: "skipped" as const };
   const tpl = await asService((c) => one<{ channel: string; subject: string; body: string }>(c, "select channel, subject, body from public.notification_templates where key = $1", [p.templateKey]));
   if (!tpl) throw new Error(`Unknown template ${p.templateKey}`);
@@ -24,7 +24,7 @@ export async function sendNotification(p: { to: string; userId?: string | null; 
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "Aisle & Arena <hello@aislearena.co.ke>", to: [p.to], subject, text: body, html: renderEmailHtml(contentFor(p.templateKey, p.vars, subject, body), { siteUrl: process.env.APP_URL }) }),
+        body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "Aisle & Arena <hello@aislearena.co.ke>", to: [p.to], subject, text: body, html: renderEmailHtml(contentFor(p.templateKey, p.vars, subject, body), { siteUrl: process.env.APP_URL }), ...(p.headers ? { headers: p.headers } : {}) }),
       });
       const j = (await r.json().catch(() => ({}))) as { id?: string; message?: string };
       status = r.ok ? "sent" : "failed";

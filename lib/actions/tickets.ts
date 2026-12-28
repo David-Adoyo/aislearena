@@ -8,6 +8,7 @@ import { back, str } from "@/lib/server/flash";
 import { appUrl, confirmIntent, newIdempotencyKey, sandboxAllowed, simulateSandbox, startPayment } from "@/lib/server/payments";
 import { currentUserId, getViewer } from "@/lib/server/session";
 import { createOrder, fulfilFreeOrder, getEventBySlug } from "@/lib/server/ticketing";
+import { sendWelcome, subscribe } from "@/lib/server/marketing";
 import { normaliseKenyanPhone } from "@/modules/payments/providers/mpesa";
 
 const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s);
@@ -38,6 +39,10 @@ export async function createOrderAction(form: FormData) {
   const seats = form.getAll("seat").map(String).filter(isUuid).slice(0, 100);
   const r = await createOrder({ uid, eventId: ev.event.id, lines, email, name, phone: phone || undefined, promo: str(form, "promo").toUpperCase() || undefined, seats, attendees: String(form.get("attendees") ?? "").split(/\r?\n/) });
   if (!r.ok) back(path, "error", r.message);
+  // Opt-in box (unticked by default): join the consent list. Never blocks the order.
+  if (form.get("news") === "on") {
+    await subscribe({ email, userId: uid, source: "checkout", isDemo: ev.event.is_demo }).then((t) => (t && !ev.event.is_demo ? sendWelcome(email, t) : undefined)).catch(() => undefined);
+  }
   const jar = await cookies();
   jar.set("aa_last_order", r.orderId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 7, path: "/" });
   const total = await asService((c) => one<{ total: number }>(c, "select total from public.ticket_orders where id = $1", [r.orderId]));

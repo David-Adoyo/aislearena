@@ -3,6 +3,13 @@
 *Updated 24 December 2026.*
 
 ## Completed (recent)
+- **Email automations, 28 Dec 2026.** Consent list (`marketing_contacts`) fed by the footer newsletter, an
+  unticked checkout box and the account switch; one-click unsubscribe (page plus List-Unsubscribe headers);
+  welcome series, win-back, unfinished checkout, after-event thanks/review ask, organiser and business
+  onboarding, unanswered-enquiry nudge; each sent once, never to sample data, respecting consent and
+  notification settings; a review form on the tickets page for attended events. Details in
+  `docs/marketing-automation.md`. Migration `0027_email_automations.sql` is **not yet applied on Supabase**;
+  until it is, the automations do nothing and the newsletter box emails the leads inbox as before.
 - **Branded tickets (free for every organiser), 24 Dec 2026.** New "Ticket design" tab on each event:
   six colour schemes or custom background/accent colours, a 140-character message, the event's cover
   photo as a band and an uploaded logo, with a live preview. Applies to every ticket for the event,

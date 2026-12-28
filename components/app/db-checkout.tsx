@@ -54,6 +54,7 @@ export function DbCheckout({ event, lines, sel, sp, viewer, seats = [], T = EN }
             );
           })}
           <label className="flex gap-2 text-sm sm:col-span-2"><input type="checkbox" name="terms" required className="mt-1" /> {T("I accept the terms of sale and the organiser's refund policy")}{event.refund_policy ? `: ${event.refund_policy}` : "."}</label>
+          <label className="flex gap-2 text-sm sm:col-span-2"><input type="checkbox" name="news" className="mt-1" /> {T("Email me about new events and offers. Unsubscribe any time.")}</label>
           <div className="sm:col-span-2"><Submit>{T("Reserve tickets")}</Submit></div>
           <p className="text-xs text-ink-3 sm:col-span-2">{T("Your tickets are held while you pay. No account needed — we'll link them to your account automatically if you sign in with this email.")}</p>
         </form>

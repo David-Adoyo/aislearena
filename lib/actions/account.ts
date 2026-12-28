@@ -155,6 +155,16 @@ export async function bookingAction(form: FormData) {
   back(path, r.ok ? "ok" : "error", r.ok ? msg : (r.message ?? "That did not work."));
 }
 
+/** Review an event you attended (a checked-in ticket on your own order), from the tickets page. */
+export async function reviewEventAction(form: FormData) {
+  const v = await requireViewer("/account/tickets");
+  const orderId = str(form, "order");
+  const body = str(form, "body");
+  if (body.length < 20) back("/account/tickets", "error", "Write at least 20 characters so others can learn from your review.");
+  const r = await B.submitReview(v.id, { orderId, rating: Math.max(1, Math.min(5, Number(str(form, "rating")) || 5)), title: str(form, "title"), body });
+  back("/account/tickets", r.ok ? "ok" : "error", r.ok ? "Thank you — your review is published." : (r.message ?? "That did not work."));
+}
+
 export async function transferTicketAction(form: FormData) {
   const v = await requireViewer("/account/tickets");
   const email = str(form, "email").toLowerCase();

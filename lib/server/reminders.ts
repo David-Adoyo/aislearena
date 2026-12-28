@@ -3,6 +3,7 @@ import { formatMoney } from "@/lib/money";
 import { asService, dbConfigured, many } from "./db";
 import { sendNotification } from "./notify";
 import { appUrl } from "./payments";
+import { syncAccountConsent } from "./marketing";
 
 /**
  * Scheduled reminders (masterplan §11), run once a day by the cron sweep.
@@ -140,6 +141,8 @@ export async function savePrefs(uid: string, p: Prefs) {
   // Marketing consent changes are kept as a record (Data Protection Act): when, and from where.
   if (before.marketing_email !== p.marketing_email) {
     await asService((c) => c.query("insert into public.consents (user_id, purpose, granted, source) values ($1, 'marketing_email', $2, 'notification_settings')", [uid, p.marketing_email]));
+    // Keep the mailing list in step (joins with a welcome email, or leaves it).
+    await syncAccountConsent(uid, p.marketing_email).catch(() => undefined);
   }
 }
 

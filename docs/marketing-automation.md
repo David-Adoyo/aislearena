@@ -9,8 +9,9 @@ money, content decisions) or **Build** (work in the site's code).
   ticket, booking and reminder emails are automated.
 - **Consent:** Account → Notifications has a "news and offers by email" switch, off by default, and
   every change is recorded with a date (Kenya Data Protection Act).
-- **Newsletter box (footer):** sign-ups are only emailed to `hello@aislearena.co.ke`. They are **not**
-  stored as a mailing list yet.
+- **Email automations (built 28 Dec 2026):** the consent list, one-click unsubscribe and all seven
+  automated flows below. They switch on once migration `0027_email_automations.sql` runs on Supabase;
+  until then the footer newsletter box keeps emailing sign-ups to `hello@aislearena.co.ke`.
 - **Ads:** the professionals ad (video and stills) with tracking links per platform
   (`marketing/ads/README.md`).
 - **Metricool** (social scheduling) is connected to this workspace, but **no social accounts are linked
@@ -34,6 +35,9 @@ money, content decisions) or **Build** (work in the site's code).
    applied", loaded only after cookie consent.
 
 ## Step 1: Email (weeks 1–3)
+
+**Status:** part A and the consent list (Step 0, items 3 and 4 for email) are built; see
+"How the email automations work" at the end. Part B (campaigns) is not built yet.
 
 Two kinds, both through Resend:
 
@@ -131,3 +135,32 @@ rate card before budgeting.
   are always sent.
 - No made-up reviews, follower numbers or urgency ("only 2 left" only when it's true).
 - Photos of real people only with their consent; sample listings never appear in marketing.
+
+## How the email automations work (built 28 Dec 2026)
+
+Code: `lib/server/marketing.ts`; texts: `supabase/migrations/0027_email_automations.sql`; previews of every
+email: `docs/email-preview.html`. They run in the daily job (06:00 Nairobi time).
+
+**Consent list (`marketing_contacts`).** Joined from the footer newsletter box, the unticked "Email me about
+new events and offers" box at checkout, or the "news and offers" switch in account settings. Every join and
+leave is recorded in `consents` with its date and source. Leaving: the unsubscribe link in every marketing
+email (opening it asks for confirmation, so mail scanners can't unsubscribe anyone), the one-click
+"Unsubscribe" button Gmail and Apple Mail show (List-Unsubscribe headers), or the account switch.
+
+| Email | Who | When | Kind |
+|---|---|---|---|
+| Welcome 1, 2, 3 | Consent list | On joining, day 2, day 6 | Marketing |
+| Win-back | Consent list, no order, enquiry or booking for 90 days | Once, only when real events are coming up | Marketing |
+| Unfinished checkout | Buyer whose order expired unpaid 1–48 h ago | Once per buyer per event; not if they bought since, the event is over or sales are paused | Service |
+| After the event | Paid ticket holders | Day after the event; checked-in account holders are asked for a review | Service |
+| Organiser onboarding 1, 2 | Owners and admins of an organiser with no event yet | Day 1 and day 5 | Service |
+| Business onboarding 1, 2 | Owners and admins of a business with no live profile | Day 1 and day 5 | Service |
+| Enquiry nudge | Owners and admins | An enquiry still open after 24 h (up to 7 days) | Service |
+
+Marketing emails go only to the consent list. Service emails follow each person's notification settings
+(email on/off, and event, payment or booking reminders). Every email is logged in `reminders_sent` before
+sending, so a rerun never repeats it. Sample records and reserved test addresses never get anything.
+
+New with it: a review form on the tickets page for events the person attended (the after-event email
+links there).
+

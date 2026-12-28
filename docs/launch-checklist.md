@@ -72,6 +72,8 @@ signature from the business; "Build" means it is code work.
 
 ## Reminders
 - [x] Migration `0024_reminders.sql` applied on Supabase (24 Dec 2026).
+- [ ] Migration `0026_ticket_branding.sql` applied on Supabase (switches on branded tickets).
+- [ ] Migration `0027_email_automations.sql` applied on Supabase (switches on the email automations and mailing list).
 - [ ] Reminders run with the daily job at 03:00 UTC (06:00 in Nairobi). Text-message reminders start once Africa's Talking is connected.
 
 ## Search engines

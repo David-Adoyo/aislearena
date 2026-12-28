@@ -696,4 +696,91 @@ describe.skipIf(!enabled)("platform integration", () => {
     await db.asService((c) => c.query("delete from public.media_assets where event_id = $1 and gallery = 'ticket_logo'", [eventId]));
     await org.saveTicketDesign(U.organiser, eventId, { bg: null, accent: null, message: "", showCover: true });
   });
+
+  it("email automations: consent first, each email once, unsubscribe works, never sample data", async () => {
+    const mk = await import("@/lib/server/marketing");
+    delete process.env.RESEND_API_KEY; // never send real email from tests
+    const sent = (key: string, to?: string) => db.asService(async (c) => Number((await db.one<{ n: string }>(c,
+      `select count(*) as n from public.notifications where template_key = $1 ${to ? "and to_address = $2" : ""}`, to ? [key, to] : [key]))!.n));
+    const now = new Date();
+    const later = (days: number) => new Date(now.getTime() + days * 86400e3);
+
+    // Welcome series: email 1 on sign-up, 2 after two days, 3 after six; each once.
+    const token = await mk.subscribe({ email: "News-Test@aislearena.co.ke", source: "newsletter" });
+    expect(token).toBeTruthy();
+    await mk.sendWelcome("news-test@aislearena.co.ke", token!);
+    await mk.sendWelcome("news-test@aislearena.co.ke", token!);
+    expect(await sent("welcome_1.email", "news-test@aislearena.co.ke")).toBe(1);
+    expect(await mk.subscribe({ email: "news-test@aislearena.co.ke", source: "checkout" })).toBeNull(); // already on the list
+    await mk.runAutomations(now);
+    expect(await sent("welcome_2.email", "news-test@aislearena.co.ke")).toBe(0);
+    await mk.runAutomations(later(3));
+    await mk.runAutomations(later(3));
+    expect(await sent("welcome_2.email", "news-test@aislearena.co.ke")).toBe(1);
+    await mk.runAutomations(later(7));
+    expect(await sent("welcome_3.email", "news-test@aislearena.co.ke")).toBe(1);
+    expect(await sent("welcome_1.email", "news-test@aislearena.co.ke")).toBe(1);
+
+    // Unsubscribing stops the series and is recorded; a bad token does nothing.
+    const t2 = (await mk.subscribe({ email: "leaver@aislearena.co.ke", source: "newsletter" }))!;
+    expect(await mk.unsubscribeByToken("00000000-0000-0000-0000-000000000000")).toBeNull();
+    expect(await mk.unsubscribeByToken(t2)).toBe("leaver@aislearena.co.ke");
+    await mk.runAutomations(later(3));
+    expect(await sent("welcome_2.email", "leaver@aislearena.co.ke")).toBe(0);
+    expect(Number((await db.asService((c) => db.one<{ n: string }>(c, "select count(*) as n from public.consents where email = 'leaver@aislearena.co.ke' and not granted")))!.n)).toBe(1);
+    // Sample contacts never get anything.
+    await mk.subscribe({ email: "sample-news@aislearena.co.ke", source: "newsletter", isDemo: true });
+    await mk.runAutomations(later(3));
+    expect(await sent("welcome_2.email", "sample-news@aislearena.co.ke")).toBe(0);
+
+    // Unfinished checkout: one email per buyer per event, not if they later paid, never for sample events.
+    const orgId = id("org:sample-nairobi-sound-society");
+    const ev = (await db.asService((c) => db.one<{ id: string }>(c, `insert into public.public_events (organisation_id, slug, title, type, city, country_code, venue_name, timezone, starts_at, ends_at, currency, capacity, status, is_demo)
+      values ($1, 'test-automations', 'Automation Night (Test)', 'music', 'nairobi', 'KE', 'Test Hall', 'Africa/Nairobi', now() + interval '20 days', now() + interval '20 days 3 hours', 'KES', 100, 'published', false) returning id`, [orgId])))!.id;
+    const tt = (await db.asService((c) => db.one<{ id: string }>(c, "insert into public.ticket_types (event_id, name, price, currency, capacity) values ($1, 'Regular', 100000, 'KES', 50) returning id", [ev])))!.id;
+    const order = async (email: string) => {
+      const r = await ticketing.createOrder({ uid: null, eventId: ev, lines: [{ ticket_type_id: tt, quantity: 1 }], email, name: "Wanjiku Otieno" });
+      expect(r.ok).toBe(true);
+      return (r as { orderId: string }).orderId;
+    };
+    const lapse = (oid: string) => db.asService((c) => c.query("update public.ticket_orders set status = 'expired', created_at = now() - interval '3 hours' where id = $1", [oid]));
+    await lapse(await order("lapsed@aislearena.co.ke"));
+    await lapse(await order("lapsed@aislearena.co.ke"));
+    await lapse(await order("came-back@aislearena.co.ke"));
+    const paid = await order("came-back@aislearena.co.ke");
+    await db.asService((c) => c.query("select public.fulfil_ticket_order($1)", [paid]));
+    await mk.runAutomations(now);
+    await mk.runAutomations(now);
+    expect(await sent("checkout_abandoned.email", "lapsed@aislearena.co.ke")).toBe(1);
+    expect(await sent("checkout_abandoned.email", "came-back@aislearena.co.ke")).toBe(0);
+
+    // Win-back: quiet for 90 days and there's something on (the event above). Once.
+    const t3 = (await mk.subscribe({ email: "quiet@aislearena.co.ke", source: "newsletter" }))!;
+    await db.asService((c) => c.query("update public.marketing_contacts set subscribed_at = now() - interval '100 days' where token = $1", [t3]));
+    await mk.runAutomations(now);
+    await mk.runAutomations(now);
+    expect(await sent("winback.email", "quiet@aislearena.co.ke")).toBe(1);
+
+    // Onboarding and an unanswered enquiry, for a new (non-sample) business whose owner has a real address.
+    const before = (await db.asService((c) => db.one<{ email: string }>(c, "select email from public.profiles where id = $1", [U.vendor])))!.email;
+    await db.asService((c) => c.query("update public.profiles set email = 'owner-test@aislearena.co.ke' where id = $1", [U.vendor]));
+    const newOrg = (await db.asService((c) => db.one<{ id: string }>(c, "insert into public.organisations (slug, name, created_at, created_by) values ('test-new-biz', 'New Biz (Test)', now() - interval '2 days', $1) returning id", [U.vendor])))!.id;
+    await db.asService((c) => c.query("insert into public.memberships (organisation_id, user_id, role) values ($1, $2, 'owner')", [newOrg, U.vendor]));
+    await db.asService((c) => c.query("insert into public.organisation_capabilities (organisation_id, capability) values ($1, 'vendor'), ($1, 'organiser')", [newOrg]));
+    const project = (await db.asService((c) => db.one<{ id: string }>(c, "select id from public.event_projects order by created_at limit 1")))!.id;
+    await db.asService((c) => c.query("insert into public.enquiries (project_id, customer_id, organisation_id, currency, message, status, created_at) values ($1, $2, $3, 'KES', 'Wedding for 120 guests, are you free?', 'open', now() - interval '30 hours')", [project, U.customer, newOrg]));
+    await mk.runAutomations(now);
+    await mk.runAutomations(now);
+    expect(await sent("vendor_onboarding_1.email", "owner-test@aislearena.co.ke")).toBe(1);
+    expect(await sent("organiser_onboarding_1.email", "owner-test@aislearena.co.ke")).toBe(1);
+    expect(await sent("enquiry_nudge.email", "owner-test@aislearena.co.ke")).toBe(1);
+    await db.asService((c) => c.query("update public.profiles set email = $2 where id = $1", [U.vendor, before]));
+    await db.asService((c) => c.query("update public.organisations set is_demo = true where id = $1", [newOrg]));
+
+    // The day after an event, ticket holders get a thank-you.
+    await db.asService((c) => c.query("update public.public_events set starts_at = now() - interval '1 day 2 hours', ends_at = now() - interval '1 day' where id = $1", [ev]));
+    await mk.runAutomations(now);
+    expect(await sent("event_followup.email", "came-back@aislearena.co.ke")).toBe(1);
+    await db.asService((c) => c.query("update public.public_events set is_demo = true where id = $1", [ev]));
+  });
 });

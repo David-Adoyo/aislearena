@@ -108,7 +108,37 @@ export function contentFor(key: string, vars: Record<string, string | number | n
         footnote: `You're getting this because reminders are on in your account. Change them any time: ${(process.env.APP_URL ?? "").replace(/\/$/, "")}/account/notifications`,
       };
     }
-    default:
+    default: {
+      const auto = AUTOMATIONS[key];
+      if (auto) {
+        const unsub = v("unsubscribe");
+        const site = (process.env.APP_URL ?? "").replace(/\/$/, "");
+        return {
+          preheader: subject, heading: auto.heading,
+          // Body lines without the bare links (the button and footnote carry them).
+          paragraphs: text.split(/\n+/).filter((l) => l && !(url && l.endsWith(url)) && !(unsub && l.includes(unsub))),
+          cta: url ? { label: auto.cta, url } : undefined,
+          footnote: auto.marketing
+            ? `You're getting this because you signed up for news from Aisle & Arena. Unsubscribe with one click: ${unsub}`
+            : `You're getting this because of your Aisle & Arena account. Change which emails you get: ${site}/account/notifications`,
+        };
+      }
       return { preheader: subject, heading: subject, paragraphs: text.split(/\n+/).filter((l) => l && !l.includes(url || "\u0000")), cta: url ? { label: "Open", url } : undefined };
+    }
   }
 }
+
+/** Automated emails (lib/server/marketing.ts): heading, button, and whether it is marketing (needs consent, carries an unsubscribe link). */
+export const AUTOMATIONS: Record<string, { heading: string; cta: string; marketing: boolean }> = {
+  "welcome_1.email": { heading: "Karibu", cta: "Explore Aisle & Arena", marketing: true },
+  "welcome_2.email": { heading: "Start with a plan", cta: "Start planning", marketing: true },
+  "welcome_3.email": { heading: "What's on in Kenya", cta: "See what's on", marketing: true },
+  "winback.email": { heading: "Here's what's on", cta: "See what's on", marketing: true },
+  "checkout_abandoned.email": { heading: "Still want to go?", cta: "Get tickets", marketing: false },
+  "event_followup.email": { heading: "Thanks for coming", cta: "See the event page", marketing: false },
+  "organiser_onboarding_1.email": { heading: "Your first event", cta: "Create your first event", marketing: false },
+  "organiser_onboarding_2.email": { heading: "Need a hand?", cta: "Create an event", marketing: false },
+  "vendor_onboarding_1.email": { heading: "Finish your profile", cta: "Finish your profile", marketing: false },
+  "vendor_onboarding_2.email": { heading: "You're not live yet", cta: "Finish your profile", marketing: false },
+  "enquiry_nudge.email": { heading: "A customer is waiting", cta: "Reply now", marketing: false },
+};
