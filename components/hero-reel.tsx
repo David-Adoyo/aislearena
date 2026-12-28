@@ -43,8 +43,8 @@ export function HeroReel({ clips, locale }: { clips: HeroClip[]; locale: "en" | 
     if (!v) return;
     v.currentTime = 0;
     v.play().then(() => setPlaying(true)).catch(() => setReady(false));
-    // Each clip gets six seconds, then the next one fades in.
-    const timer = setTimeout(() => setActive((i) => (i + 1) % clips.length), 6000);
+    // Each clip gets nine seconds, then the next one fades in slowly.
+    const timer = setTimeout(() => setActive((i) => (i + 1) % clips.length), 9000);
     return () => { clearTimeout(timer); v.pause(); };
   }, [active, ready, clips.length]);
 
@@ -63,13 +63,13 @@ export function HeroReel({ clips, locale }: { clips: HeroClip[]; locale: "en" | 
         decoding="async"
         width={1280}
         height={720}
-        className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms]", playing ? "opacity-0" : "opacity-100")}
+        className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms]", playing ? "opacity-0" : "opacity-100")}
       />
       {ready && clips.map((c, i) => (
         <video
           key={c.src}
           ref={(el) => { refs.current[i] = el; }}
-          className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms]", playing && i === active ? "opacity-100" : "opacity-0")}
+          className={cn("absolute inset-0 h-full w-full object-cover transition-opacity duration-[1800ms]", playing && i === active ? "opacity-100" : "opacity-0")}
           src={i === active || i === next ? c.src : undefined}
           poster={i === active ? undefined : still(c, 800)}
           muted

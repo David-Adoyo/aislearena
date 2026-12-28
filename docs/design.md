@@ -95,6 +95,15 @@ footer with an underline-only subscribe field. None of that site's logo, art, ph
 - **Occasions section** is now dark navy with confetti flecks, so the photos stand out.
 - **Party touches:** a string of glowing party bulbs across the hero and the events band, confetti flecks on dark bands. All motion stops for reduced-motion users.
 
+## Hero videos, African-centred and slow (28 Dec 2026)
+
+Replaced the audience clips (mostly non-African crowds, some tight crops) with four wide, steady
+clips where whole people are in frame: a Maasai dance filmed in Kenya, an aerial outdoor wedding,
+a traditional ceremony under event tents and an aerial dance festival. Each is slowed to about
+two-thirds speed; clips change every 9 seconds with a 1.8-second fade. Sources are in
+`config/hero-videos.ts`. Still missing: African concert and conference footage in this style; add it
+from real Aisle & Arena events when available.
+
 ## Hero videos, audience-first (24 Dec 2026)
 
 The hero reel now sells the experience from the audience's side, in premium settings: a packed arena concert, wedding guests dancing under chandeliers, the traditional dance (kept), a full conference hall, a candlelit table set-up at dusk, the traditional ceremony (kept) and a cheering concert crowd. Seven clips, 6 seconds each, 1280×720, muted, real Pexels footage (free commercial licence); sources in `config/hero-videos.ts`. Replaced: the earlier wedding couple, small conference, party night and birthday clips.
