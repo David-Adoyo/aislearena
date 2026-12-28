@@ -10,8 +10,7 @@ money, content decisions) or **Build** (work in the site's code).
 - **Consent:** Account → Notifications has a "news and offers by email" switch, off by default, and
   every change is recorded with a date (Kenya Data Protection Act).
 - **Email automations (built 28 Dec 2026):** the consent list, one-click unsubscribe and all seven
-  automated flows below. They switch on once migration `0027_email_automations.sql` runs on Supabase;
-  until then the footer newsletter box keeps emailing sign-ups to `hello@aislearena.co.ke`.
+  automated flows below. Live since 28 Dec 2026 (migration `0027_email_automations.sql` applied on Supabase).
 - **Ads:** the professionals ad (video and stills) with tracking links per platform
   (`marketing/ads/README.md`).
 - **Metricool** (social scheduling) is connected to this workspace, but **no social accounts are linked
