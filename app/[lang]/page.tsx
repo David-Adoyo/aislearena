@@ -88,10 +88,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <HeroReel clips={heroClips} locale={locale} />
             {/* Tint for legible text: darker at the centre line, clear at the edges. */}
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(14,26,59,0.62)_0%,rgba(14,26,59,0.38)_55%,rgba(14,26,59,0.18)_100%)]" aria-hidden />
-            <Collage variant="hero" sheer />
+            <Collage variant="hero" sheer leaves={false} />
           </>
         ) : (
-          <Collage variant="hero" sheer />
+          <Collage variant="hero" sheer leaves={false} />
         )}
         <Container className="relative flex min-h-[640px] flex-col items-center justify-center py-24 text-center sm:min-h-[720px]">
           <h1 id="hero-title">

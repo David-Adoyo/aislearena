@@ -85,7 +85,8 @@ function Kanga({ x, y, s, fill }: { x: number; y: number; s: number; fill: strin
  * The hero composition: shapes crowd the edges and leave the middle clear for a centred headline.
  * `variant` reshuffles the arrangement so bands on the same page don't repeat.
  */
-export function Collage({ variant = "hero", className, sheer = false }: { variant?: "hero" | "band" | "slim"; className?: string; sheer?: boolean }) {
+/** `leaves={false}` drops the two leaf sprays (top left, bottom right); the homepage hero uses that. */
+export function Collage({ variant = "hero", className, sheer = false, leaves = true }: { variant?: "hero" | "band" | "slim"; className?: string; sheer?: boolean; leaves?: boolean }) {
   return (
     <svg data-sheer={sheer || undefined} aria-hidden viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className={cn("pointer-events-none absolute inset-0 h-full w-full", className)}>
       <defs>
@@ -105,8 +106,8 @@ export function Collage({ variant = "hero", className, sheer = false }: { varian
         {variant === "hero" && (
           <>
             <g className="cl-cloud"><path d={scallop(150, 760, 230, 14)} fill={C.slate} /></g>
-            <g className="cl-sway"><Spray x={-40} y={170} s={1.5} rot={18} fill={C.sky} /></g>
-            <g className="cl-sway cl-sway-b"><Spray x={1640} y={720} s={1.4} rot={200} fill={C.saffron} /></g>
+            {leaves && <g className="cl-sway"><Spray x={-40} y={170} s={1.5} rot={18} fill={C.sky} /></g>}
+            {leaves && <g className="cl-sway cl-sway-b"><Spray x={1640} y={720} s={1.4} rot={200} fill={C.saffron} /></g>}
             <Acacia x={1330} y={760} s={1.05} fill={C.slate} />
             <g className="cl-cloud cl-cloud-b"><path d={scallop(560, 930, 150, 11)} fill={C.amber} /></g>
             <Kanga x={70} y={40} s={1.3} fill={C.cream} />
