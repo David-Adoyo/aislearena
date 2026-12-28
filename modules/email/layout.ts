@@ -24,7 +24,7 @@ const INK = "#434B69";
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? esc(u) : "#");
-const font = "font-family:Rubik,'Segoe UI',Helvetica,Arial,sans-serif";
+const font = "font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif";
 
 export function renderEmailHtml(c: EmailContent, opts: { siteUrl?: string; address?: string } = {}) {
   const site = opts.siteUrl ?? "https://aislearena.co.ke";
@@ -40,7 +40,7 @@ export function renderEmailHtml(c: EmailContent, opts: { siteUrl?: string; addre
   const card = ec
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;border-radius:14px;overflow:hidden"><tr><td style="background:${esc(ec.bg)};padding:20px 22px">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="vertical-align:top">
-          <p style="margin:0;${font};font-size:20px;font-weight:800;line-height:1.25;text-transform:uppercase;color:${esc(ec.fg)}">${esc(ec.title)}</p>
+          <p style="margin:0;${font};font-size:20px;font-weight:800;line-height:1.25;color:${esc(ec.fg)}">${esc(ec.title)}</p>
           <p style="margin:6px 0 0;${font};font-size:14px;line-height:1.5;color:${esc(ec.muted)}">${esc(ec.when)}<br>${esc(ec.venue)}</p>
           ${ec.message ? `<p style="margin:10px 0 0;${font};font-size:14px;font-weight:700;line-height:1.5;color:${esc(ec.fg)}">${esc(ec.message)}</p>` : ""}
         </td>${ec.logoUrl ? `<td style="vertical-align:top;width:64px;padding-left:12px"><img src="${safeUrl(ec.logoUrl)}" width="56" height="56" alt="" style="display:block;width:56px;height:56px;object-fit:contain;background:#FFFFFF;border-radius:10px;padding:4px"></td>` : ""}</tr></table>
@@ -57,7 +57,7 @@ export function renderEmailHtml(c: EmailContent, opts: { siteUrl?: string; addre
     </td></tr>
     <tr><td style="background:${APRICOT};height:6px;line-height:6px;font-size:0">&nbsp;</td></tr>
     <tr><td style="background:#FFFFFF;border:1px solid #f3dc9c;border-top:0;border-radius:0 0 20px 20px;padding:36px 32px 28px">
-      <h1 style="margin:0 0 20px;${font};font-size:26px;line-height:1.2;font-weight:800;text-transform:uppercase;color:${NAVY}">${esc(c.heading)}</h1>
+      <h1 style="margin:0 0 20px;${font};font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-0.3px;color:${NAVY}">${esc(c.heading)}</h1>
       ${para}${card}${code}${cta}
       ${c.footnote ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #f3dc9c;${font};font-size:13px;line-height:1.5;color:${INK}">${esc(c.footnote)}</p>` : ""}
     </td></tr>

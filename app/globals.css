@@ -40,7 +40,7 @@
   --color-night: #070d22;
   --color-night-2: #0b1430;
 
-  /* Festival-poster type (after alltogethernow.ie): a chunky geometric display face, Poppins for everything else. */
+  /* Type: Bricolage Grotesque for headings, Inter for everything else. */
   --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -89,23 +89,22 @@
 @layer components {
   .display {
     font-family: var(--font-display);
-    letter-spacing: 0;
-    font-weight: 400;
+    letter-spacing: -0.02em;
+    font-weight: 800;
     font-style: normal;
-    line-height: 1.02;
+    line-height: 1.04;
     overflow-wrap: break-word;
     hyphens: auto;
   }
-  /* Poster capitals for big headings. */
+  /* Formerly poster capitals; headings are now sentence case. Kept as a hook for heading tweaks. */
   .caps {
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
+    text-transform: none;
   }
   /* Accent word inside a headline: same display face, set apart by colour only. */
   .script {
     font-family: var(--font-display);
     font-style: normal;
-    font-weight: 400;
+    font-weight: 800;
   }
   .eyebrow {
     font-family: var(--font-sans);
@@ -151,8 +150,8 @@
     font-family: var(--font-display);
     color: var(--color-charcoal);
     font-size: 1.9rem;
-    font-weight: 400;
-    letter-spacing: 0;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     line-height: 1.15;
     margin: 2.5rem 0 0.75rem;
   }

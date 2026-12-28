@@ -98,3 +98,11 @@ footer with an underline-only subscribe field. None of that site's logo, art, ph
 ## Hero videos, audience-first (24 Dec 2026)
 
 The hero reel now sells the experience from the audience's side, in premium settings: a packed arena concert, wedding guests dancing under chandeliers, the traditional dance (kept), a full conference hall, a candlelit table set-up at dusk, the traditional ceremony (kept) and a cheering concert crowd. Seven clips, 6 seconds each, 1280×720, muted, real Pexels footage (free commercial licence); sources in `config/hero-videos.ts`. Replaced: the earlier wedding couple, small conference, party night and birthday clips.
+
+## Type (28 Dec 2026)
+
+Headings: **Bricolage Grotesque** (700/800, letter-spacing −0.02em, sentence case). Everything else: **Inter**
+(400–700). Both are self-hosted from `app/fonts` (Latin subset), so no third-party font requests. Share images
+use the same two faces from `assets/og` (WOFF, as the image renderer needs), and emails use an Inter stack that
+falls back to Segoe UI, Helvetica or Arial in mail apps that don't load web fonts. The script wordmark is
+unchanged. Replaced Righteous + Poppins (headings were forced to capitals; `.caps` no longer uppercases).
