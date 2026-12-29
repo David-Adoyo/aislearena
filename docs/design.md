@@ -101,8 +101,12 @@ Replaced the audience clips (mostly non-African crowds, some tight crops) with f
 clips where whole people are in frame: a Maasai dance filmed in Kenya, an aerial outdoor wedding,
 a traditional ceremony under event tents and an aerial dance festival. Each is slowed to about
 two-thirds speed; clips change every 9 seconds with a 1.8-second fade. Sources are in
-`config/hero-videos.ts`. Still missing: African concert and conference footage in this style; add it
-from real Aisle & Arena events when available.
+`config/hero-videos.ts`.
+
+Update (29 Dec 2026): eight clips, opening with the cultural festival: weddings, a concert stage
+(cropped to leave out that event's own logo), a garden birthday party, a banquet-hall venue, a
+conference talk, the Maasai dance and the ceremony under tents. Replace with footage from real
+Aisle & Arena events when available.
 
 ## Hero videos, audience-first (24 Dec 2026)
 
