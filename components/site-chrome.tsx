@@ -1,3 +1,4 @@
+import { NavLabel, TICKETS_NAV_LABEL } from "@/components/nav-label";
 import Link from "next/link";
 import { DEMO_ENABLED } from "@/lib/demo";
 import { cities, countries, regions } from "@/config/markets";
@@ -31,7 +32,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
     { href: L("/plan"), label: t.nav.plan },
     { href: L("/discover?type=services"), label: t.nav.services },
     { href: L("/venues"), label: t.nav.venues },
-    { href: L("/events"), label: t.nav.events },
+    { href: L("/events"), label: TICKETS_NAV_LABEL },
     ...(DEMO_ENABLED ? [{ href: L("/demo"), label: t.nav.demo }] : []),
   ];
   const secondary = [
@@ -55,7 +56,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             <LogoBlock />
           </Link>
           <nav aria-label={t.nav.menu} className="ms-auto hidden items-center gap-4 text-[0.86rem] text-navy lg:flex xl:gap-7 xl:text-[0.92rem]">
-            {links.map((l) => <Link key={l.href} href={l.href} className="underline-offset-[6px] hover:underline">{l.label}</Link>)}
+            {links.map((l) => <Link key={l.href} href={l.href} className="underline-offset-[6px] hover:underline"><NavLabel label={l.label} /></Link>)}
           </nav>
           <div className="ms-auto flex shrink-0 items-center justify-end gap-1.5 lg:ms-3 xl:ms-4">
             <Link href={L("/discover")} className="hidden h-9 w-9 items-center justify-center rounded-full text-navy/80 hover:bg-mist hover:text-navy md:inline-flex" aria-label={t.nav.search}>

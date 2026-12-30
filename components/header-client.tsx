@@ -1,4 +1,5 @@
 "use client";
+import { NavLabel } from "@/components/nav-label";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -140,14 +141,14 @@ export function MobileMenu({ links, secondary, labels, brand, children }: { link
           <nav className="mt-4 flex flex-col">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="display border-b border-navy/10 py-4 text-[2rem] hover:text-navy/60">
-                {l.label}
+                <NavLabel label={l.label} />
               </Link>
             ))}
           </nav>
           <div className="mt-6 flex flex-col gap-3">
             {secondary.map((l) => (
               <Link key={l.href} href={l.href} className="dot-link !no-underline hover:!underline before:!h-2 before:!w-2">
-                {l.label}
+                <NavLabel label={l.label} />
               </Link>
             ))}
           </div>
