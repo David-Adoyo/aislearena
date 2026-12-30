@@ -11,7 +11,7 @@ Next.js 16 on Vercel (region cdg1, Paris)
    ├── app/api/*         webhooks, scanning, OAuth, cron, health, media
    │
    ├──► Supabase Postgres (Paris)   RLS on every table; security-definer functions for money and tickets
-   ├──► Resend                      transactional email from hello@aislearena.co.ke
+   ├──► Resend                      transactional email from info@aislearena.co.ke
    ├──► Paystack / M-Pesa Daraja    behind the payment provider interface
    └──► Africa's Talking (planned)  SMS
 ```

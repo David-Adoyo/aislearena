@@ -10,7 +10,7 @@ export const site = {
   supportingLine: "Plan it. Book it. Ticket it.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://aislearena.co.ke").replace(/\/$/, ""),
   /** General enquiries, partnerships and the "from" address on site email. */
-  email: "hello@aislearena.co.ke",
+  email: "info@aislearena.co.ke",
   /** Help with bookings, tickets, payments and accounts. */
   supportEmail: "support@aislearena.co.ke",
   social: {

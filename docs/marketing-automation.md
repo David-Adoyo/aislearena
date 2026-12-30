@@ -23,7 +23,7 @@ money, content decisions) or **Build** (work in the site's code).
    opt-in consent, and an easy opt-out in every message.
 2. **You:** create the business accounts in Aisle & Arena's name: Instagram, TikTok, Facebook Page,
    LinkedIn Page, X and YouTube, plus a Meta Business portfolio (needed for WhatsApp and Meta ads).
-   Use hello@aislearena.co.ke, turn on two-step verification for each, and keep the logins in a password manager.
+   Use info@aislearena.co.ke, turn on two-step verification for each, and keep the logins in a password manager.
 3. **Build:** store marketing consent properly: a `marketing_contacts` list (email and/or phone,
    source, consent date, channel, unsubscribed date), fed by the footer newsletter, sign-up and
    checkout ("Send me event news" tick box, unticked by default) and the account switch.

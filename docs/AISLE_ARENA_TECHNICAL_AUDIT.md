@@ -9,7 +9,7 @@ This audit follows section 3 of the masterplan prompt. Every status below was ch
 - **Source:** 83 pages, 9 API routes, 19 database migrations (about 95 tables across the public, private and auth schemas) and the server modules in `lib/server/` were read.
 - **Database:** schema, row-level security (RLS) and function privileges were inspected; Supabase's own security advisor was run earlier (results in `AISLE_ARENA_SECURITY_REVIEW.md`).
 - **Tests run today:** 74 unit tests and 29 database integration tests pass; automated accessibility checks (axe, WCAG 2.1 AA) pass on 21 public pages; phone-width overflow checks pass.
-- **Live journeys run on the production deployment:** sign-up, email sign-in code (delivered through Resend from hello@aislearena.co.ke), test ticket purchase and scan, enquiry → quote → booking → deposit → payout request, vendor ticket sales with commission reporting.
+- **Live journeys run on the production deployment:** sign-up, email sign-in code (delivered through Resend from info@aislearena.co.ke), test ticket purchase and scan, enquiry → quote → booking → deposit → payout request, vendor ticket sales with commission reporting.
 
 ## Status key
 
