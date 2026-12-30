@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { payOrderAction, refreshPaymentAction, simulateAction } from "@/lib/actions/tickets";
 import { asService, many, one } from "@/lib/server/db";
-import { confirmIntent, newIdempotencyKey, providerFor } from "@/lib/server/payments";
+import { confirmIntent, mpesaViaPaystack, newIdempotencyKey, providerFor } from "@/lib/server/payments";
 import { credentialFor, getOrder } from "@/lib/server/ticketing";
 import { getViewer } from "@/lib/server/session";
 import { AutoRefresh, Countdown, Submit } from "@/components/app/client";
@@ -103,7 +103,8 @@ export default async function PayPage({ params, searchParams }: PageProps<"/[lan
                     <form action={payOrderAction} className="space-y-4">
                       <input type="hidden" name="order" value={o.id} /><input type="hidden" name="key" value={newIdempotencyKey()} />
                       <Field label={T("Pay with")}><Select name="method">{mpesa && <option value="mpesa">M-Pesa</option>}{card && <option value="card">{T("Card")}</option>}</Select></Field>
-                      {mpesa && <Field label={T("M-Pesa number")} hint={T("Only needed for M-Pesa")}><Input name="phone" type="tel" inputMode="tel" placeholder="0712 345 678" /></Field>}
+                      {mpesa && !mpesaViaPaystack() && <Field label={T("M-Pesa number")} hint={T("Only needed for M-Pesa")}><Input name="phone" type="tel" inputMode="tel" placeholder="0712 345 678" /></Field>}
+                      {mpesaViaPaystack() && <p className="text-sm text-ink-3">{T("You'll finish on Paystack's secure page, where you enter your M-Pesa number or card details.")}</p>}
                       <Submit>{T("Pay {amount}", { amount: money(o.total, o.currency) })}</Submit>
                     </form>
                   )}

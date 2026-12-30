@@ -1,6 +1,6 @@
 import { bookingAction, payBookingAction } from "@/lib/actions/account";
 import type { bookingDetail } from "@/lib/server/bookings";
-import { newIdempotencyKey, providerFor } from "@/lib/server/payments";
+import { mpesaViaPaystack, newIdempotencyKey, providerFor } from "@/lib/server/payments";
 import { policyDescriptions, quoteRefund } from "@/modules/refunds/calculator";
 import { Card, dateOnly, dateTime, Field, Input, money, Select, Status, Table, Td, Textarea } from "./ui";
 import { Submit } from "./client";
@@ -40,7 +40,7 @@ export function BookingView({ d, path, T = EN }: { d: Detail; path: string; T?: 
                       <Select name="method" aria-label={T("Payment method")} className="!h-9 !py-0" disabled={!mpesa && !card}>
                         {mpesa && <option value="mpesa">M-Pesa</option>}{card && <option value="card">{T("Card")}</option>}
                       </Select>
-                      {mpesa && <Input name="phone" aria-label={T("M-Pesa phone number")} placeholder="07XX XXX XXX" inputMode="tel" className="!h-9 w-36" />}
+                      {mpesa && !mpesaViaPaystack() && <Input name="phone" aria-label={T("M-Pesa phone number")} placeholder="07XX XXX XXX" inputMode="tel" className="!h-9 w-36" />}
                       {mpesa || card ? <Submit className="!h-9">{T("Pay {amount}", { amount: money(s.amount, b.currency) })}</Submit> : <span className="text-xs text-ink-3">{T("Payments are not configured on this deployment.")}</span>}
                     </form>
                   ) : <Status value="unpaid" T={T} />}

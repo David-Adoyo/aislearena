@@ -25,10 +25,19 @@ const sandboxStore: SandboxStore = {
 
 export const sandboxAllowed = () => process.env.APP_ENVIRONMENT !== "production";
 
+/**
+ * M-Pesa goes direct to Safaricom (Daraja) when that is configured; otherwise, if Paystack is set up, through
+ * Paystack's M-Pesa (mobile money) checkout, so the option always sends a real prompt. Paystack opens on the
+ * chosen channel. The built-in simulator is used only when neither is configured, outside production.
+ */
+export const mpesaViaPaystack = () => !darajaConfigFromEnv() && !!paystackConfigFromEnv();
+
 export function providerFor(method: "mpesa" | "card"): PaymentProvider | null {
   if (method === "mpesa") {
     const cfg = darajaConfigFromEnv();
     if (cfg) return new DarajaProvider(cfg);
+    const ps = paystackConfigFromEnv();
+    if (ps) return new PaystackProvider({ ...ps, channels: ["mobile_money"] });
   }
   if (method === "card") {
     const cfg = paystackConfigFromEnv();

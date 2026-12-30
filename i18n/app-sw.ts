@@ -433,6 +433,7 @@ export const sw: Record<string, string> = {
   "Pay with": "Lipa kwa",
   "M-Pesa number": "Nambari ya M-Pesa",
   "Only needed for M-Pesa": "Inahitajika kwa M-Pesa pekee",
+  "You'll finish on Paystack's secure page, where you enter your M-Pesa number or card details.": "Utamalizia kwenye ukurasa salama wa Paystack, ambapo utaweka nambari yako ya M-Pesa au maelezo ya kadi.",
   "Your tickets were released because the payment wasn't completed in time. Nothing was charged.": "Tiketi zako zimeachiliwa kwa sababu malipo hayakukamilika kwa wakati. Hakuna kilichotozwa.",
   "Start again": "Anza upya",
   "Your tickets have been emailed to {email}. Show the QR code at the gate — each code works once.": "Tiketi zako zimetumwa kwa barua pepe {email}. Onyesha msimbo wa QR langoni — kila msimbo unafanya kazi mara moja.",

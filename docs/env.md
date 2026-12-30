@@ -47,6 +47,10 @@ Without `PAYSTACK_SECRET_KEY`, card payments fall back to the sandbox outside pr
 | `PAYSTACK_CHANNELS` | Optional. Payment channels on the Paystack page, comma-separated; default `card`. `card,mobile_money` also offers M-Pesa through Paystack |
 | `PAYSTACK_BASE_URL` | Optional; default `https://api.paystack.co` |
 
+While Safaricom (Daraja) isn't configured, the M-Pesa option goes through Paystack too: the buyer is sent to
+Paystack's page opened on M-Pesa (mobile money) and enters their number there, so the site doesn't ask for it.
+Once the `MPESA_*` variables are set, M-Pesa goes direct to Safaricom with an STK push instead.
+
 In the Paystack dashboard (Settings → API Keys & Webhooks) set the webhook URL to
 `https://<your domain>/api/payments/webhook/paystack/events`. The callback URL is set per payment by the site.
 A payment is marked paid only after `transaction/verify` confirms it; the webhook just triggers that check.

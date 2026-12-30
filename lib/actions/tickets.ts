@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { demoTicketTypeId } from "@/lib/demo-ids";
 import { asService, one } from "@/lib/server/db";
 import { back, str } from "@/lib/server/flash";
-import { appUrl, confirmIntent, newIdempotencyKey, sandboxAllowed, simulateSandbox, startPayment } from "@/lib/server/payments";
+import { appUrl, confirmIntent, mpesaViaPaystack, newIdempotencyKey, sandboxAllowed, simulateSandbox, startPayment } from "@/lib/server/payments";
 import { currentUserId, getViewer } from "@/lib/server/session";
 import { createOrder, fulfilFreeOrder, getEventBySlug } from "@/lib/server/ticketing";
 import { sendWelcome, subscribe } from "@/lib/server/marketing";
@@ -60,7 +60,7 @@ export async function payOrderAction(form: FormData) {
   const path = `/pay/${orderId}`;
   const method = str(form, "method") === "card" ? "card" : "mpesa";
   let phone = str(form, "phone");
-  if (method === "mpesa") {
+  if (method === "mpesa" && !mpesaViaPaystack()) { // Paystack asks for the number on its own page
     const n = normaliseKenyanPhone(phone);
     if (!n) back(path, "error", "Enter an M-Pesa number like 0712 345 678.");
     phone = n;
