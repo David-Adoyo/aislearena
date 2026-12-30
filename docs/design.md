@@ -119,3 +119,18 @@ Headings: **Bricolage Grotesque** (700/800, letter-spacing −0.02em, sentence c
 use the same two faces from `assets/og` (WOFF, as the image renderer needs), and emails use an Inter stack that
 falls back to Segoe UI, Helvetica or Arial in mail apps that don't load web fonts. The script wordmark is
 unchanged. Replaced Righteous + Poppins (headings were forced to capitals; `.caps` no longer uppercases).
+
+## Branded ticket QR codes (30 Dec 2026)
+
+- Every ticket code is drawn in the event's colour with a centre badge: the event's ticket logo, else the
+  organiser's short text (up to 6 characters, set under Ticket design), else the Aisle & Arena monogram.
+- Squares are always dark on white (event colour if it reaches 4.5:1 on white, else the accent, else a darker
+  shade, else navy), with a white border and standard corner squares. Error correction is H (30%); the badge
+  covers about 4% of the code.
+- Codes use the compact AA2 format (about 176 characters instead of 235–257), so the grid is 61×61 instead of
+  85×85. The gate scanner, online and offline, accepts AA1 and AA2.
+- The server decodes every branded code before showing it (badge blank and solid dark); if either fails, the
+  plain black-and-white code is shown. Code in `lib/qr-brand.ts` and `lib/server/ticket-qr.ts`; tests in
+  `tests/ticket-qr.test.ts` render real SVGs and scan them.
+- Centre text needs migration `0028_ticket_qr_text.sql`; until it is applied the field is hidden and codes use
+  the logo or monogram.

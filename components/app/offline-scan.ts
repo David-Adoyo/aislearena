@@ -1,4 +1,5 @@
 "use client";
+import { parseToken } from "@/modules/ticketing/token";
 
 /**
  * Offline gate scanning (Stage 8b), browser side. The scanner keeps a signed pack of the
@@ -107,13 +108,12 @@ export async function scanOffline(eventId: string, token: string, gateId: string
   const stored = storedPack(eventId);
   if (!stored) return { accepted: false, reason: "no_offline_list", offline: true };
   if (Date.now() > stored.pack.exp) return { accepted: false, reason: "offline_list_expired", offline: true };
-  const parts = token.trim().split(".");
-  if (parts.length !== 3 || parts[0] !== "AA1") return { accepted: false, reason: "unreadable", offline: true };
-  let p: { t: string; e: string; v: number; k: string };
-  try { p = JSON.parse(new TextDecoder().decode(b64u(parts[1]!))); } catch { return { accepted: false, reason: "unreadable", offline: true }; }
+  const parsed = parseToken(token);
+  if (!parsed) return { accepted: false, reason: "unreadable", offline: true };
+  const p = parsed.payload;
   const spki = stored.keys[p.k];
   if (!spki) return { accepted: false, reason: "forged", offline: true };
-  const ok = await crypto.subtle.verify({ name: "Ed25519" }, await importKey(spki), b64u(parts[2]!), utf8(parts[1]!)).catch(() => false);
+  const ok = await crypto.subtle.verify({ name: "Ed25519" }, await importKey(spki), parsed.signature as BufferSource, parsed.signed as BufferSource).catch(() => false);
   if (!ok) return { accepted: false, reason: "forged", offline: true };
   if (p.e !== eventId) return { accepted: false, reason: "wrong_event", offline: true };
   return judge(eventId, stored.pack.tickets.find((x) => x.id === p.t), p.v, gateId);

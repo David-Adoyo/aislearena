@@ -1,5 +1,6 @@
+import { cleanQrText } from "@/lib/qr-brand";
 import "server-only";
-import { brandCols, ticketBrandingReady } from "./ticket-branding";
+import { brandCols, ticketBrandingReady, qrTextReady } from "./ticket-branding";
 import { asService, asUser, dbErrorMessage, many, one } from "./db";
 import { orderCommission } from "@/lib/ticket-costing";
 import { ticketFeeBps } from "./ticketing";
@@ -83,7 +84,7 @@ export async function eventForOrganiser(uid: string, eventId: string) {
   if (!/^[0-9a-f-]{36}$/.test(eventId)) return null;
   return asUser(uid, async (c) => {
     const e = await one<{ id: string; slug: string; title: string; status: string; starts_at: Date; ends_at: Date; capacity: number; sold: number; held: number; currency: string; fee_model: string; organisation_id: string; is_demo: boolean; sales_paused: boolean; review_note: string | null; allow_reentry: boolean; venue_name: string; city: string; timezone: string;
-      ticket_bg: string | null; ticket_accent: string | null; ticket_message: string; ticket_show_cover: boolean; ticket_logo: string | null; cover: string | null; org_name: string }>(c,
+      ticket_bg: string | null; ticket_accent: string | null; ticket_message: string; ticket_show_cover: boolean; ticket_qr_text: string; ticket_logo: string | null; cover: string | null; org_name: string }>(c,
       `select id, slug, title, status::text, starts_at, ends_at, capacity, sold, held, currency, fee_model::text, organisation_id, is_demo, sales_paused, review_note, allow_reentry, venue_name, city, timezone,
          ${await brandCols(c)},
          (select m.id::text from public.media_assets m where m.event_id = e.id and m.gallery = 'ticket_logo' and m.storage_path <> 'pending' limit 1) as ticket_logo,
@@ -102,7 +103,7 @@ export async function eventForOrganiser(uid: string, eventId: string) {
       many<{ id: string; label: string; pairing_code: string; paired_at: Date | null }>(c, "select id, label, pairing_code, paired_at from public.scanner_devices where event_id = $1 and revoked_at is null", [eventId]),
     ]);
     const sales = await one<{ gross: number; fees: number; orders: number }>(c, "select coalesce(sum(total), 0)::bigint as gross, coalesce(sum(fee_total), 0)::bigint as fees, count(*)::int as orders from public.ticket_orders where event_id = $1 and status = 'fulfilled' and source = 'sale'", [eventId]);
-    return { event: e, types, gates, staff, promos, announcements, orders, devices, sales: sales!, brandingReady: await ticketBrandingReady(c) };
+    return { event: e, types, gates, staff, promos, announcements, orders, devices, sales: sales!, brandingReady: await ticketBrandingReady(c), qrTextReady: await qrTextReady(c) };
   });
 }
 
@@ -252,10 +253,11 @@ export async function makeCoverPhoto(uid: string, orgId: string, mediaId: string
 }
 
 /** Save an event's ticket design. Members who can edit the event (owner, admin, staff) may change it. */
-export function saveTicketDesign(uid: string, eventId: string, d: { bg: string | null; accent: string | null; message: string; showCover: boolean }) {
+export function saveTicketDesign(uid: string, eventId: string, d: { bg: string | null; accent: string | null; message: string; showCover: boolean; qrText: string }) {
   return attempt(() => asUser(uid, async (c) => {
     if (!(await ticketBrandingReady(c))) throw new Error("Ticket design is being switched on for your account. Please try again shortly.");
     const r = await c.query("update public.public_events set ticket_bg = $2, ticket_accent = $3, ticket_message = $4, ticket_show_cover = $5 where id = $1", [eventId, d.bg, d.accent, d.message, d.showCover]);
+    if (r.rowCount && (await qrTextReady(c))) await c.query("update public.public_events set ticket_qr_text = $2 where id = $1", [eventId, cleanQrText(d.qrText)]);
     if (!r.rowCount) throw new Error("Only the event's owners, admins and staff can change the ticket design.");
   }));
 }

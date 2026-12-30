@@ -1,5 +1,5 @@
 import Link from "next/link";
-import QRCode from "qrcode";
+import { ticketQrSvg } from "@/lib/server/ticket-qr";
 import { acceptTransferAction, cancelTransferAction, reviewEventAction, transferTicketAction } from "@/lib/actions/account";
 import { asService, many } from "@/lib/server/db";
 import { credentialFor, myTickets } from "@/lib/server/ticketing";
@@ -34,7 +34,7 @@ export default async function Tickets({ params, searchParams }: PageProps<"/[lan
   const upcoming = tickets.filter((t) => new Date(t.starts_at).getTime() > now - 12 * 3600e3);
   const past = tickets.filter((t) => !upcoming.includes(t));
   const qr = new Map<string, string>();
-  for (const t of upcoming) if (t.status === "valid") qr.set(t.id, await QRCode.toString(credentialFor(t), { type: "svg", margin: 1, errorCorrectionLevel: "M" }));
+  for (const t of upcoming) if (t.status === "valid") qr.set(t.id, ticketQrSvg(credentialFor(t), { bg: t.ticket_bg, accent: t.ticket_accent, logo: t.ticket_logo ? `/media/${t.ticket_logo}` : null, text: t.ticket_qr_text }, T("Entry QR code for {event}", { event: t.event_title })));
 
   return (
     <PortalShell T={T} eyebrow={T("My account")} title={T("Tickets")} nav={accountNav("/account/tickets", v, T)} subtitle={T("Show the QR code at the gate. Screenshots work offline, but a transferred ticket's old code stops working.")}>
@@ -54,7 +54,7 @@ export default async function Tickets({ params, searchParams }: PageProps<"/[lan
             typeName={t.type_name} badge={<SampleTag show={t.is_demo} T={T} />} title={<Link href={T.L(`/event/${t.event_slug}`)}>{t.event_title}</Link>}
             when={dateTime(t.starts_at, undefined, lc)} venue={t.venue_name} logoAlt={T("{org} logo", { org: t.org_name })}>
               {qr.has(t.id) ? (
-                <div className="mx-auto w-56" role="img" aria-label={T("Entry QR code for {event}", { event: t.event_title })} dangerouslySetInnerHTML={{ __html: qr.get(t.id)! }} />
+                <div className="mx-auto w-60 max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr.get(t.id)! }} />
               ) : <p className="py-6 text-center"><Status value={t.status} T={T} /></p>}
               {t.seat && <p className="mt-3 text-center text-base font-semibold text-navy">{t.seat}</p>}
               <p className="mt-3 text-center text-sm">{t.holder_name} · {T("Order {ref}", { ref: t.order_reference })}</p>

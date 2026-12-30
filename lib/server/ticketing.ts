@@ -83,6 +83,7 @@ export async function fulfilFreeOrder(orderId: string) {
 export type OrderView = {
   id: string; reference: string; status: string; total: number; face_total: number; fee_total: number; discount_total: number; currency: string;
   hold_expires_at: Date; buyer_email: string; buyer_name: string; buyer_id: string | null; event_slug: string; event_title: string; starts_at: Date; venue_name: string; is_demo: boolean;
+  ticket_bg: string | null; ticket_accent: string | null; ticket_qr_text: string; ticket_logo: string | null;
   items: { name: string; quantity: number; unit_face: number; unit_fee: number }[];
 };
 
@@ -92,7 +93,8 @@ export async function getOrder(orderId: string): Promise<OrderView | null> {
   return asService(async (c) => {
     await c.query("select public.release_expired_holds()");
     const o = await one<OrderView>(c, `select o.id, o.reference, o.status::text, o.total, o.face_total, o.fee_total, o.discount_total, o.currency, o.hold_expires_at, o.buyer_email, o.buyer_name, o.buyer_id,
-        e.slug as event_slug, e.title as event_title, e.starts_at, e.venue_name, o.is_demo
+        e.slug as event_slug, e.title as event_title, e.starts_at, e.venue_name, o.is_demo, ${await brandCols(c)},
+        (select m.id::text from public.media_assets m where m.event_id = e.id and m.gallery = 'ticket_logo' and m.storage_path <> 'pending' limit 1) as ticket_logo
         from public.ticket_orders o join public.public_events e on e.id = o.event_id where o.id = $1`, [orderId]);
     if (!o) return null;
     o.items = await many(c, `select t.name, i.quantity, i.unit_face, i.unit_fee from public.ticket_order_items i join public.ticket_types t on t.id = i.ticket_type_id where i.order_id = $1`, [orderId]);
@@ -115,7 +117,7 @@ export type TicketView = {
   id: string; status: string; holder_name: string; credential_version: number; created_at: Date; event_id: string; checked_in_at: Date | null;
   type_name: string; event_title: string; event_slug: string; starts_at: Date; venue_name: string; order_reference: string; transferable: boolean; is_demo: boolean;
   pending_transfer: string | null; seat: string | null;
-  ticket_bg: string | null; ticket_accent: string | null; ticket_message: string; ticket_show_cover: boolean; ticket_logo: string | null; cover: string | null; org_name: string;
+  ticket_bg: string | null; ticket_accent: string | null; ticket_message: string; ticket_show_cover: boolean; ticket_qr_text: string; ticket_logo: string | null; cover: string | null; org_name: string;
 };
 
 /** Holder-scoped by the WHERE clause; read with the service role because a transferred ticket's order belongs to someone else. */

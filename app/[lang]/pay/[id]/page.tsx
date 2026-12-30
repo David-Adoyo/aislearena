@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import QRCode from "qrcode";
+import { ticketQrSvg } from "@/lib/server/ticket-qr";
 import { payOrderAction, refreshPaymentAction, simulateAction } from "@/lib/actions/tickets";
 import { asService, many, one } from "@/lib/server/db";
 import { confirmIntent, mpesaViaPaystack, newIdempotencyKey, providerFor } from "@/lib/server/payments";
@@ -81,7 +81,8 @@ export default async function PayPage({ params, searchParams }: PageProps<"/[lan
   const done = o.status === "fulfilled";
   const tickets = done ? await asService((c) => many<{ id: string; event_id: string; credential_version: number; created_at: Date; holder_name: string; status: string; type_name: string }>(c,
     "select t.id, t.event_id, t.credential_version, t.created_at, t.holder_name, t.status::text, tt.name as type_name from public.tickets t join public.ticket_types tt on tt.id = t.ticket_type_id where t.order_id = $1 order by t.created_at", [id])) : [];
-  const qrs = await Promise.all(tickets.filter((t) => t.status === "valid").map(async (t) => ({ t, svg: await QRCode.toString(credentialFor(t), { type: "svg", margin: 1 }) })));
+  const brand = { bg: o.ticket_bg, accent: o.ticket_accent, logo: o.ticket_logo ? `/media/${o.ticket_logo}` : null, text: o.ticket_qr_text };
+  const qrs = tickets.filter((t) => t.status === "valid").map((t) => ({ t, svg: ticketQrSvg(credentialFor(t), brand, T("Entry QR code for {event}", { event: t.holder_name })) }));
   const mpesa = !!providerFor("mpesa"), card = !!providerFor("card");
   const expired = o.status === "expired" || (o.status === "awaiting_payment" && new Date(o.hold_expires_at) < new Date());
   const v = await getViewer();
@@ -120,7 +121,7 @@ export default async function PayPage({ params, searchParams }: PageProps<"/[lan
                 {qrs.map(({ t, svg }) => (
                   <Card key={t.id}>
                     <p className="text-xs font-medium text-navy">{t.type_name}</p>
-                    <div className="mx-auto my-3 w-48" role="img" aria-label={T("Entry QR code for {event}", { event: t.holder_name })} dangerouslySetInnerHTML={{ __html: svg }} />
+                    <div className="mx-auto my-3 w-52 max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
                     <p className="text-center text-sm">{t.holder_name}</p>
                     {o.is_demo && <p className="mt-1 text-center text-xs font-bold text-error">{T("Sample — not valid for entry")}</p>}
                   </Card>

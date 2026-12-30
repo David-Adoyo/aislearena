@@ -6,10 +6,11 @@ import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sig
  * No personal data in the QR. The private key lives only server-side.
  */
 
-export type CredentialPayload = { t: string; e: string; v: number; i: number; k: string };
+import { aa2SignedBytes, encodeAA2, parseToken, type CredentialPayload } from "./token";
+
+export type { CredentialPayload };
 
 const b64u = (b: Buffer) => b.toString("base64url");
-const unb64u = (s: string) => Buffer.from(s, "base64url");
 
 export type SigningKey = { keyId: string; privateKey: KeyObject; publicKey: KeyObject };
 
@@ -29,30 +30,33 @@ export function loadSigningKey(privatePem: string, keyId: string): SigningKey {
   return { keyId, privateKey, publicKey: createPublicKey(privateKey) };
 }
 
-/** Encodes as "AA1.<payload>.<signature>" (version prefix lets the format evolve). */
+/**
+ * Issues a ticket's code in the compact AA2 format. Ed25519 signatures are deterministic, so the
+ * same ticket and version always give exactly the same code: showing it again never creates a
+ * second valid code, and nobody without the private key can make one.
+ */
 export function issueCredential(key: SigningKey, ticketId: string, eventId: string, version: number, issuedAt = Date.now()): string {
   const payload: CredentialPayload = { t: ticketId, e: eventId, v: version, i: Math.floor(issuedAt / 1000), k: key.keyId };
+  const signed = aa2SignedBytes(payload);
+  return encodeAA2(signed, new Uint8Array(sign(null, signed, key.privateKey)));
+}
+
+/** The original format, still accepted at the gate (tickets shown before AA2 existed). */
+export function issueCredentialAA1(key: SigningKey, ticketId: string, eventId: string, version: number, issuedAt = Date.now()): string {
+  const payload: CredentialPayload = { t: ticketId, e: eventId, v: version, i: Math.floor(issuedAt / 1000), k: key.keyId };
   const body = b64u(Buffer.from(JSON.stringify(payload)));
-  const sig = sign(null, Buffer.from(body), key.privateKey);
-  return `AA1.${body}.${b64u(sig)}`;
+  return `AA1.${body}.${b64u(sign(null, Buffer.from(body), key.privateKey))}`;
 }
 
 export type VerifyResult = { ok: true; payload: CredentialPayload } | { ok: false; reason: "malformed" | "unknown_key" | "bad_signature" };
 
 export function verifyCredential(token: string, publicKeys: Record<string, KeyObject>): VerifyResult {
-  const parts = token.trim().split(".");
-  if (parts.length !== 3 || parts[0] !== "AA1") return { ok: false, reason: "malformed" };
-  let payload: CredentialPayload;
-  try {
-    payload = JSON.parse(unb64u(parts[1]!).toString("utf8"));
-  } catch {
-    return { ok: false, reason: "malformed" };
-  }
-  if (typeof payload?.t !== "string" || typeof payload?.e !== "string" || typeof payload?.v !== "number") return { ok: false, reason: "malformed" };
-  const key = publicKeys[payload.k];
+  const p = parseToken(token);
+  if (!p) return { ok: false, reason: "malformed" };
+  const key = publicKeys[p.payload.k];
   if (!key) return { ok: false, reason: "unknown_key" };
-  const ok = verify(null, Buffer.from(parts[1]!), key, unb64u(parts[2]!));
-  return ok ? { ok: true, payload } : { ok: false, reason: "bad_signature" };
+  const ok = p.signature.length === 64 && verify(null, p.signed, key, p.signature);
+  return ok ? { ok: true, payload: p.payload } : { ok: false, reason: "bad_signature" };
 }
 
 /** Stored hash of the active credential (UNIQUE in the database). */

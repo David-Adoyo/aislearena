@@ -195,6 +195,7 @@ export async function eventAction(form: FormData) {
     r = await O.saveTicketDesign(v.id, eventId, {
       bg: reset || bg === DEFAULT_TICKET_BG ? null : bg, accent: reset || accent === DEFAULT_TICKET_ACCENT ? null : accent,
       message: reset ? "" : str(form, "message").replace(/\s+/g, " ").slice(0, MAX_TICKET_MESSAGE), showCover: reset ? true : form.get("show_cover") === "on",
+      qrText: reset ? "" : str(form, "qr_text"),
     });
     msg = reset ? "Ticket design reset to the Aisle & Arena default." : "Ticket design saved. Every ticket for this event now uses it, including tickets already sold.";
   } else if (op === "ticket_type") {

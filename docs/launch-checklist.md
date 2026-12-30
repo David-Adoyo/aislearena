@@ -81,3 +81,5 @@ signature from the business; "Build" means it is code work.
 ## Search engines
 
 See `docs/seo-playbook.md`: verify Google Search Console and Bing, submit the sitemap, run `npx tsx scripts/indexnow.ts`, create a Google Business Profile, and set `NEXT_PUBLIC_SOCIAL_LINKS` once social accounts exist.
+
+- [ ] Apply `supabase/migrations/0028_ticket_qr_text.sql` on Supabase (centre text in branded QR codes; everything else works without it).

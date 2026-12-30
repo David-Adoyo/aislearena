@@ -10,7 +10,7 @@ import { canApprove, eligibleSources, needsDualApproval, payoutBlock } from "@/m
 import { parseStatementCsv, reconcile } from "@/modules/reconciliation/matcher";
 import { quoteRefund } from "@/modules/refunds/calculator";
 import { activeRule, vatOnFee, withholding } from "@/modules/tax/engine";
-import { credentialHash, generateSigningKey, issueCredential, verifyCredential } from "@/modules/ticketing/credentials";
+import { credentialHash, generateSigningKey, issueCredential, issueCredentialAA1, verifyCredential } from "@/modules/ticketing/credentials";
 
 const rule = (r: Partial<FeeRule>): FeeRule => ({ id: "x", kind: "ticket_fee", scope: "global", pctBps: 600, fixedAmount: 0, effectiveFrom: "2020-01-01", ...r });
 
@@ -86,23 +86,44 @@ describe("refund calculator", () => {
 
 describe("ticket credentials", () => {
   const key = generateSigningKey("t1");
+  const T = "3f0c1a2b-4d5e-4f60-8a7b-9c0d1e2f3a4b", E = "8e7d6c5b-4a39-4281-b7c6-d5e4f3a2b1c0";
   it("signs and verifies, and rejects tampering", () => {
-    const token = issueCredential(key, "tid", "eid", 1);
+    const token = issueCredential(key, T, E, 1);
+    expect(token).toMatch(/^AA2:[A-Z2-7]+$/);
     const ok = verifyCredential(token, { t1: key.publicKey });
-    expect(ok.ok && ok.payload.t === "tid" && ok.payload.v === 1).toBe(true);
-    const parts = token.split(".");
-    const forged = `${parts[0]}.${Buffer.from(JSON.stringify({ t: "tid", e: "eid", v: 2, i: 0, k: "t1" })).toString("base64url")}.${parts[2]}`;
-    expect(verifyCredential(forged, { t1: key.publicKey })).toEqual({ ok: false, reason: "bad_signature" });
+    expect(ok.ok && ok.payload.t === T && ok.payload.e === E && ok.payload.v === 1).toBe(true);
+    // Flip one character anywhere in the code: it must never verify.
+    for (const at of [5, 30, 60, token.length - 2]) {
+      const c = token[at] === "A" ? "B" : "A";
+      expect(verifyCredential(token.slice(0, at) + c + token.slice(at + 1), { t1: key.publicKey }).ok).toBe(false);
+    }
     expect(verifyCredential(token, {})).toEqual({ ok: false, reason: "unknown_key" });
     expect(verifyCredential("junk", { t1: key.publicKey })).toEqual({ ok: false, reason: "malformed" });
+    expect(verifyCredential("AA2:ABC", { t1: key.publicKey })).toEqual({ ok: false, reason: "malformed" });
   });
-  it("is deterministic for the same ticket and issue time", () => {
-    expect(credentialHash(issueCredential(key, "a", "b", 1, 1000))).toBe(credentialHash(issueCredential(key, "a", "b", 1, 1000)));
-    expect(issueCredential(key, "a", "b", 1, 1000)).not.toBe(issueCredential(key, "a", "b", 2, 1000));
+  it("a code signed by a different key is rejected as forged", () => {
+    const other = generateSigningKey("t1");
+    expect(verifyCredential(issueCredential(other, T, E, 1), { t1: key.publicKey })).toEqual({ ok: false, reason: "bad_signature" });
   });
-  it("contains no personal data", () => {
-    const token = issueCredential(key, "tid", "eid", 1);
-    expect(Buffer.from(token.split(".")[1]!, "base64url").toString()).not.toMatch(/@|name/i);
+  it("still accepts codes in the original AA1 format, and rejects tampered ones", () => {
+    const old = issueCredentialAA1(key, T, E, 3);
+    const ok = verifyCredential(old, { t1: key.publicKey });
+    expect(ok.ok && ok.payload.v === 3).toBe(true);
+    const parts = old.split(".");
+    const forged = `${parts[0]}.${Buffer.from(JSON.stringify({ t: T, e: E, v: 4, i: 0, k: "t1" })).toString("base64url")}.${parts[2]}`;
+    expect(verifyCredential(forged, { t1: key.publicKey })).toEqual({ ok: false, reason: "bad_signature" });
+  });
+  it("is the same every time for one ticket and version, and different per ticket and version", () => {
+    expect(issueCredential(key, T, E, 1, 1000)).toBe(issueCredential(key, T, E, 1, 1000));
+    expect(issueCredential(key, T, E, 1, 1000)).not.toBe(issueCredential(key, T, E, 2, 1000));
+    expect(issueCredential(key, T, E, 1, 1000)).not.toBe(issueCredential(key, E, T, 1, 1000));
+    expect(credentialHash(issueCredential(key, T, E, 1, 1000))).toHaveLength(64);
+  });
+  it("is much shorter than the original format and holds no personal data", () => {
+    const token = issueCredential(key, T, E, 1);
+    expect(token.length).toBeLessThan(200);
+    expect(token.length).toBeLessThan(issueCredentialAA1(key, T, E, 1).length - 40);
+    expect(token).not.toMatch(/@|name/i);
   });
 });
 

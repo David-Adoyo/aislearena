@@ -17,7 +17,6 @@ import { BarChart } from "@/components/app/bar-chart";
 import { eventSalesByDay } from "@/lib/server/analytics";
 import { daysBetween, todayIn } from "@/lib/calendar";
 import { eventPath } from "@/lib/urls";
-import QRCode from "qrcode";
 import { TicketDesigner } from "@/components/app/ticket-designer";
 import { photoAction } from "@/lib/actions/business";
 
@@ -228,9 +227,9 @@ export default async function ManageEvent({ params, searchParams }: PageProps<"/
             <p className="mb-6 max-w-2xl text-ink-2">Make tickets look like your event: your colours, your logo and a short note for guests. It&rsquo;s free, and it updates every ticket for this event straight away, including ones already sold. Buyers see it on their ticket in their account.</p>
             <Op org={org.slug} event={e.id} tab="design" op="design">
               <TicketDesigner
-                initial={{ bg: e.ticket_bg, accent: e.ticket_accent, message: e.ticket_message, showCover: e.ticket_show_cover, logo: e.ticket_logo, cover: e.cover }}
+                initial={{ bg: e.ticket_bg, accent: e.ticket_accent, message: e.ticket_message, showCover: e.ticket_show_cover, qrText: e.ticket_qr_text, logo: e.ticket_logo, cover: e.cover }}
                 event={{ title: e.title, when: dateTime(e.starts_at, e.timezone), venue: e.venue_name, typeName: d.types[0]?.name ?? "General admission", orgName: e.org_name }}
-                sampleQr={await QRCode.toString("SAMPLE-NOT-A-TICKET", { type: "svg", margin: 1 })} />
+                qrTextOn={d.qrTextReady} />
               <div className="mt-6 flex flex-wrap gap-3"><Submit>Save ticket design</Submit></div>
             </Op>
             <Op org={org.slug} event={e.id} tab="design" op="design" className="mt-3"><input type="hidden" name="reset" value="1" /><button className="text-sm font-bold text-navy underline">Reset to the Aisle &amp; Arena default</button></Op>
