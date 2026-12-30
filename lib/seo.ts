@@ -68,6 +68,7 @@ export function organizationLd(): JsonLd {
     "@type": "Organization",
     "@id": `${site.url}/#organization`,
     name: site.name,
+    legalName: site.legalName,
     url: site.url,
     logo: { "@type": "ImageObject", url: `${site.url}/logo.png`, width: 512, height: 512 },
     slogan: site.tagline,

@@ -17,7 +17,7 @@ const terms: LegalDoc = {
   description: "The agreement between you and Aisle & Arena for planning events, booking event professionals and buying or selling tickets in Kenya.",
   updated: LEGAL_UPDATED,
   intro: [
-    `These terms are the agreement between you and ${site.name} ("we", "us"), the operator of ${site.url.replace("https://", "")} and its apps. They apply whenever you browse the site, create an account, request or accept a quotation, buy a ticket, list a business or sell tickets.`,
+    `These terms are the agreement between you and ${site.legalName}, a business registered in Kenya under registration number ${site.registrationNumber}, trading as ${site.name} ("we", "us"), the operator of ${site.url.replace("https://", "")} and its apps. They apply whenever you browse the site, create an account, request or accept a quotation, buy a ticket, list a business or sell tickets.`,
     "Please read them with our Privacy notice, Cookie policy and Refund policy, which form part of these terms. By using the site you agree to them. If you do not agree, please do not use the site.",
   ],
   sections: [
@@ -112,7 +112,7 @@ const privacy: LegalDoc = {
   description: "How Aisle & Arena collects, uses, shares and protects personal data, and your rights under Kenya's Data Protection Act, 2019.",
   updated: LEGAL_UPDATED,
   intro: [
-    `${site.name} is the data controller for the personal data described here. We follow the Data Protection Act, 2019 and its regulations. This notice explains what we collect, why, who we share it with, how long we keep it and how to use your rights.`,
+    `${site.legalName} (business registration number ${site.registrationNumber}), trading as ${site.name}, is the data controller for the personal data described here. We follow the Data Protection Act, 2019 and its regulations. This notice explains what we collect, why, who we share it with, how long we keep it and how to use your rights.`,
     `Contact us about privacy at ${site.supportEmail}, with "Privacy" in the subject line.`,
   ],
   sections: [

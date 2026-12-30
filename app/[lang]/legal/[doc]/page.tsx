@@ -66,6 +66,7 @@ export default async function LegalPage({ params }: PageProps<"/[lang]/legal/[do
             </section>
           ))}
           <p className="mt-10 border-t border-line pt-6 text-sm text-ink-2">Questions about this policy: <a href={`mailto:${site.email}`}>{site.email}</a>. Help with an order or booking: <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.</p>
+          <p className="text-sm text-ink-3">{site.name} is a trading name of {site.legalName}, registered in Kenya under business registration number {site.registrationNumber}.</p>
         </article>
       </Container>
     </div>

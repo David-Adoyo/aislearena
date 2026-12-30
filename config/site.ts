@@ -19,6 +19,9 @@ export const site = {
     linkedin: "https://www.linkedin.com/company/aisleandarena",
     tiktok: "https://www.tiktok.com/@aisleandarena",
   },
+  /** Registered business behind the trading name (Business Names Act, Kenya). */
+  legalName: "Aisle Arena Events",
+  registrationNumber: "BN-RRSKEVK3",
   themeColor: "#0E1A3B",
 } as const;
 
