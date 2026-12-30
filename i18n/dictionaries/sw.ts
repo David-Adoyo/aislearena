@@ -6,7 +6,7 @@ export const sw: Dictionary = {
     homeDescription: "Panga harusi, siku za kuzaliwa na matukio ya kampuni, linganisha nukuu za bei za wataalamu wa matukio na nunua tiketi za matamasha, tamasha na makongamano — katika mji wako, lugha yako na sarafu yako.",
   },
   nav: {
-    plan: "Panga tukio", services: "Huduma", venues: "Kumbi", events: "Tiketi na matukio", guides: "Miongozo", locations: "Miji",
+    plan: "Panga tukio", services: "Huduma", venues: "Kumbi", events: "Ticket Yangu", guides: "Miongozo", locations: "Miji",
     forBusiness: "Kwa biashara", listBusiness: "Sajili biashara yako", sellTickets: "Uza tiketi", tickets: "Tiketi", announce: "Wataalamu waanzilishi hulipa kamisheni ya 8% kwa miezi sita ya kwanza.", announceCta: "Sajili biashara yako", search: "Tafuta", menu: "Menyu", close: "Funga",
     language: "Lugha", region: "Nchi", preferences: "Nchi na lugha", save: "Hifadhi", skip: "Ruka hadi maudhui",
     demo: "Onyesho",

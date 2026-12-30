@@ -7,7 +7,7 @@ export const en = {
     plan: "Plan an event",
     services: "Services",
     venues: "Venues",
-    events: "Tickets & experiences",
+    events: "Ticket Yangu",
     guides: "Guides",
     locations: "Cities",
     forBusiness: "For business",

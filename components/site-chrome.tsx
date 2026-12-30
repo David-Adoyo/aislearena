@@ -1,4 +1,4 @@
-import { NavLabel, TICKETS_NAV_LABEL } from "@/components/nav-label";
+import { NavLabel } from "@/components/nav-label";
 import Link from "next/link";
 import { DEMO_ENABLED } from "@/lib/demo";
 import { cities, countries, regions } from "@/config/markets";
@@ -32,7 +32,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
     { href: L("/plan"), label: t.nav.plan },
     { href: L("/discover?type=services"), label: t.nav.services },
     { href: L("/venues"), label: t.nav.venues },
-    { href: L("/events"), label: TICKETS_NAV_LABEL },
+    { href: L("/events"), label: t.nav.events },
     ...(DEMO_ENABLED ? [{ href: L("/demo"), label: t.nav.demo }] : []),
   ];
   const secondary = [
@@ -140,7 +140,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
                 <ul className="space-y-2.5 text-sm">
                   {c.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="text-white/80 underline-offset-4 hover:text-white hover:underline">{l.label}</Link>
+                      <Link href={l.href} className="text-white/80 underline-offset-4 hover:text-white hover:underline"><NavLabel label={l.label} /></Link>
                     </li>
                   ))}
                 </ul>
