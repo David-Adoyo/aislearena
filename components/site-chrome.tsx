@@ -157,7 +157,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           <p className="max-w-sm text-sm text-white/75 md:text-end">{t.footer.tagline}</p>
         </div>
         <div className="mt-10 flex flex-col gap-4 border-t border-white/15 pt-8 text-xs text-white/70 md:flex-row md:items-center md:justify-between">
-          <span>© {new Date().getUTCFullYear()} {site.legalName}, trading as {site.name} · Reg. no. {site.registrationNumber}. {t.footer.rights}</span>
+          <span>© {new Date().getUTCFullYear()} {site.name}. {t.footer.rights}</span>
           <nav aria-label={t.nav.language} className="flex flex-wrap gap-x-4 gap-y-1">
             {locales.map((l) => (
               <Link key={l} href={localePath(l, "/")} hrefLang={localeMeta[l].hreflang} lang={l} className={l === locale ? "font-semibold text-white" : "hover:text-white"} aria-current={l === locale ? "true" : undefined}>
