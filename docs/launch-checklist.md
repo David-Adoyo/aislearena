@@ -11,7 +11,7 @@ signature from the business; "Build" means it is code work.
 | Vercel Pro plan | Hobby is for non-commercial use only; ticket sales are commercial. Pro also allows the 5-minute sweep cron | Vercel billing; then set the cron in `vercel.json` to `*/5 * * * *` |
 | Supabase Pro plan | Free projects pause after a week without traffic and have no point-in-time backups | Supabase billing |
 | M-Pesa Daraja go-live | Real mobile-money payments | Safaricom shortcode + keys in Vercel env (`docs/env.md`) |
-| Paystack account (cards) | Test key set in Vercel and checked on the live site 30 Dec 2026 (guest checkout created a KSh 1,590 test payment on Paystack). Still needed: the business activated by Paystack, then the live key | `PAYSTACK_SECRET_KEY` in Vercel (test key first, then live) and the webhook URL in the Paystack dashboard (`docs/env.md`) |
+| Paystack account (cards) | Test key set in Vercel; a full test-card purchase on the live site succeeded on 30 Dec 2026 (KSh 1,590, Paystack fee KSh 46.11, buyer returned to their ticket). Until Daraja is set up, M-Pesa also goes through Paystack. Still needed: the business activated by Paystack, then the live key | `PAYSTACK_SECRET_KEY` in Vercel (test key first, then live) and the webhook URL in the Paystack dashboard (`docs/env.md`) |
 | ~~Resend API key + verified sending domain~~ **Done 24 Dec 2026** | aislearena.co.ke verified in Resend; a sending-only key is in Vercel; mail goes from hello@aislearena.co.ke (test sign-in code delivered) | `RESEND_API_KEY`, `EMAIL_FROM`, `LEADS_INBOX` set in Vercel |
 | Africa's Talking account | Phone sign-in codes and SMS notices | `AT_USERNAME`, `AT_API_KEY` |
 | Google OAuth client | "Continue with Google" | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
