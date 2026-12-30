@@ -1,41 +1,56 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { site } from "@/config/site";
+import { HELP } from "@/content/help";
 import { JsonLd } from "@/components/json-ld";
 import { Breadcrumbs, Container, PageHero } from "@/components/ui";
 import { faqLd, pageMetadata } from "@/lib/seo";
 import { resolveLocale } from "@/lib/page";
 
-const faqs = [
-  { q: "How do I request a quote?", a: "Open a professional's profile and choose “Request a quote”. Describe your event; they reply with an itemised quotation you can compare with others." },
-  { q: "Which currencies and payment methods are supported?", a: "Prices are shown in the local currency of the professional or event. Checkout offers the payment methods common in that country — such as mobile money, local bank apps and cards — and confirms availability before you pay." },
-  { q: "Are ticket prices shown with fees?", a: "Yes. The first price you see includes booking fees, and the full breakdown appears before payment." },
-  { q: "What happens if an event is cancelled?", a: "If an organiser cancels, refunds are processed automatically to your original payment method. If an event is postponed, you'll be told the new date and given a refund window." },
-  { q: "Can I transfer my ticket?", a: "If the organiser allows transfers, you can send a ticket to someone else up to the cut-off shown on the event page. The old QR code stops working immediately." },
-  { q: "How do I list my business?", a: "Apply on the “List your business” page. We review each application and help you set up your storefront." },
-  { q: "Which languages is Aisle & Arena available in?", a: "English and Kiswahili. Switch between them from the globe icon in the header." },
-];
-
 export async function generateMetadata({ params }: PageProps<"/[lang]/help">): Promise<Metadata> {
   const { locale, t } = await resolveLocale(params);
-  return pageMetadata({ title: t.footer.help, description: "Answers about quotations, bookings, tickets, payments, refunds and listing your business on Aisle & Arena.", path: "/help", locale, translated: false });
+  return pageMetadata({ title: t.footer.help, description: "Answers about signing in, tickets, M-Pesa and card payments, refunds, booking professionals, listing your business and selling tickets on Aisle & Arena.", path: "/help", locale, translated: false });
 }
 
 export default async function HelpPage({ params }: PageProps<"/[lang]/help">) {
   const { t, L } = await resolveLocale(params);
   return (
     <div lang="en">
-      <JsonLd data={faqLd(faqs)} />
-      <PageHero title={t.footer.help} lead="Quick answers for planners, ticket buyers, professionals and organisers." crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.footer.help }]} />} />
-      <Container className="max-w-4xl py-14">
-        <div className="divide-y divide-sand border-y border-sand">
-          {faqs.map((f) => (
-            <details key={f.q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">{f.q}<span className="text-2xl text-gold-text transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
-              <p className="mt-3 leading-relaxed text-ink-2">{f.a}</p>
-            </details>
+      <JsonLd data={faqLd(HELP.flatMap((x) => x.items))} />
+      <PageHero title={t.footer.help} lead="Answers for ticket buyers, planners, professionals and organisers." crumbs={<Breadcrumbs items={[{ name: t.common.home, href: L("/") }, { name: t.footer.help }]} />} />
+      <Container className="grid gap-10 py-14 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <nav aria-label="Help topics" className="rounded-[var(--radius-lg)] border border-line p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-ink-3">Topics</p>
+            <ul className="mt-3 space-y-2 text-sm">{HELP.map((x) => <li key={x.id}><a href={`#${x.id}`} className="text-navy hover:underline">{x.title}</a></li>)}</ul>
+            <p className="mt-5 text-xs font-bold uppercase tracking-wide text-ink-3">Policies</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li><Link href={L("/legal/refunds")} className="text-navy hover:underline">Refund policy</Link></li>
+              <li><Link href={L("/legal/terms")} className="text-navy hover:underline">Terms of use</Link></li>
+              <li><Link href={L("/legal/privacy")} className="text-navy hover:underline">Privacy notice</Link></li>
+              <li><Link href={L("/trust")} className="text-navy hover:underline">Trust &amp; safety</Link></li>
+            </ul>
+          </nav>
+        </aside>
+        <div className="min-w-0 max-w-3xl space-y-12">
+          {HELP.map((topic) => (
+            <section key={topic.id} id={topic.id} className="scroll-mt-24" aria-labelledby={`${topic.id}-h`}>
+              <h2 id={`${topic.id}-h`} className="display text-2xl text-navy">{topic.title}</h2>
+              <div className="mt-4 divide-y divide-line border-y border-line">
+                {topic.items.map((f) => (
+                  <details key={f.q} className="group py-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-navy">{f.q}<span className="text-2xl leading-none text-gold-text transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
+                    <p className="mt-3 leading-relaxed text-ink-2">{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
           ))}
+          <div className="rounded-[var(--radius-lg)] bg-mist p-6">
+            <h2 className="display text-xl text-navy">Still need help?</h2>
+            <p className="mt-2 text-ink-2">Email <a href={`mailto:${site.supportEmail}`} className="font-semibold text-navy underline underline-offset-4">{site.supportEmail}</a> with your order or booking reference. We reply within 2 working days. For partnerships and press: <a href={`mailto:${site.email}`} className="font-semibold text-navy underline underline-offset-4">{site.email}</a>.</p>
+          </div>
         </div>
-        <p className="mt-10 text-ink-2">Still need help? Email <a href={`mailto:${site.supportEmail}`} className="font-semibold underline underline-offset-4">{site.supportEmail}</a>.</p>
       </Container>
     </div>
   );
