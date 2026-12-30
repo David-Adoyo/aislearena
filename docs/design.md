@@ -120,7 +120,7 @@ use the same two faces from `assets/og` (WOFF, as the image renderer needs), and
 falls back to Segoe UI, Helvetica or Arial in mail apps that don't load web fonts. The script wordmark is
 unchanged. Replaced Righteous + Poppins (headings were forced to capitals; `.caps` no longer uppercases).
 
-## Branded ticket QR codes (30 Dec 2026)
+## Branded ticket QR codes (30 Dec 2026; 0028 applied on Supabase the same day)
 
 - Every ticket code is drawn in the event's colour with a centre badge: the event's ticket logo, else the
   organiser's short text (up to 6 characters, set under Ticket design), else the Aisle & Arena monogram.
