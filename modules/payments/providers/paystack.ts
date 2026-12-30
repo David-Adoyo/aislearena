@@ -26,8 +26,11 @@ export const paystackReference = (intentId: string) => `AA-${intentId}`;
 
 type Api<T> = { status: boolean; message: string; data: T };
 
+// Paystack reports a payment the buyer hasn't finished yet as "abandoned", including while they are still
+// on its checkout page, and it can still succeed afterwards. So it stays pending here: the ticket hold's own
+// expiry ends the order, and a payment that lands after the hold has gone is refunded automatically.
 const statusMap: Record<string, ProviderStatus["status"]> = {
-  success: "succeeded", failed: "failed", abandoned: "cancelled", reversed: "reversed",
+  success: "succeeded", failed: "failed", abandoned: "pending", reversed: "reversed",
   ongoing: "pending", pending: "pending", processing: "pending", queued: "pending",
 };
 

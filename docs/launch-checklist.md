@@ -53,8 +53,10 @@ signature from the business; "Build" means it is code work.
 - Ticketing for service providers: a business turns on ticket sales in its own account (`/business/<org>/tickets`), prices
   tickets with the costing calculator, and sees buyers paid, platform commission and its share per event. Commission is booked
   on every paid ticket in all three fee models and the report is tested against the ledger.
-- Paystack card adapter: hosted checkout, verify-before-paid, signed webhooks, refunds; unit-tested with a mocked API
-  (not yet run against Paystack itself, which needs a test key).
+- Paystack card adapter: hosted checkout, verify-before-paid, signed webhooks, refunds. Run against Paystack's test
+  system on 30 Dec 2026 with the business's test key: payment page created in KES, a test-card payment read as paid
+  with its fee, and a partial refund accepted. Fixed along the way: Paystack calls an unfinished payment "abandoned",
+  which the site had treated as cancelled; it now stays pending until the ticket hold expires.
 - Staff directory (super admin, operations, support): all accounts, organisers and businesses, bookings and ticket
   orders at `/admin/accounts`, `/admin/organisations`, `/admin/bookings`, `/admin/orders`. Staff sign-in codes are
   never shown on screen, so staff accounts need email (Resend) or SMS working before anyone can sign in to them.

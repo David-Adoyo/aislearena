@@ -36,7 +36,7 @@ describe("Paystack adapter", () => {
     const ok = new PaystackProvider(cfg, fake({ "/transaction/verify/": { body: { status: true, message: "ok", data: { status: "success", amount: 212_000, currency: "KES", fees: 6_360, id: 99 } } } }).f);
     expect(await ok.queryStatus("AA-i1")).toEqual({ status: "succeeded", amount: 212_000, currency: "KES", receiptNumber: "99", pspFee: 6_360, reason: undefined });
     const ab = new PaystackProvider(cfg, fake({ "/transaction/verify/": { body: { status: true, message: "ok", data: { status: "abandoned", amount: 1, currency: "KES", fees: null, id: 1, gateway_response: "Abandoned" } } } }).f);
-    expect((await ab.queryStatus("x")).status).toBe("cancelled");
+    expect((await ab.queryStatus("x")).status).toBe("pending"); // not finished yet, not cancelled
     const nf = new PaystackProvider(cfg, fake({ "/transaction/verify/": { status: 400, body: { status: false, message: "Transaction reference not found" } } }).f);
     expect((await nf.queryStatus("x")).status).toBe("pending");
   });
