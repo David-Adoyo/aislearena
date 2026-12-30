@@ -68,7 +68,7 @@ export function DbCheckout({ event, lines, sel, sp, viewer, seats = [], T = EN }
           </ul>
           <p className="mt-4 flex justify-between border-t border-line pt-3 font-semibold text-navy"><span>{T("Tickets")}</span><span>{money(subtotal, event.currency)}</span></p>
           {event.fee_model === "buyer_pays" && subtotal > 0 && <p className="mt-1 text-xs text-ink-3">{T("A booking fee is added and shown before you pay.")}</p>}
-          {event.is_demo && <p className="mt-3 text-xs font-bold text-error">{T("Sample event — tickets are not valid for entry and no real money is taken.")}</p>}
+          {event.is_demo && <p className="mt-3 rounded-lg bg-mist px-3 py-2 text-xs text-navy">{T("Sample event: you can test checkout here, but tickets aren't valid for entry and no real money is taken.")}</p>}
         </Card>
       </aside>
     </div>

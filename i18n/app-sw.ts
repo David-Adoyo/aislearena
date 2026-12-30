@@ -402,7 +402,7 @@ export const sw: Record<string, string> = {
   "Order summary": "Muhtasari wa oda",
   "Free": "Bure",
   "A booking fee is added and shown before you pay.": "Ada ya huduma huongezwa na kuonyeshwa kabla ya kulipa.",
-  "Sample event — tickets are not valid for entry and no real money is taken.": "Tukio la mfano — tiketi hazifai kuingilia na hakuna pesa halisi inayochukuliwa.",
+  "Sample event: you can test checkout here, but tickets aren't valid for entry and no real money is taken.": "Tukio la mfano: unaweza kujaribu malipo hapa, lakini tiketi hazifai kuingilia na hakuna pesa halisi inayochukuliwa.",
 
   // Payment
   "Sandbox card payment": "Malipo ya kadi ya majaribio",
