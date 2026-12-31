@@ -101,8 +101,8 @@ and stills `aisle-arena-organisers-still-{feed-1080x1350,story-1080x1920,link-12
 
 Scenes (15.75 s): real Kenyan events cut every 0.75 s (concerts, festivals, conferences, comedy nights, worship
 nights, food festivals, live music) → "Your crowd is ready. Sell out your event." → "Paid by M-Pesa or card. QR
-tickets at the gate. Paid out 3 days after the show." → "Free to set up, then only 6% per paid ticket; free events
-cost nothing" → logo, "Sell your tickets", "Free to set up · Pay per ticket sold".
+tickets at the gate. Paid out 3 days after the show." → "Founding organisers pay just 4% per paid ticket for 6 months, then 6%; free events cost
+nothing" → logo, "Sell your tickets", "Free to set up · Pay per ticket sold".
 
 Tracking links:
 - Meta: `https://aislearena.co.ke/sell-tickets?utm_source=meta&utm_medium=paid_social&utm_campaign=organisers_launch`
@@ -114,19 +114,19 @@ Tracking links:
 **Primary text (English)**
 > Running a concert, festival, conference, comedy night or church event in Kenya? Sell your tickets on Aisle &
 > Arena: fans pay by M-Pesa or card, get a QR ticket on their phone, and your team scans them in at the gate.
-> Setting up is free and free events cost nothing. For paid tickets it's 6% per ticket, and your money is paid
-> out 3 days after the show.
+> Setting up is free and free events cost nothing. For paid tickets it's 6% per ticket, and organisers who join
+> during our launch pay just 4% for their first 6 months. Your money is paid out 3 days after the show.
 
 **Primary text (Swahili)**
 > Unaandaa tamasha, kongamano, usiku wa vichekesho au tukio la kanisa Kenya? Uza tiketi zako kwenye Aisle &
 > Arena: mashabiki hulipa kwa M-Pesa au kadi, hupata tiketi ya QR kwenye simu, na timu yako huwaskani langoni.
-> Kuanza ni bure na matukio ya bure hayalipishwi. Kwa tiketi za kulipia ni 6% kwa kila tiketi, na pesa zako
-> hulipwa siku 3 baada ya tukio.
+> Kuanza ni bure na matukio ya bure hayalipishwi. Kwa tiketi za kulipia ni 6% kwa kila tiketi, na waandaaji
+> wanaojiunga wakati wa uzinduzi hulipa 4% tu kwa miezi 6 ya kwanza. Pesa zako hulipwa siku 3 baada ya tukio.
 
 **Headlines** (40 characters or fewer)
 - Your crowd is ready. Sell out your event.
 - Sell tickets by M-Pesa, free to set up
-- Only 6% per paid ticket
+- Founders pay just 4% per ticket
 - Uza tiketi zako kwa M-Pesa
 
 **Description:** Free to set up. Pay only per ticket sold.

@@ -10,8 +10,8 @@ fs.mkdirSync(out, { recursive: true });
 const logo = fs.readFileSync(path.join(root, 'components/logo-paths.ts'), 'utf8');
 const WM = { d: logo.match(/WORDMARK[\s\S]*?d:\s*"([^"]+)"/)[1], viewBox: logo.match(/WORDMARK[\s\S]*?viewBox:\s*"([^"]+)"/)[1], stroke: +logo.match(/LOGO_STROKE\s*=\s*([\d.]+)/)[1] };
 const P = (f) => 'file://' + path.join(root, 'public/photos', f);
-// Every claim must match config/site.ts and content/organiser-pitch.ts (6% per paid ticket, free events
-// free, payouts 3 days after the event, M-Pesa or card). Change those first, then re-render.
+// Every claim must match config/site.ts and content/organiser-pitch.ts (6% per paid ticket, 4% for founding organisers
+// for 6 months, free events free, payouts 3 days after the event, M-Pesa or card). Change those first, then re-render.
 const ADS = {
   pros: {
     cuts: [['cat-wedding-photographers-ke.jpg', 'Photographers'], ['cat-caterers-ke.jpg', 'Caterers'], ['v-coastline-sound.jpg', 'DJs & sound'],
@@ -27,10 +27,10 @@ const ADS = {
       top: 'EVENT ORGANISERS IN <b>KENYA</b>',
       hook: ['Your crowd', 'is ready.', 'Sell out', 'your event.'],
       reasons: ['Paid by<br><span style="white-space:nowrap">M-Pesa</span> or card.', 'QR tickets<br>at the gate.', 'Paid out 3 days<br>after the show.'],
-      offer: ['Free to set up · then only', '6%', 'per paid ticket<br>free events cost nothing'],
+      offer: ['Founding organisers pay just', '4%', 'per ticket for 6 months<br>then 6% · free events free'],
       end: ['Sell your tickets', 'Free to set up · Pay per ticket sold'],
     },
-    still: { badge: ['SET UP FREE<br>THEN JUST', '6%', 'per paid<br>ticket'], head: ['Sell out your', 'next event.'],
+    still: { badge: ['FOUNDERS<br>PAY JUST', '4%', 'per ticket for<br>6 months'], head: ['Sell out your', 'next event.'],
       bullets: ['M-Pesa & card', 'QR tickets', 'Paid in 3 days'], cta: 'Sell tickets' },
     stillPhotos: ['e-sunset-sessions.jpg', 'e-founders-summit.jpg', 'e-benga-night.jpg'],
   },
