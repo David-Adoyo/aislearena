@@ -46,7 +46,7 @@ export const HELP: HelpTopic[] = [
   ] },
   { id: "organisers", title: "For event organisers", items: [
     { q: "How do I start selling tickets?", a: "Go to Sell tickets, create your organiser account, add your event and ticket types, then submit it for review. Our team checks events before tickets go on sale, usually within one working day." },
-    { q: "How much does it cost?", a: `Setting up is free. The fee is ${C.ticketFeePct}% per paid ticket, which you can pass to buyers, absorb, or include in your price. Free events cost nothing.` },
+    { q: "How much does it cost?", a: `Setting up is free. The fee is ${C.ticketFeePct}% per paid ticket (${C.foundingTicketFeePct}% for your first ${C.foundingPeriodMonths} months if you join during our launch), which you can pass to buyers, absorb, or include in your price. Free events cost nothing.` },
     { q: "When do I get my ticket money?", a: "Ticket revenue, less fees and any refunds, is paid to your M-Pesa or bank account 3 days after the event ends." },
     { q: "How does scanning at the gate work?", a: "Add your gate staff under Gates & staff. They open the scanner on any Android phone with Chrome. It checks every code's signature and admits each ticket once, even if two gates scan the same code at the same moment. Download the offline list before doors open in case the signal drops." },
     { q: "Can I brand my tickets?", a: "Yes, free: under Ticket design choose your colours, a message and a logo. Your logo, or a short text, also goes in the centre of every ticket's QR code." },

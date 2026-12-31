@@ -7,6 +7,8 @@ import { commercial } from "@/config/site";
  * clients or testimonials. Settlement days mirror platform_settings.ticket_settlement_days.
  */
 const fee = commercial.ticketFeePct;
+const ffee = commercial.foundingTicketFeePct;
+const fmonths = commercial.foundingPeriodMonths;
 const hold = commercial.checkoutHoldMinutes;
 export const SETTLEMENT_DAYS = 3;
 
@@ -53,13 +55,14 @@ export const organiserPitch = {
       ["Setting up and publishing events", "Free"],
       ["Free events", "Free"],
       ["Fee per paid ticket", `${fee}%`],
+      [`Founding organisers, first ${fmonths} months`, `${ffee}%`],
       ["Who pays the fee", "Buyer or you"],
       ["Payout", `${SETTLEMENT_DAYS} days after the event`],
     ],
     faqTitle: "Questions organisers ask",
     faqs: [
       ["How do I sell tickets online in Kenya?", "Create a free organiser account, add your event and ticket types, and publish. Share the event link on WhatsApp, Instagram or anywhere else; buyers pay by M-Pesa or card and receive QR tickets by email."],
-      ["How much does it cost to sell tickets?", `Setting up is free and free events cost nothing. For paid tickets the fee is ${fee}% per ticket. You decide whether the buyer pays it on top of the ticket price or you absorb it.`],
+      ["How much does it cost to sell tickets?", `Setting up is free and free events cost nothing. For paid tickets the fee is ${fee}% per ticket, or ${ffee}% for your first ${fmonths} months if you join during our launch. You decide whether the buyer pays it on top of the ticket price or you absorb it.`],
       ["Can buyers pay with M-Pesa?", "Yes. At checkout the buyer enters their M-Pesa number, approves the prompt on their phone with their PIN, and gets their tickets straight away. Card payments are accepted too."],
       ["When do I get my money?", `Ticket revenue becomes available to withdraw ${SETTLEMENT_DAYS} days after your event ends, to your M-Pesa or bank account, once your account is verified. Every sale and payout is on your statement.`],
       ["How do I check tickets at the gate?", "Open the scanner on any phone and scan each guest's QR code. Each code can only be used once, several gates can scan at the same time, and it keeps working if the network drops."],
@@ -116,13 +119,14 @@ export const organiserPitch = {
       ["Kuweka na kuchapisha matukio", "Bure"],
       ["Matukio ya bure", "Bure"],
       ["Ada kwa kila tiketi iliyolipiwa", `${fee}%`],
+      [`Waandaaji waanzilishi, miezi ${fmonths} ya kwanza`, `${ffee}%`],
       ["Nani analipa ada", "Mnunuzi au wewe"],
       ["Malipo kwako", `Siku ${SETTLEMENT_DAYS} baada ya tukio`],
     ],
     faqTitle: "Maswali ya waandaaji",
     faqs: [
       ["Nawezaje kuuza tiketi mtandaoni Kenya?", "Fungua akaunti ya mwandaaji bure, weka tukio lako na aina za tiketi, kisha uchapishe. Shiriki kiungo cha tukio kwenye WhatsApp, Instagram au popote; wanunuzi hulipa kwa M-Pesa au kadi na kupokea tiketi za QR kwa barua pepe."],
-      ["Inagharimu kiasi gani kuuza tiketi?", `Kuanza ni bure na matukio ya bure hayagharimu chochote. Kwa tiketi zilizolipiwa ada ni ${fee}% kwa kila tiketi. Unaamua kama mnunuzi ataongezewa ada hiyo au utaibeba wewe.`],
+      ["Inagharimu kiasi gani kuuza tiketi?", `Kuanza ni bure na matukio ya bure hayagharimu chochote. Kwa tiketi zilizolipiwa ada ni ${fee}% kwa kila tiketi, au ${ffee}% kwa miezi ${fmonths} ya kwanza ukijiunga wakati wa uzinduzi wetu. Unaamua kama mnunuzi ataongezewa ada hiyo au utaibeba wewe.`],
       ["Je, wanunuzi wanaweza kulipa kwa M-Pesa?", "Ndiyo. Wakati wa malipo mnunuzi huweka nambari yake ya M-Pesa, huidhinisha ombi kwenye simu kwa PIN yake, na hupata tiketi papo hapo. Kadi pia zinakubaliwa."],
       ["Nitapata pesa zangu lini?", `Mapato ya tiketi yanapatikana kutolewa siku ${SETTLEMENT_DAYS} baada ya tukio kuisha, kwa M-Pesa au benki, akaunti yako ikishathibitishwa. Kila mauzo na malipo yako kwenye taarifa yako.`],
       ["Nachanganuaje tiketi langoni?", "Fungua kichanganuzi kwenye simu yoyote na uchanganue msimbo wa QR wa kila mgeni. Kila msimbo hutumika mara moja, malango kadhaa yanaweza kuchanganua kwa wakati mmoja, na kinaendelea kufanya kazi mtandao ukikatika."],

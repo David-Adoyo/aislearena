@@ -1,5 +1,6 @@
 import "server-only";
 import { getCategory, groups } from "@/config/categories";
+import { commercial } from "@/config/site";
 import { getEventType } from "@/config/occasions";
 import type { Motif } from "@/config/categories";
 import type { Organiser, PublicEvent, Tone, Vendor } from "@/content/types";
@@ -32,7 +33,7 @@ type ListingRow = {
 };
 type EventRow = {
   id: string; slug: string; title: string; type: string; city: string; venue_name: string; address: string; starts_at: Date; ends_at: Date; currency: string;
-  fee_model: string; org_slug: string; summary: string; description: string; refund_policy: string; status: string; is_demo: boolean;
+  fee_model: string; founding: boolean; org_slug: string; summary: string; description: string; refund_policy: string; status: string; is_demo: boolean;
 };
 type TypeRow = { id: string; event_id: string; name: string; description: string; price: number; capacity: number; sold: number; held: number; max_per_order: number; sales_start: Date | null; sales_end: Date | null };
 type MediaRow = { id: string; listing_id: string | null; event_id: string | null; alt: string; gallery: string };
@@ -53,9 +54,10 @@ export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue
         many<{ listing_id: string; name: string; price: number; unit: string | null; includes: string[] }>(c,
           "select p.listing_id, p.name, p.price, p.unit, p.includes from public.packages p join public.listings l on l.id = p.listing_id where l.status = 'live' order by p.position"),
         many<EventRow>(c, `select e.id, e.slug, e.title, e.type, e.city, e.venue_name, e.address, e.starts_at, e.ends_at, e.currency, e.fee_model::text, o.slug as org_slug, e.summary, e.description,
-              e.refund_policy, e.status::text, e.is_demo
+              e.refund_policy, e.status::text, e.is_demo,
+              (o.founding_member and o.created_at > now() - make_interval(months => $2::int)) as founding
             from public.public_events e join public.organisations o on o.id = e.organisation_id
-           where e.status in ('published', 'postponed', 'cancelled', 'ended') and ($1 or not e.is_demo)`, [includeDemo]),
+           where e.status in ('published', 'postponed', 'cancelled', 'ended') and ($1 or not e.is_demo)`, [includeDemo, commercial.foundingPeriodMonths]),
         many<TypeRow>(c, `select t.id, t.event_id, t.name, t.description, t.price, t.capacity, t.sold, t.held, t.max_per_order, t.sales_start, t.sales_end from public.ticket_types t
             join public.public_events e on e.id = t.event_id where e.status in ('published', 'postponed', 'cancelled', 'ended') and t.visibility = 'public' order by t.position, t.price`),
         many<{ slug: string; name: string; city: string; about: string; is_demo: boolean }>(c, `select o.slug, o.name, coalesce(o.city, '') as city, o.about, o.is_demo from public.organisations o
@@ -93,7 +95,7 @@ export async function loadDbCatalogue(includeDemo: boolean): Promise<DbCatalogue
         if (recap) photos.set(`recap-slug:${e.slug}`, recap);
         return {
           slug: e.slug, title: e.title, type: e.type, city: e.city, venueName: e.venue_name, address: e.address, start: e.starts_at.toISOString(), end: e.ends_at.toISOString(),
-          currency: e.currency, feeModel: e.fee_model as FeeModel, organiser: e.org_slug, summary: e.summary, description: e.description.split(/\n{2,}/).filter(Boolean),
+          currency: e.currency, feeModel: e.fee_model as FeeModel, feePct: e.founding ? commercial.foundingTicketFeePct : commercial.ticketFeePct, organiser: e.org_slug, summary: e.summary, description: e.description.split(/\n{2,}/).filter(Boolean),
           programme: [], refundPolicy: e.refund_policy || "Refunds follow the organiser's policy shown at checkout.",
           ticketTypes: types.filter((t) => t.event_id === e.id).map((t) => ({ id: t.id, name: t.name, description: t.description || undefined, price: t.price, capacity: t.capacity, sold: t.sold + t.held, maxPerOrder: t.max_per_order, salesStart: t.sales_start?.toISOString(), salesEnd: t.sales_end?.toISOString() })),
           status: e.status === "postponed" ? "postponed" : e.status === "cancelled" ? "cancelled" : "scheduled",

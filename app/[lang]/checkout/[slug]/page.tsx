@@ -56,7 +56,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
     const tt = e.ticketTypes.find((x) => x.id === id);
     const qty = Math.floor(Number(q));
     if (!tt || !Number.isFinite(qty) || qty < 1 || availability(tt) === "sold_out") return [];
-    const b = ticketPrice({ amount: tt.price, currency: e.currency }, e.feeModel);
+    const b = ticketPrice({ amount: tt.price, currency: e.currency }, e.feeModel, e.feePct);
     return [{ id: tt.id, name: tt.name, qty: Math.min(qty, tt.maxPerOrder, tt.capacity - tt.sold), face: b.face, fee: b.fee, allIn: b.allIn }];
   });
   if (lines.length === 0) redirect(eventHref);

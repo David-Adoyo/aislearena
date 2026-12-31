@@ -48,7 +48,7 @@ export const vendorPitch = {
     faqTitle: "Questions professionals ask",
     faqs: [
       ["Do I pay anything to join?", "No. Listing and receiving enquiries are free. Commission applies only when a client books and pays you through Aisle & Arena."],
-      ["Who counts as a founding professional?", `Businesses approved during our launch. You pay ${pct}% commission instead of ${commercial.serviceCommissionPct}% for your first ${months} months.`],
+      ["Who counts as a founding professional?", `Businesses that join during our launch. You pay ${pct}% commission instead of ${commercial.serviceCommissionPct}% for your first ${months} months.`],
       ["How do I get paid?", "Clients pay deposits and balances through the site. Payouts go to your M-Pesa or bank account, and every one appears on your statement."],
       ["What happens after I apply?", "We review every application by hand and reply within two working days. Once approved, you set up your storefront and start receiving enquiries."],
     ],

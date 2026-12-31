@@ -45,5 +45,7 @@ export const commercial = {
   pastEventNoindexDays: 90,
   /** {{FOUNDING_VENDOR_COMMISSION}} / {{FOUNDING_PERIOD_MONTHS}} */
   foundingVendorCommissionPct: 8,
+  /** Founding businesses also pay this per paid ticket (fee_rules ticket_fee/promotion/founding). */
+  foundingTicketFeePct: 4,
   foundingPeriodMonths: 6,
 } as const;

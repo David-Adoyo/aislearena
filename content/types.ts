@@ -59,6 +59,8 @@ export type PublicEvent = {
   end: string;
   currency: string;
   feeModel: FeeModel;
+  /** Ticket fee % for this event (founding businesses pay less); defaults to the standard rate. */
+  feePct?: number;
   organiser: string; // organiser slug
   summary: string;
   description: string[];

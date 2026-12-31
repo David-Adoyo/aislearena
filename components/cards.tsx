@@ -69,7 +69,7 @@ export function EventCard({ event, locale, t, size = "md" }: { event: PublicEven
   const href = localePath(locale, eventPath(event));
   const il = intlLocale(locale, country.code);
   const min = lowestPrice(event);
-  const allIn = ticketPrice({ amount: min, currency: event.currency }, event.feeModel).allIn;
+  const allIn = ticketPrice({ amount: min, currency: event.currency }, event.feeModel, event.feePct).allIn;
   const soldOut = event.ticketTypes.every((tt) => availability(tt) === "sold_out");
   const fewLeft = !soldOut && event.ticketTypes.some((tt) => availability(tt) === "few_left");
   return (

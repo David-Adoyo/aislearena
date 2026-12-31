@@ -19,9 +19,9 @@ signature from the business; "Build" means it is code work.
 
 ## 2. Business and legal (owner)
 
-- [x] Fees confirmed by the owner on 31 Dec 2026: 12% commission on bookings, 8% for founding businesses for their first 6 months, 6% per paid ticket.
+- [x] Fees confirmed by the owner on 31 Dec 2026: 12% commission on bookings, 8% for founding businesses for their first 6 months, 6% per paid ticket; founding organisers pay 4% per ticket for their first 6 months (owner decision 31 Dec 2026, migration 0029 applied on Supabase). Every business that signs up is a founding member while the programme is open; to close it, set `organisations.founding_member` default back to false.
 - Ticketing terms for sellers: settlement window after an event (`ticket_settlement_days`), who carries refunds and chargebacks,
-  (the 6% ticket fee applies to every organiser, founding businesses included; the 8% founding rate is for service bookings).
+  (founding organisers pay 4% per ticket for 6 months, then 6%).
 - Seller vetting: verification before a business's first event goes on sale is enforced by event review; decide whether ID or
   business registration is required before payouts (today payouts need verification level "identity" or above).
 - Event liability: public liability insurance, venue licences and county event permits are the seller's responsibility; say so in the seller terms.

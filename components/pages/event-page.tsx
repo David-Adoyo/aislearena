@@ -73,7 +73,7 @@ export async function EventPage({ params, searchParams, at }: { params: EventPar
   const dp = formatDateParts(e.start, city.timezone, il);
   const type = getEventType(e.type);
   const tickets = e.ticketTypes.map((tt) => {
-    const b = ticketPrice({ amount: tt.price, currency: e.currency }, e.feeModel);
+    const b = ticketPrice({ amount: tt.price, currency: e.currency }, e.feeModel, e.feePct);
     return { id: tt.id, name: tt.name, description: tt.description, face: b.face, fee: b.fee, allIn: b.allIn, maxPerOrder: tt.maxPerOrder, salesStart: tt.salesStart,
       state: tt.salesStart && Date.parse(tt.salesStart) > Date.now() ? ("not_yet" as const) : tt.salesEnd && Date.parse(tt.salesEnd) < Date.now() ? ("closed" as const) : availability(tt) };
   });

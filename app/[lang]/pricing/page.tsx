@@ -16,7 +16,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
     { name: "For professionals", price: `${commercial.serviceCommissionPct}%`, unit: "commission on completed bookings", cta: { href: L("/become-a-vendor"), label: t.home.joinVendor },
       items: ["Free storefront with packages and portfolio", "Unlimited enquiries and structured quotations", "Deposits and milestone payments tracked for you", `Founding professionals: ${commercial.foundingVendorCommissionPct}% for the first ${commercial.foundingPeriodMonths} months`] },
     { name: "For organisers", price: `${commercial.ticketFeePct}%`, unit: "per paid ticket · free events are free", cta: { href: L("/sell-tickets"), label: t.home.joinOrganiser }, featured: true,
-      items: ["Choose who pays the fee: buyer, organiser, or fee-inclusive pricing", "Unlimited ticket types, promo codes and gates", "Secure QR tickets and multi-gate scanning on any phone", "Live sales and attendance dashboards"] },
+      items: [`Founding organisers: ${commercial.foundingTicketFeePct}% for your first ${commercial.foundingPeriodMonths} months`, "Choose who pays the fee: buyer, organiser, or fee-inclusive pricing", "Unlimited ticket types, promo codes and gates", "Secure QR tickets and multi-gate scanning on any phone", "Live sales and attendance dashboards"] },
     { name: "For planners", price: "Free", unit: "always", cta: { href: L("/plan"), label: t.home.ctaPlan },
       items: ["Checklist and budget planner", "Request and compare quotations", "Shared planning with your partner or family", "Clear payment schedules for every booking"] },
   ];
@@ -32,7 +32,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
     { q: "When is commission charged?", a: "Only on bookings that are completed through Aisle & Arena. Enquiries, quotations and bookings cancelled before any payment cost nothing." },
     { q: "When do I get paid?", a: "Professionals receive their share 3 days after a booking is completed. Organisers receive ticket revenue, less fees and refunds, 3 days after the event ends. Payouts go to an M-Pesa or bank account once your business is verified." },
     { q: "Who pays the ticket fee?", a: "You choose for each event: add it on top for the buyer, absorb it yourself, or set an all-inclusive price. Buyers always see the full price, fee included, before they pay." },
-    { q: "What is the founding rate?", a: `Professionals who join during our launch pay ${commercial.foundingVendorCommissionPct}% instead of ${commercial.serviceCommissionPct}% on bookings for their first ${commercial.foundingPeriodMonths} months.` },
+    { q: "What is the founding rate?", a: `Professionals who join during our launch pay ${commercial.foundingVendorCommissionPct}% instead of ${commercial.serviceCommissionPct}% on bookings for their first ${commercial.foundingPeriodMonths} months. Organisers who join during the launch pay ${commercial.foundingTicketFeePct}% instead of ${commercial.ticketFeePct}% per paid ticket for the same period. The rate applies automatically from the day your business account is created.` },
     { q: "Will prices change?", a: "If we ever increase fees, we tell businesses at least 30 days in advance. Bookings and tickets keep the fee that applied when they were paid." },
   ];
   return (

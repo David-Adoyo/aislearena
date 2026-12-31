@@ -1,5 +1,6 @@
 import "server-only";
 import { brandCols } from "./ticket-branding";
+import { commercial } from "@/config/site";
 import type { PoolClient } from "pg";
 import { resolveFeeRule, type FeeRule } from "@/modules/fees/engine";
 import { credentialHash, issueCredential, verifyCredential } from "@/modules/ticketing/credentials";
@@ -41,7 +42,8 @@ export async function eventSeats(eventId: string) {
 export async function ticketFeeBps(c: PoolClient, orgId: string, category: string, currency: string): Promise<number> {
   const rules = await many<FeeRule>(c, `select id, kind, scope, scope_value as "scopeValue", pct_bps as "pctBps", fixed_amount as "fixedAmount", currency, cap, floor,
       effective_from::text as "effectiveFrom", effective_to::text as "effectiveTo" from public.fee_rules where kind = 'ticket_fee'`);
-  return resolveFeeRule(rules, { kind: "ticket_fee", organisationId: orgId, category, currency })?.pctBps ?? 600;
+  const f = await one<{ founding: boolean }>(c, "select (founding_member and created_at > now() - make_interval(months => $2::int)) as founding from public.organisations where id = $1", [orgId, commercial.foundingPeriodMonths]);
+  return resolveFeeRule(rules, { kind: "ticket_fee", organisationId: orgId, category, currency, promotion: f?.founding ? "founding" : undefined })?.pctBps ?? 600;
 }
 
 /** One name per line, trimmed, at most 80 characters each and 200 names; blank lines keep their place. */

@@ -785,4 +785,17 @@ describe.skipIf(!enabled)("platform integration", () => {
     expect(await sent("event_followup.email", "came-back@aislearena.co.ke")).toBe(1);
     await db.asService((c) => c.query("update public.public_events set is_demo = true where id = $1", [ev]));
   });
+
+  it("founding businesses pay 4% per ticket for 6 months, everyone else 6%", async () => {
+    await db.asService(async (c) => {
+      const o = (await db.one<{ id: string; founding_member: boolean }>(c, "insert into public.organisations (slug, name, country_code, currency) values ('founding-fee-check', 'Fee check', 'KE', 'KES') returning id, founding_member"))!;
+      expect(o.founding_member).toBe(true);
+      expect(await ticketing.ticketFeeBps(c, o.id, "", "KES")).toBe(400);
+      await c.query("update public.organisations set created_at = now() - interval '7 months' where id = $1", [o.id]);
+      expect(await ticketing.ticketFeeBps(c, o.id, "", "KES")).toBe(600);
+      await c.query("update public.organisations set founding_member = false, created_at = now() where id = $1", [o.id]);
+      expect(await ticketing.ticketFeeBps(c, o.id, "", "KES")).toBe(600);
+      await c.query("delete from public.organisations where id = $1", [o.id]);
+    });
+  });
 });
