@@ -5,7 +5,7 @@
 | Production domain | `NEXT_PUBLIC_SITE_URL`, `config/site.ts` | Confirmed: `aislearena.co.ke` |
 | Contact email | `config/site.ts` (`site.email` info@aislearena.co.ke, `site.supportEmail` support@aislearena.co.ke) | Set; both inboxes must be monitored |
 | Social profiles | `config/site.ts` (`site.social`) | Only list profiles that exist (used in `sameAs`) |
-| Commercial terms | `config/site.ts` (`commercial`) | 12% service commission, 6% ticket fee, founding 8% for 6 months: confirm |
+| Commercial terms | `config/site.ts` (`commercial`) | 12% service commission, 6% ticket fee, founding 8% for 6 months: **confirmed 31 Dec 2026** |
 | Legal documents | `app/[lang]/legal/[doc]` | Plain-language commitments only. Full text needs counsel per market |
 | Card PSP `{{CARD_PSP}}` | `modules/payments/providers` | Card payments run only in the sandbox |
 | M-Pesa `{{MPESA_SHORTCODE}}`, `{{MPESA_GO_LIVE_STATUS}}` | env vars (`docs/env.md`) | Daraja provider implemented, untested |

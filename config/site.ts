@@ -26,7 +26,7 @@ export const site = {
 } as const;
 
 /**
- * Commercial settings — hypotheses from the masterplan (B5), not confirmed truths.
+ * Commercial settings. Commission, ticket fee and founding rate confirmed by the owner on 31 Dec 2026.
  * Every value here maps to a placeholder token and is editable without code changes
  * once the admin configuration module exists (Stage 10).
  */

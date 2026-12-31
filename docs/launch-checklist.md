@@ -19,9 +19,9 @@ signature from the business; "Build" means it is code work.
 
 ## 2. Business and legal (owner)
 
-- Confirm fees: 12% commission, 6% ticket fee, founding vendors 8% for 6 months.
+- [x] Fees confirmed by the owner on 31 Dec 2026: 12% commission on bookings, 8% for founding businesses for their first 6 months, 6% per paid ticket.
 - Ticketing terms for sellers: settlement window after an event (`ticket_settlement_days`), who carries refunds and chargebacks,
-  and whether the 6% ticket fee also applies to founding vendors (today it does; the 8% founding rate is for service bookings).
+  (the 6% ticket fee applies to every organiser, founding businesses included; the 8% founding rate is for service bookings).
 - Seller vetting: verification before a business's first event goes on sale is enforced by event review; decide whether ID or
   business registration is required before payouts (today payouts need verification level "identity" or above).
 - Event liability: public liability insurance, venue licences and county event permits are the seller's responsibility; say so in the seller terms.
